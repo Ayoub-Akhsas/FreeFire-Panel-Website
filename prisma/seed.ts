@@ -1,0 +1,95 @@
+import bcrypt from "bcryptjs";
+import { prisma } from "../src/lib/prisma";
+
+async function main() {
+  const passwordHash = await bcrypt.hash("admin12345", 12);
+
+  const admin = await prisma.user.upsert({
+    where: { email: "admin@example.com" },
+    update: {},
+    create: {
+      email: "admin@example.com",
+      name: "Admin",
+      passwordHash,
+    },
+  });
+
+  const products = [
+    {
+      title: "Premium Spoofer License",
+      description: "Low-latency, stable, and frequently updated.",
+      priceCents: 2999,
+      currency: "USD",
+      rating: 4.9,
+      imageUrl:
+        "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1400&q=80",
+    },
+    {
+      title: "Aimbot Toolkit",
+      description: "Configurable profiles, smooth aim assist, safe defaults.",
+      priceCents: 4999,
+      currency: "USD",
+      rating: 4.7,
+      imageUrl:
+        "https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1400&q=80",
+    },
+    {
+      title: "Unlock Pack",
+      description: "Cosmetic unlocks bundle for supported titles.",
+      priceCents: 1999,
+      currency: "USD",
+      rating: 4.6,
+      imageUrl:
+        "https://images.unsplash.com/photo-1552820728-8b83bb6b773f?auto=format&fit=crop&w=1400&q=80",
+    },
+    {
+      title: "Priority Support",
+      description: "Get help faster with 24/7 priority responses.",
+      priceCents: 999,
+      currency: "USD",
+      rating: 4.8,
+      imageUrl:
+        "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=1400&q=80",
+    },
+  ];
+
+  for (const p of products) {
+    await prisma.product.upsert({
+      where: { title: p.title },
+      update: p,
+      create: p,
+    });
+  }
+
+  await prisma.order.create({
+    data: {
+      userId: admin.id,
+      status: "PAID",
+      items: {
+        create: [
+          {
+            productId: (await prisma.product.findFirstOrThrow({ where: { title: products[0].title } })).id,
+            quantity: 1,
+            unitCents: products[0].priceCents,
+          },
+          {
+            productId: (await prisma.product.findFirstOrThrow({ where: { title: products[3].title } })).id,
+            quantity: 1,
+            unitCents: products[3].priceCents,
+          },
+        ],
+      },
+    },
+  });
+}
+
+main()
+  .then(async () => {
+    await prisma.$disconnect();
+  })
+  .catch(async (e) => {
+    console.error(e);
+    await prisma.$disconnect();
+    process.exit(1);
+  });
+

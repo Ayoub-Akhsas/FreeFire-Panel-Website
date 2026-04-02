@@ -1,0 +1,28 @@
+import { Hero } from "@/components/hero/Hero";
+import { FeaturesInfoSection } from "@/components/home/FeaturesInfoSection";
+import { TrendingProducts } from "@/components/home/TrendingProducts";
+import { WhyChooseSection } from "@/components/home/WhyChooseSection";
+import { ReviewsMarquee } from "@/components/home/ReviewsMarquee";
+import { UnifiedPageBackground } from "@/components/home/UnifiedPageBackground";
+
+export default function Home() {
+  return (
+    <main className="relative isolate min-h-screen overflow-x-hidden text-white">
+      <UnifiedPageBackground />
+      <Hero
+        title="Undetected Private Panel"
+        highlightPrefix="& "
+        highlightTypewriter="Free Fire Cheat"
+        subtitle="The #1 platform for building premium gaming panels with fast delivery, secure payments, and 24/7 support — trusted worldwide."
+        trustText="100% UNDETECTED"
+        primaryCta={{ label: "Shop Now", href: "/products" }}
+        secondaryCta={{ label: "Join Community", href: "/support" }}
+        backgroundImageSrc="/hero-bg.jpg"
+      />
+      <TrendingProducts />
+      <FeaturesInfoSection />
+      <WhyChooseSection />
+      <ReviewsMarquee />
+    </main>
+  );
+}

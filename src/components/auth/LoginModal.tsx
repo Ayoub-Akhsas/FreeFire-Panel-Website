@@ -1,10 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { AuthModalBranding } from "@/components/auth/AuthModalBranding";
+import { notifyAuthChanged } from "@/components/auth/authEvents";
 
 function cx(...parts: Array<string | undefined | false>) {
   return parts.filter(Boolean).join(" ");
@@ -13,6 +14,7 @@ function cx(...parts: Array<string | undefined | false>) {
 type LoginModalProps = {
   open: boolean;
   onClose: () => void;
+  onOpenRegister?: () => void;
 };
 
 function IconEye(props: React.SVGProps<SVGSVGElement>) {
@@ -36,17 +38,18 @@ function IconEyeOff(props: React.SVGProps<SVGSVGElement>) {
   );
 }
 
-export function LoginModal({ open, onClose }: LoginModalProps) {
+export function LoginModal({ open, onClose, onOpenRegister }: LoginModalProps) {
   const router = useRouter();
   const titleId = useId();
   const emailRef = useRef<HTMLInputElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [heroBgOk, setHeroBgOk] = useState(true);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -64,7 +67,7 @@ export function LoginModal({ open, onClose }: LoginModalProps) {
     setError(null);
     const id = requestAnimationFrame(() => emailRef.current?.focus());
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") onCloseRef.current();
     };
     document.addEventListener("keydown", onKey);
     const prevOverflow = document.body.style.overflow;
@@ -74,7 +77,7 @@ export function LoginModal({ open, onClose }: LoginModalProps) {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prevOverflow;
     };
-  }, [open, onClose]);
+  }, [open]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -89,14 +92,18 @@ export function LoginModal({ open, onClose }: LoginModalProps) {
       const data = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) {
         setError(typeof data.error === "string" ? data.error : "Sign in failed");
+        setLoading(false);
         return;
       }
+      setLoading(false);
+      notifyAuthChanged();
       onClose();
-      router.push("/panel");
-      router.refresh();
+      queueMicrotask(() => {
+        router.push("/");
+        router.refresh();
+      });
     } catch {
       setError("Something went wrong");
-    } finally {
       setLoading(false);
     }
   };
@@ -123,50 +130,7 @@ export function LoginModal({ open, onClose }: LoginModalProps) {
         )}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Left — branding */}
-        <aside
-          className={cx(
-            "relative min-h-[220px] shrink-0 md:min-h-0 md:w-[44%]",
-            "bg-[#050913]",
-          )}
-        >
-          <div className="absolute inset-0 bg-gradient-to-br from-[#1a0528] via-[#050913] to-[#0a1628]" />
-          <div className="absolute inset-0 bg-[radial-gradient(520px_circle_at_40%_35%,rgba(160,32,240,0.45),transparent_65%),radial-gradient(420px_circle_at_80%_75%,rgba(217,70,239,0.2),transparent_60%)]" />
-          <div
-            className="absolute inset-0 opacity-[0.12] [background-image:linear-gradient(to_right,rgba(255,255,255,0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.07)_1px,transparent_1px)] [background-size:48px_48px]"
-            aria-hidden
-          />
-
-          {heroBgOk ? (
-            <div className="absolute inset-0 opacity-90">
-              <Image
-                src="/hero-bg.jpg"
-                alt=""
-                fill
-                className="object-cover object-[62%_30%]"
-                sizes="(max-width:768px) 100vw,400px"
-                unoptimized
-                onError={() => setHeroBgOk(false)}
-              />
-            </div>
-          ) : null}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#050913] via-[#050913]/50 to-transparent md:bg-gradient-to-r" />
-
-          <div className="relative z-[1] flex min-h-[220px] flex-col justify-between p-6 md:min-h-full md:p-8">
-            <Link
-              href="/"
-              className="inline-flex w-fit items-center gap-2 opacity-90 transition hover:opacity-100"
-              onClick={onClose}
-            >
-              <span className="relative block size-12 md:size-14">
-                <Image src="/logo.png" alt="Prime Storm" fill className="object-contain" sizes="56px" />
-              </span>
-            </Link>
-            <p className="mt-8 max-w-[260px] text-sm leading-relaxed text-white/85 md:mt-auto">
-              Secure access to your panel, orders, and downloads — instant delivery, 24/7.
-            </p>
-          </div>
-        </aside>
+        <AuthModalBranding onClose={onClose} />
 
         {/* Right — form */}
         <div className="flex flex-1 flex-col justify-center bg-[#070b14]/95 px-6 py-8 backdrop-blur-xl sm:px-10 sm:py-10">
@@ -263,13 +227,21 @@ export function LoginModal({ open, onClose }: LoginModalProps) {
             <div className="mt-2 flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-center text-sm text-white/55 sm:text-left">
                 Don&apos;t have an account?{" "}
-                <Link
-                  href="/register"
+                <button
+                  type="button"
                   className="font-medium text-[#e9d5ff] transition hover:text-white"
-                  onClick={onClose}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (onOpenRegister) {
+                      onOpenRegister();
+                    } else {
+                      onClose();
+                    }
+                  }}
                 >
                   Register
-                </Link>
+                </button>
               </p>
               <button
                 type="submit"

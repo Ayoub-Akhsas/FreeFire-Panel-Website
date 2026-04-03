@@ -3,7 +3,7 @@ import { z } from "zod";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { signAccessToken } from "@/lib/auth";
-import { setAuthCookie } from "@/services/cookies";
+import { attachAuthCookie } from "@/services/cookies";
 
 const BodySchema = z.object({
   email: z.string().email(),
@@ -24,9 +24,22 @@ export async function POST(req: Request) {
   const ok = await bcrypt.compare(password, user.passwordHash);
   if (!ok) return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
 
-  const token = signAccessToken({ id: user.id, email: user.email, name: user.name });
-  await setAuthCookie(token);
-
-  return NextResponse.json({ user: { id: user.id, email: user.email, name: user.name } });
+  const token = signAccessToken({
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    role: user.role,
+  });
+  const res = NextResponse.json({
+    user: {
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      role: user.role,
+      avatarUrl: user.avatarUrl,
+    },
+  });
+  attachAuthCookie(res, token);
+  return res;
 }
 

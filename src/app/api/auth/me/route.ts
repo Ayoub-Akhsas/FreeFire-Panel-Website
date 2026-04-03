@@ -1,21 +1,19 @@
 import { NextResponse } from "next/server";
-import { getAuthCookie } from "@/services/cookies";
-import { verifyAccessToken } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { getSessionUser } from "@/lib/sessionUser";
 
 export async function GET() {
-  const token = await getAuthCookie();
-  if (!token) return NextResponse.json({ user: null }, { status: 200 });
+  const user = await getSessionUser();
+  if (!user) return NextResponse.json({ user: null }, { status: 200 });
 
-  try {
-    const payload = verifyAccessToken(token);
-    const user = await prisma.user.findUnique({
-      where: { id: payload.sub },
-      select: { id: true, email: true, name: true, createdAt: true },
-    });
-    return NextResponse.json({ user });
-  } catch {
-    return NextResponse.json({ user: null }, { status: 200 });
-  }
+  return NextResponse.json({
+    user: {
+      id: user.id,
+      email: user.email,
+      username: user.username,
+      name: user.name,
+      role: user.role,
+      avatarUrl: user.avatarUrl,
+      createdAt: user.createdAt.toISOString(),
+    },
+  });
 }
-

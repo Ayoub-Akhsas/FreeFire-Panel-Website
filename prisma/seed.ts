@@ -6,11 +6,13 @@ async function main() {
 
   const admin = await prisma.user.upsert({
     where: { email: "admin@example.com" },
-    update: {},
+    update: { username: "admin", role: "ADMIN" },
     create: {
       email: "admin@example.com",
+      username: "admin",
       name: "Admin",
       passwordHash,
+      role: "ADMIN",
     },
   });
 

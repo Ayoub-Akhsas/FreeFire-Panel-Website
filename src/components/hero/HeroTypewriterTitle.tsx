@@ -86,7 +86,7 @@ export function HeroTypewriterTitle({
       cancelled = true;
       clearTimeout(timeout);
     };
-  }, [highlightTypewriter, highlightTypewriter.length, reducedMotion]);
+  }, [highlightTypewriter, reducedMotion]);
 
   const gradPart = highlightTypewriter.slice(0, count);
   const showCaret =

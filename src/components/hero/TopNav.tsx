@@ -3,8 +3,10 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { LoginModal } from "@/components/auth/LoginModal";
+import { RegisterModal } from "@/components/auth/RegisterModal";
+import { UserMenu } from "@/components/auth/UserMenu";
 import { Button } from "@/components/ui/Button";
 
 const nav = [
@@ -23,9 +25,17 @@ function isNavActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+type AuthModalView = "none" | "login" | "register";
+
 export function TopNav() {
   const pathname = usePathname();
-  const [loginOpen, setLoginOpen] = useState(false);
+  /** Single source of truth — only one auth dialog can be open at a time */
+  const [authModal, setAuthModal] = useState<AuthModalView>("none");
+
+  const openLogin = useCallback(() => setAuthModal("login"), []);
+  const closeAuthModals = useCallback(() => setAuthModal("none"), []);
+  const openRegisterFromLogin = useCallback(() => setAuthModal("register"), []);
+  const openLoginFromRegister = useCallback(() => setAuthModal("login"), []);
 
   return (
     <>
@@ -73,17 +83,7 @@ export function TopNav() {
         </nav>
 
         <div className="pointer-events-auto flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setLoginOpen(true)}
-            className={cx(
-              "inline-flex h-9 items-center justify-center rounded-full border-0 px-4 py-0 text-sm font-medium leading-none transition",
-              "bg-transparent text-white/80 hover:bg-white/5 hover:text-white",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a020f0]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050913]",
-            )}
-          >
-            Sign in
-          </button>
+          <UserMenu onOpenLogin={openLogin} onAuthenticated={closeAuthModals} />
           <Button href="/panel" variant="primary" size="sm">
             Customer Panel
           </Button>
@@ -91,7 +91,16 @@ export function TopNav() {
       </div>
     </header>
 
-    <LoginModal open={loginOpen} onClose={() => setLoginOpen(false)} />
+    <LoginModal
+      open={authModal === "login"}
+      onClose={closeAuthModals}
+      onOpenRegister={openRegisterFromLogin}
+    />
+    <RegisterModal
+      open={authModal === "register"}
+      onClose={closeAuthModals}
+      onSwitchToLogin={openLoginFromRegister}
+    />
     </>
   );
 }

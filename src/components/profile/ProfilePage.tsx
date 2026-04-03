@@ -96,7 +96,12 @@ function roleLabel(role: SessionUser["role"]) {
   return role === "ADMIN" ? "Administrator" : "Client";
 }
 
-export function ProfilePage() {
+export type ProfilePageProps = {
+  /** When true, omit full-page background and top padding (used inside settings layout). */
+  embedded?: boolean;
+};
+
+export function ProfilePage({ embedded = false }: ProfilePageProps) {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [user, setUser] = useState<SessionUser | null>(null);
@@ -238,9 +243,19 @@ export function ProfilePage() {
 
   if (loading) {
     return (
-      <main className="relative isolate min-h-screen overflow-x-hidden text-white">
-        <UnifiedPageBackground />
-        <div className="mx-auto flex min-h-[50vh] max-w-4xl items-center justify-center px-4 pt-24">
+      <main
+        className={cx(
+          "relative isolate overflow-x-hidden text-white",
+          embedded ? "min-h-0 flex-1" : "min-h-screen",
+        )}
+      >
+        {!embedded && <UnifiedPageBackground />}
+        <div
+          className={cx(
+            "mx-auto flex max-w-4xl items-center justify-center px-4",
+            embedded ? "min-h-[40vh] pt-8" : "min-h-[50vh] pt-24",
+          )}
+        >
           <div className="h-10 w-10 animate-pulse rounded-full border-2 border-white/20 border-t-[#a020f0]" aria-hidden />
         </div>
       </main>
@@ -249,9 +264,14 @@ export function ProfilePage() {
 
   if (!user) {
     return (
-      <main className="relative isolate min-h-screen overflow-x-hidden text-white">
-        <UnifiedPageBackground />
-        <div className="mx-auto max-w-lg px-4 pb-16 pt-28 text-center">
+      <main
+        className={cx(
+          "relative isolate overflow-x-hidden text-white",
+          embedded ? "min-h-0 flex-1" : "min-h-screen",
+        )}
+      >
+        {!embedded && <UnifiedPageBackground />}
+        <div className={cx("mx-auto max-w-lg px-4 pb-16 text-center", embedded ? "pt-12" : "pt-28")}>
           <h1 className="text-2xl font-semibold tracking-tight">Profile</h1>
           <p className="mt-3 text-sm text-white/70">Sign in to view and edit your profile.</p>
           <Link
@@ -271,10 +291,20 @@ export function ProfilePage() {
   const avatarSrc = user.avatarUrl ?? null;
 
   return (
-    <main className="relative isolate min-h-screen overflow-x-hidden pb-20 text-white">
-      <UnifiedPageBackground />
+    <main
+      className={cx(
+        "relative isolate overflow-x-hidden text-white",
+        embedded ? "min-h-0 flex-1 pb-12" : "min-h-screen pb-20",
+      )}
+    >
+      {!embedded && <UnifiedPageBackground />}
 
-      <div className="mx-auto w-full max-w-4xl px-4 pt-20 sm:px-6 sm:pt-24">
+      <div
+        className={cx(
+          "mx-auto w-full max-w-4xl px-4 sm:px-6",
+          embedded ? "pt-6 sm:pt-8" : "pt-20 sm:pt-24",
+        )}
+      >
         <section className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] shadow-[0_24px_80px_-24px_rgba(0,0,0,0.65)]">
           <div className="relative h-40 sm:h-48">
             <div

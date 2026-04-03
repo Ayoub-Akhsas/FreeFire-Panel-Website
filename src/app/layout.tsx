@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { TopNav } from "@/components/hero/TopNav";
-import { SiteFooter } from "@/components/layout/SiteFooter";
+import { ConditionalSiteFooter } from "@/components/layout/ConditionalSiteFooter";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -32,7 +32,7 @@ export default function RootLayout({
       <body className="flex min-h-full flex-col bg-[#050913]">
         <TopNav />
         <div className="flex min-h-0 flex-1 flex-col">{children}</div>
-        <SiteFooter />
+        <ConditionalSiteFooter />
       </body>
     </html>
   );

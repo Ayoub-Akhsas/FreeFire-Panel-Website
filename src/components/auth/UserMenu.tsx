@@ -198,7 +198,7 @@ export function UserMenu({ onOpenLogin, onAuthenticated }: UserMenuProps) {
           </Link>
           <Link
             role="menuitem"
-            href="/profile"
+            href="/settings"
             className="block px-3 py-2.5 text-sm text-white/85 transition hover:bg-white/5"
             onClick={() => setMenuOpen(false)}
           >

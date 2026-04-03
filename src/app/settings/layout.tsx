@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { UnifiedPageBackground } from "@/components/home/UnifiedPageBackground";
 import { SettingsSidebar } from "@/components/settings/SettingsSidebar";
 
 export const metadata: Metadata = {
@@ -12,9 +13,10 @@ const TOP_NAV_OFFSET_CLASS = "pt-24";
 export default function SettingsLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className={`flex min-h-0 w-full flex-1 flex-col ${TOP_NAV_OFFSET_CLASS}`}>
-      <div className="flex min-h-[calc(100dvh-6rem)] w-full flex-1 flex-row items-stretch">
+      <div className="relative flex min-h-[calc(100dvh-6rem)] w-full flex-1 flex-row items-stretch pr-4 sm:pr-6">
+        <UnifiedPageBackground />
         <SettingsSidebar />
-        <div className="relative min-h-0 min-w-0 flex-1 overflow-y-auto bg-[#050913]">{children}</div>
+        <div className="relative z-[1] min-h-0 min-w-0 flex-1 overflow-y-auto">{children}</div>
       </div>
     </div>
   );

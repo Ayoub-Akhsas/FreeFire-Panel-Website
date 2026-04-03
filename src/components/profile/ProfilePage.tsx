@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { SessionUser } from "@/components/auth/UserMenu";
 import { notifyAuthChanged } from "@/components/auth/authEvents";
 import { UnifiedPageBackground } from "@/components/home/UnifiedPageBackground";
+import { settingsPanelSurfaceClass } from "@/components/settings/settingsPanelSurface";
 
 function cx(...parts: Array<string | undefined | false>) {
   return parts.filter(Boolean).join(" ");
@@ -252,7 +253,7 @@ export function ProfilePage({ embedded = false }: ProfilePageProps) {
         {!embedded && <UnifiedPageBackground />}
         <div
           className={cx(
-            "mx-auto flex max-w-4xl items-center justify-center px-4",
+            "mx-auto flex w-full max-w-4xl items-center justify-center px-4 sm:px-6",
             embedded ? "min-h-[40vh] pt-8" : "min-h-[50vh] pt-24",
           )}
         >
@@ -271,7 +272,12 @@ export function ProfilePage({ embedded = false }: ProfilePageProps) {
         )}
       >
         {!embedded && <UnifiedPageBackground />}
-        <div className={cx("mx-auto max-w-lg px-4 pb-16 text-center", embedded ? "pt-12" : "pt-28")}>
+        <div
+          className={cx(
+            "mx-auto w-full max-w-lg px-4 pb-16 text-center sm:px-6",
+            embedded ? "pt-12" : "pt-28",
+          )}
+        >
           <h1 className="text-2xl font-semibold tracking-tight">Profile</h1>
           <p className="mt-3 text-sm text-white/70">Sign in to view and edit your profile.</p>
           <Link
@@ -305,7 +311,7 @@ export function ProfilePage({ embedded = false }: ProfilePageProps) {
           embedded ? "pt-6 sm:pt-8" : "pt-20 sm:pt-24",
         )}
       >
-        <section className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] shadow-[0_24px_80px_-24px_rgba(0,0,0,0.65)]">
+        <section className={cx("overflow-hidden rounded-2xl", settingsPanelSurfaceClass)}>
           <div className="relative h-40 sm:h-48">
             <div
               className="absolute inset-0 bg-gradient-to-br from-[#1a1030] via-[#0d1525] to-[#050913]"
@@ -384,7 +390,7 @@ export function ProfilePage({ embedded = false }: ProfilePageProps) {
           </div>
         </section>
 
-        <section className="mt-8 rounded-2xl border border-white/10 bg-white/[0.03] p-6 shadow-[0_24px_80px_-24px_rgba(0,0,0,0.65)] sm:p-8">
+        <section className={cx("mt-8 rounded-2xl p-6 sm:p-8", settingsPanelSurfaceClass)}>
           <div className="max-w-2xl">
             <h2 className="text-lg font-semibold tracking-tight">Personal info</h2>
             <p className="mt-1 text-sm text-white/60">Update your display name. Email is tied to your account and cannot be changed here.</p>
@@ -489,7 +495,7 @@ export function ProfilePage({ embedded = false }: ProfilePageProps) {
           </div>
         </section>
 
-        <section className="mt-8 rounded-2xl border border-white/10 bg-white/[0.03] p-6 shadow-[0_24px_80px_-24px_rgba(0,0,0,0.65)] sm:p-8">
+        <section className={cx("mt-8 rounded-2xl p-6 sm:p-8", settingsPanelSurfaceClass)}>
           <h2 className="text-lg font-semibold tracking-tight">Change password</h2>
           <p className="mt-1 text-sm text-white/60">Use a strong password you do not reuse elsewhere.</p>
 

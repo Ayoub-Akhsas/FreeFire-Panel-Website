@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { UnifiedPageBackground } from "@/components/home/UnifiedPageBackground";
 
 export const metadata: Metadata = {
   title: "Products · Settings",
@@ -9,9 +8,8 @@ export const metadata: Metadata = {
 
 export default function SettingsProductsPage() {
   return (
-    <div className="relative isolate min-h-full overflow-x-hidden text-white">
-      <UnifiedPageBackground />
-      <div className="relative mx-auto max-w-3xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
+    <div className="relative min-h-full overflow-x-hidden text-white">
+      <div className="relative mx-auto w-full max-w-4xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
         <h1 className="text-2xl font-semibold tracking-tight">Products</h1>
         <p className="mt-2 text-sm text-white/65">
           Browse the catalog or manage product-related options from here.

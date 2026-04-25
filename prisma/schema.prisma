@@ -19,6 +19,11 @@ enum UserRole {
   ADMIN
 }
 
+enum ProductStockStatus {
+  IN_STOCK
+  OUT_OF_STOCK
+}
+
 model User {
   id           String   @id @default(cuid())
   email        String   @unique
@@ -43,12 +48,17 @@ model Product {
   currency    String   @default("USD")
   rating      Float    @default(4.7)
   imageUrl    String?
+  active      Boolean  @default(true)
+  stockQty    Int      @default(0)
+  stockStatus ProductStockStatus @default(OUT_OF_STOCK)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
   orderItems OrderItem[]
 
   @@index([createdAt])
+  @@index([active, createdAt])
+  @@index([stockStatus, createdAt])
 }
 
 model Order {
@@ -79,4 +89,45 @@ model OrderItem {
 
   @@unique([orderId, productId])
   @@index([productId])
+}
+
+/// App license keys (panel-generated; validated via /api/licenses/verify).
+model PanelLicense {
+  id                               String    @id @default(cuid())
+  /// Normalized (trimmed, uppercased) unique key
+  key                              String    @unique
+  email                            String?
+  subscription                     String
+  deviceLimit                      Int
+  unlimitedDevices                 Boolean   @default(false)
+  expiryAmount                     Int       @default(1)
+  expiryUnit                       String    @default("days")
+  freezeExpiryUntilFirstActivation Boolean   @default(false)
+  disableUserPanelAccess           Boolean   @default(false)
+  note                             String?
+  expiresAt                        DateTime?
+  activatedAt                      DateTime?
+  isDefault                        Boolean   @default(false)
+  keySource                        String?
+  lastVerifyAt                     DateTime?
+  lastVerifyOk                     Boolean?
+  lastVerifyMessage                String?
+  createdAt                        DateTime  @default(now())
+  updatedAt                        DateTime  @updatedAt
+
+  devices LicenseDevice[]
+
+  @@index([createdAt])
+}
+
+model LicenseDevice {
+  id        String   @id @default(cuid())
+  licenseId String
+  hwid      String
+  createdAt DateTime @default(now())
+
+  license PanelLicense @relation(fields: [licenseId], references: [id], onDelete: Cascade)
+
+  @@unique([licenseId, hwid])
+  @@index([hwid])
 }

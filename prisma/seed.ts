@@ -23,6 +23,7 @@ async function main() {
       priceCents: 2999,
       currency: "USD",
       rating: 4.9,
+      stockQty: 12,
       imageUrl:
         "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1400&q=80",
     },
@@ -32,6 +33,7 @@ async function main() {
       priceCents: 4999,
       currency: "USD",
       rating: 4.7,
+      stockQty: 5,
       imageUrl:
         "https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1400&q=80",
     },
@@ -41,6 +43,7 @@ async function main() {
       priceCents: 1999,
       currency: "USD",
       rating: 4.6,
+      stockQty: 0,
       imageUrl:
         "https://images.unsplash.com/photo-1552820728-8b83bb6b773f?auto=format&fit=crop&w=1400&q=80",
     },
@@ -50,16 +53,18 @@ async function main() {
       priceCents: 999,
       currency: "USD",
       rating: 4.8,
+      stockQty: 20,
       imageUrl:
         "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=1400&q=80",
     },
   ];
 
   for (const p of products) {
+    const stockStatus = p.stockQty > 0 ? "IN_STOCK" : "OUT_OF_STOCK";
     await prisma.product.upsert({
       where: { title: p.title },
-      update: p,
-      create: p,
+      update: { ...p, stockStatus },
+      create: { ...p, stockStatus },
     });
   }
 

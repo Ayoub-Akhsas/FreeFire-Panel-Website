@@ -8,6 +8,8 @@ export type ProductCardModel = {
   currency: string;
   rating: number;
   imageUrl: string | null;
+  stockQty: number;
+  stockStatus: "IN_STOCK" | "OUT_OF_STOCK";
 };
 
 function formatPrice(cents: number, currency: string) {
@@ -23,6 +25,7 @@ function formatPrice(cents: number, currency: string) {
 }
 
 export function ProductCard({ product }: { product: ProductCardModel }) {
+  const inStock = product.stockQty > 0 && product.stockStatus === "IN_STOCK";
   return (
     <article className="group relative overflow-hidden rounded-2xl bg-white/5 ring-1 ring-white/10 backdrop-blur transition hover:ring-white/20">
       <div className="relative aspect-[16/10] overflow-hidden">
@@ -37,9 +40,13 @@ export function ProductCard({ product }: { product: ProductCardModel }) {
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
-        <div className="absolute left-3 top-3 inline-flex items-center gap-2 rounded-full bg-black/40 px-3 py-1 text-xs text-white/85 ring-1 ring-white/10">
-          <span className="inline-block size-1.5 rounded-full bg-emerald-300" />
-          In stock
+        <div
+          className={
+            "absolute left-3 top-3 inline-flex items-center gap-2 rounded-full bg-black/40 px-3 py-1 text-xs text-white/85 ring-1 ring-white/10"
+          }
+        >
+          <span className={"inline-block size-1.5 rounded-full " + (inStock ? "bg-emerald-300" : "bg-rose-300")} />
+          {inStock ? "In stock" : "Out of stock"}
         </div>
       </div>
 
@@ -63,8 +70,11 @@ export function ProductCard({ product }: { product: ProductCardModel }) {
             <span className="font-medium">{product.rating.toFixed(1)}</span>
             <span className="text-white/55">/ 5.0</span>
           </div>
-          <button className="rounded-full bg-white/10 px-4 py-2 text-xs font-medium text-white ring-1 ring-white/10 transition hover:bg-white/15 hover:ring-white/20">
-            View
+          <button
+            className="rounded-full bg-white/10 px-4 py-2 text-xs font-medium text-white ring-1 ring-white/10 transition hover:bg-white/15 hover:ring-white/20 disabled:cursor-not-allowed disabled:opacity-45"
+            disabled={!inStock}
+          >
+            {inStock ? "View" : "Unavailable"}
           </button>
         </div>
       </div>

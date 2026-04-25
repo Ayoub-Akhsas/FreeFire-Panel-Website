@@ -24,6 +24,15 @@ export async function GET(req: Request) {
 
   const { searchParams } = new URL(req.url);
   const q = (searchParams.get("q") ?? "").trim();
+  const sortRaw = searchParams.get("sort");
+  const sort = sortRaw === "email" || sortRaw === "name" ? sortRaw : "username";
+
+  const orderBy =
+    sort === "email"
+      ? ({ email: "asc" } satisfies Prisma.UserOrderByWithRelationInput)
+      : sort === "name"
+        ? ({ name: "asc" } satisfies Prisma.UserOrderByWithRelationInput)
+        : ({ username: "asc" } satisfies Prisma.UserOrderByWithRelationInput);
 
   const where: Prisma.UserWhereInput =
     q.length > 0
@@ -37,7 +46,7 @@ export async function GET(req: Request) {
 
   const users = await prisma.user.findMany({
     where,
-    orderBy: { createdAt: "desc" },
+    orderBy,
     take: 500,
     select: {
       id: true,

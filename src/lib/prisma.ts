@@ -1,15 +1,30 @@
 import { PrismaClient } from "@prisma/client";
 
-declare global {
-  // eslint-disable-next-line no-var
-  var prisma: PrismaClient | undefined;
-}
+type GlobalPrisma = typeof globalThis & {
+  prisma?: PrismaClient;
+};
 
-export const prisma =
-  globalThis.prisma ??
-  new PrismaClient({
+function createPrismaClient() {
+  return new PrismaClient({
     log: process.env.NODE_ENV === "development" ? ["query", "error", "warn"] : ["error"],
   });
+}
 
-if (process.env.NODE_ENV !== "production") globalThis.prisma = prisma;
+const g = globalThis as GlobalPrisma;
+
+// Drop a dev singleton if it was created before the schema included newer models (e.g. PanelLicense),
+// otherwise prisma.panelLicense is undefined and .findUnique throws.
+if (
+  process.env.NODE_ENV !== "production" &&
+  g.prisma &&
+  typeof g.prisma.panelLicense === "undefined"
+) {
+  g.prisma = undefined;
+}
+
+export const prisma = g.prisma ?? createPrismaClient();
+
+if (process.env.NODE_ENV !== "production") {
+  g.prisma = prisma;
+}
 

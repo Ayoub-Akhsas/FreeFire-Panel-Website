@@ -3,6 +3,11 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { settingsPanelSurfaceClass } from "@/components/settings/settingsPanelSurface";
+import {
+  USERS_PANEL_STORAGE_KEY,
+  defaultUsersPanelPrefs,
+  parseUsersPanelPrefs,
+} from "@/lib/usersPanelPrefs";
 
 function cx(...parts: Array<string | undefined | false>) {
   return parts.filter(Boolean).join(" ");
@@ -85,8 +90,6 @@ function IconChevronRight(props: React.SVGProps<SVGSVGElement>) {
   );
 }
 
-const PAGE_SIZE = 10;
-
 const inputClass =
   "w-full rounded-xl border border-white/10 bg-black/30 py-2.5 px-3 text-sm text-white placeholder:text-white/35 focus:border-[#a020f0]/50 focus:outline-none focus:ring-2 focus:ring-[#a020f0]/30";
 
@@ -102,6 +105,7 @@ export function UsersManagement() {
   const [searchInput, setSearchInput] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(defaultUsersPanelPrefs.rowsPerPage);
 
   const [editUser, setEditUser] = useState<UserRow | null>(null);
   const [passwordUser, setPasswordUser] = useState<UserRow | null>(null);
@@ -137,12 +141,27 @@ export function UsersManagement() {
     };
   }, []);
 
+  useEffect(() => {
+    if (typeof window === "undefined" || !isAdmin) return;
+    const syncPageSize = () => {
+      setPageSize(parseUsersPanelPrefs(localStorage.getItem(USERS_PANEL_STORAGE_KEY)).rowsPerPage);
+    };
+    syncPageSize();
+    window.addEventListener("storage", syncPageSize);
+    return () => window.removeEventListener("storage", syncPageSize);
+  }, [isAdmin]);
+
   const loadUsers = useCallback(async () => {
     setLoading(true);
     setListError(null);
     try {
+      const prefs =
+        typeof window !== "undefined"
+          ? parseUsersPanelPrefs(localStorage.getItem(USERS_PANEL_STORAGE_KEY))
+          : defaultUsersPanelPrefs;
       const q = new URLSearchParams();
       if (debouncedSearch) q.set("q", debouncedSearch);
+      q.set("sort", prefs.defaultSort);
       const res = await fetch(`/api/admin/users?${q.toString()}`, { credentials: "include" });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -192,16 +211,20 @@ export function UsersManagement() {
     }
   }, []);
 
-  const totalPages = Math.max(1, Math.ceil(users.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(users.length / pageSize));
   const safePage = Math.min(page, totalPages);
   const pageSlice = useMemo(() => {
-    const start = (safePage - 1) * PAGE_SIZE;
-    return users.slice(start, start + PAGE_SIZE);
-  }, [users, safePage]);
+    const start = (safePage - 1) * pageSize;
+    return users.slice(start, start + pageSize);
+  }, [users, safePage, pageSize]);
 
   useEffect(() => {
     if (page > totalPages) setPage(totalPages);
   }, [page, totalPages]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [pageSize]);
 
   if (!meChecked) {
     return (
@@ -376,7 +399,7 @@ export function UsersManagement() {
           </table>
         </div>
 
-        {!loading && !listError && users.length > PAGE_SIZE ? (
+        {!loading && !listError && users.length > pageSize ? (
           <div className="flex flex-wrap items-center justify-center gap-3 border-t border-white/10 px-4 py-4">
             <button
               type="button"

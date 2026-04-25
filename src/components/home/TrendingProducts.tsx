@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { listProducts, type ProductListItem } from "@/lib/listProducts";
 
 type TrendingProduct = {
   id: string;
@@ -123,29 +124,33 @@ function TrendingCard({ item, featured = false }: { item: TrendingProduct; featu
   );
 }
 
-export function TrendingProducts() {
-  const items: TrendingProduct[] = [
-    {
-      id: "Complex",
-      title: "Complex Cheat",
-      subtitle: "Prime Storm — Complex",
-      priceText: "$19.99",
-      imageSrc: "/Complex.jpg",
-      badgeLeft: "Popular",
-      badgeRight: "IN STOCK",
-      href: "/products",
-    },
-    {
-      id: "BOT",
-      title: "Prime Storm BOT ",
-      subtitle: "Prime Storm— BOT",
-      priceText: "$12.99",
-      imageSrc: "/BOT.jpg",
-      badgeLeft: "Popular",
-      badgeRight: "IN STOCK",
-      href: "/products",
-    },
-  ];
+function formatPrice(cents: number, currency: string) {
+  const value = cents / 100;
+  try {
+    return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(value);
+  } catch {
+    return `${currency} ${value.toFixed(2)}`;
+  }
+}
+
+export async function TrendingProducts() {
+  const products: ProductListItem[] = await listProducts();
+  const items: TrendingProduct[] = products.map((p, idx) => ({
+    id: p.id,
+    title: p.title,
+    subtitle: p.description ?? "Premium product with fast delivery and support.",
+    priceText: formatPrice(p.priceCents, p.currency),
+    imageSrc:
+      p.imageUrl ??
+      (idx === 0
+        ? "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1400&q=80"
+        : "https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?auto=format&fit=crop&w=1400&q=80"),
+    badgeLeft: "Popular",
+    badgeRight: p.stockQty > 0 && p.stockStatus === "IN_STOCK" ? "IN STOCK" : "OUT OF STOCK",
+    href: "/products",
+  }));
+
+  const duplicated = items.length > 1 ? [...items, ...items] : items;
 
   return (
     <section className="relative text-white">
@@ -159,9 +164,24 @@ export function TrendingProducts() {
           </p>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-10 sm:grid-cols-2 sm:gap-x-12 sm:gap-y-10 lg:mx-auto lg:max-w-5xl lg:gap-x-16">
-          <TrendingCard item={items[0]!} featured />
-          <TrendingCard item={items[1]!} featured />
+        <div className="group relative mt-10 overflow-hidden">
+          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-20 bg-gradient-to-r from-black/55 to-transparent" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-20 bg-gradient-to-l from-black/55 to-transparent" />
+
+          <div
+            className={cx(
+              "flex w-max gap-6 px-4 sm:px-6",
+              items.length > 1 ? "[animation:reviews-marquee_40s_linear_infinite]" : undefined,
+              "group-hover:[animation-play-state:paused]",
+            )}
+            aria-label="Trending products marquee"
+          >
+            {duplicated.map((item, idx) => (
+              <div key={`${item.id}-${idx}`} className="w-[340px] shrink-0 sm:w-[380px] lg:w-[520px]">
+                <TrendingCard item={item} featured />
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

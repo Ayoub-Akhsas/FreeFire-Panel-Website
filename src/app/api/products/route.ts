@@ -3,27 +3,41 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { listProducts } from "@/lib/listProducts";
 import { cacheDel } from "@/services/cache";
-import { requireAuth } from "@/services/requireAuth";
+import { requireAdmin } from "@/lib/requireAdmin";
+
+const StockStatusSchema = z.enum(["IN_STOCK", "OUT_OF_STOCK"]);
 
 const ProductCreateSchema = z.object({
   title: z.string().min(2).max(120),
-  description: z.string().max(2000).optional(),
+  description: z.string().max(2000).optional().nullable(),
   priceCents: z.number().int().min(0),
   currency: z.string().min(3).max(6).default("USD"),
   rating: z.number().min(0).max(5).default(4.7),
-  imageUrl: z.string().url().optional(),
+  active: z.boolean().optional(),
+  stockQty: z.number().int().min(0).optional(),
+  stockStatus: StockStatusSchema.optional(),
+  imageUrl: z
+    .string()
+    .max(500)
+    .optional()
+    .refine(
+      (v) => v === undefined || v.startsWith("/") || /^https?:\/\//i.test(v),
+      "Invalid image URL",
+    ),
 });
 
-const CACHE_KEY = "products:list:v1";
+const CACHE_KEY_ACTIVE = "products:list:v1:active";
+const CACHE_KEY_ALL = "products:list:v1:all";
 
 export async function GET() {
-  const items = await listProducts();
+  const admin = await requireAdmin();
+  const items = await listProducts({ includeInactive: Boolean(admin) });
   return NextResponse.json({ items });
 }
 
 export async function POST(req: Request) {
-  const user = await requireAuth();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const admin = await requireAdmin();
+  if (!admin) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const json = await req.json().catch(() => null);
   const parsed = ProductCreateSchema.safeParse(json);
@@ -31,8 +45,18 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid input" }, { status: 400 });
   }
 
-  const created = await prisma.product.create({ data: parsed.data });
-  await cacheDel(CACHE_KEY);
+  const stockQty = parsed.data.stockQty ?? 0;
+  const stockStatus = stockQty > 0 ? "IN_STOCK" : "OUT_OF_STOCK";
+
+  const created = await prisma.product.create({
+    data: {
+      ...parsed.data,
+      stockQty,
+      stockStatus,
+    },
+  });
+  await cacheDel(CACHE_KEY_ACTIVE);
+  await cacheDel(CACHE_KEY_ALL);
 
   return NextResponse.json({ item: created }, { status: 201 });
 }

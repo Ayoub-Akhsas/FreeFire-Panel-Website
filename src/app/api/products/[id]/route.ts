@@ -2,9 +2,11 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { cacheDel } from "@/services/cache";
-import { requireAuth } from "@/services/requireAuth";
+import { requireAdmin } from "@/lib/requireAdmin";
 
 const ParamsSchema = z.object({ id: z.string().min(1) });
+
+const StockStatusSchema = z.enum(["IN_STOCK", "OUT_OF_STOCK"]);
 
 const ProductUpdateSchema = z
   .object({
@@ -13,11 +15,23 @@ const ProductUpdateSchema = z
     priceCents: z.number().int().min(0).optional(),
     currency: z.string().min(3).max(6).optional(),
     rating: z.number().min(0).max(5).optional(),
-    imageUrl: z.string().url().optional().nullable(),
+    active: z.boolean().optional(),
+    stockQty: z.number().int().min(0).optional(),
+    stockStatus: StockStatusSchema.optional(),
+    imageUrl: z
+      .string()
+      .max(500)
+      .optional()
+      .nullable()
+      .refine(
+        (v) => v == null || v.startsWith("/") || /^https?:\/\//i.test(v),
+        "Invalid image URL",
+      ),
   })
   .refine((v) => Object.keys(v).length > 0, { message: "No fields to update" });
 
-const LIST_CACHE_KEY = "products:list:v1";
+const LIST_CACHE_KEY_ACTIVE = "products:list:v1:active";
+const LIST_CACHE_KEY_ALL = "products:list:v1:all";
 
 export async function GET(
   _req: Request,
@@ -35,8 +49,8 @@ export async function PATCH(
   req: Request,
   ctx: { params: Promise<{ id: string }> },
 ) {
-  const user = await requireAuth();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const admin = await requireAdmin();
+  if (!admin) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const params = ParamsSchema.safeParse(await ctx.params);
   if (!params.success) return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -45,11 +59,17 @@ export async function PATCH(
   const parsed = ProductUpdateSchema.safeParse(json);
   if (!parsed.success) return NextResponse.json({ error: "Invalid input" }, { status: 400 });
 
+  const patch = { ...parsed.data } as Record<string, unknown>;
+  if (typeof parsed.data.stockQty === "number") {
+    patch.stockStatus = parsed.data.stockQty > 0 ? "IN_STOCK" : "OUT_OF_STOCK";
+  }
+
   const updated = await prisma.product.update({
     where: { id: params.data.id },
-    data: parsed.data,
+    data: patch,
   });
-  await cacheDel(LIST_CACHE_KEY);
+  await cacheDel(LIST_CACHE_KEY_ACTIVE);
+  await cacheDel(LIST_CACHE_KEY_ALL);
 
   return NextResponse.json({ item: updated });
 }
@@ -58,14 +78,15 @@ export async function DELETE(
   _req: Request,
   ctx: { params: Promise<{ id: string }> },
 ) {
-  const user = await requireAuth();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const admin = await requireAdmin();
+  if (!admin) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const params = ParamsSchema.safeParse(await ctx.params);
   if (!params.success) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   await prisma.product.delete({ where: { id: params.data.id } });
-  await cacheDel(LIST_CACHE_KEY);
+  await cacheDel(LIST_CACHE_KEY_ACTIVE);
+  await cacheDel(LIST_CACHE_KEY_ALL);
 
   return NextResponse.json({ ok: true });
 }

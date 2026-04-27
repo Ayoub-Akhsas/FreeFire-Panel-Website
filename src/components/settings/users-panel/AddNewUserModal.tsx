@@ -45,6 +45,11 @@ type Props = {
 };
 
 export function AddNewUserModal({ open, onClose, onAdd }: Props) {
+  if (!open) return null;
+  return <AddNewUserModalInner onClose={onClose} onAdd={onAdd} />;
+}
+
+function AddNewUserModalInner({ onClose, onAdd }: Omit<Props, "open">) {
   const formId = useId();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -61,35 +66,12 @@ export function AddNewUserModal({ open, onClose, onAdd }: Props) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!open) return;
-    setError(null);
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) {
-      setUsername("");
-      setPassword("");
-      setEmail("");
-      setSubscription("Default");
-      setDeviceLimit(1);
-      setUnlimitedDevices(false);
-      setExpiryAmount(1);
-      setExpiryUnit("days");
-      setFreezeExpiryUntilFirstLogin(false);
-      setPanelAccessDisabled(false);
-      setRegisterOnAuthlyx(false);
-      setSubmitting(false);
-      setError(null);
-    }
-  }, [open]);
-
-  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && open) onClose();
+      if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  }, [onClose]);
 
   const submit = useCallback(
     async (e: React.FormEvent) => {
@@ -172,8 +154,6 @@ export function AddNewUserModal({ open, onClose, onAdd }: Props) {
       onClose,
     ],
   );
-
-  if (!open) return null;
 
   return (
     <div

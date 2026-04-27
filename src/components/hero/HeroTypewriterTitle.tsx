@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 function cx(...parts: Array<string | undefined | false>) {
   return parts.filter(Boolean).join(" ");
@@ -22,6 +22,18 @@ type HeroTypewriterTitleProps = {
   className?: string;
 };
 
+function usePrefersReducedMotion() {
+  return useSyncExternalStore(
+    (onStoreChange) => {
+      const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      mq.addEventListener("change", onStoreChange);
+      return () => mq.removeEventListener("change", onStoreChange);
+    },
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    () => true,
+  );
+}
+
 export function HeroTypewriterTitle({
   title,
   highlightPrefix = "",
@@ -38,22 +50,11 @@ export function HeroTypewriterTitle({
     [title, highlightPrefix],
   );
 
+  const reducedMotion = usePrefersReducedMotion();
   const [count, setCount] = useState(0);
-  const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReducedMotion(mq.matches);
-    const onChange = () => setReducedMotion(mq.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-
-  useEffect(() => {
-    if (reducedMotion) {
-      setCount(highlightTypewriter.length);
-      return;
-    }
+    if (reducedMotion) return;
 
     const TYPING_MS = 55;
     const PAUSE_END_MS = 2200;
@@ -80,17 +81,23 @@ export function HeroTypewriterTitle({
       }
     };
 
-    timeout = setTimeout(scheduleNext, START_DELAY_MS);
-
+    // Reset the typed count when animation restarts (avoid sync setState in effect body).
+    timeout = setTimeout(() => {
+      if (cancelled) return;
+      iRef.current = 0;
+      setCount(0);
+      timeout = setTimeout(scheduleNext, START_DELAY_MS);
+    }, 0);
     return () => {
       cancelled = true;
       clearTimeout(timeout);
     };
   }, [highlightTypewriter, reducedMotion]);
 
-  const gradPart = highlightTypewriter.slice(0, count);
+  const visibleCount = reducedMotion ? highlightTypewriter.length : count;
+  const gradPart = highlightTypewriter.slice(0, visibleCount);
   const showCaret =
-    !reducedMotion && count < highlightTypewriter.length;
+    !reducedMotion && visibleCount < highlightTypewriter.length;
 
   return (
     <h1 className={className} aria-label={fullHeadline}>

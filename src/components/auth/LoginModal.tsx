@@ -43,7 +43,6 @@ export function LoginModal({ open, onClose, onOpenRegister }: LoginModalProps) {
   const titleId = useId();
   const emailRef = useRef<HTMLInputElement>(null);
   const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -55,6 +54,10 @@ export function LoginModal({ open, onClose, onOpenRegister }: LoginModalProps) {
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!open) {

@@ -28,24 +28,31 @@ export async function listProducts(opts?: { includeInactive?: boolean }): Promis
   const cached = await cacheGet<ProductListItem[]>(cacheKey);
   if (cached) return cached;
 
-  const items = await prisma.product.findMany({
-    where: includeInactive ? undefined : { active: true },
-    select: {
-      id: true,
-      title: true,
-      description: true,
-      priceCents: true,
-      currency: true,
-      rating: true,
-      imageUrl: true,
-      active: true,
-      stockQty: true,
-      stockStatus: true,
-      createdAt: true,
-      updatedAt: true,
-    },
-    orderBy: { createdAt: "desc" },
-  });
+  let items: ProductListItem[] = [];
+  try {
+    items = await prisma.product.findMany({
+      where: includeInactive ? undefined : { active: true },
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        priceCents: true,
+        currency: true,
+        rating: true,
+        imageUrl: true,
+        active: true,
+        stockQty: true,
+        stockStatus: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+      orderBy: { createdAt: "desc" },
+    });
+  } catch (err) {
+    // If the DB isn't migrated yet, allow dev server to boot with an empty list.
+    const code = (err as { code?: string })?.code;
+    if (code !== "P2021" && code !== "P1001") throw err;
+  }
 
   await cacheSet(cacheKey, items, TTL_SECONDS);
   return items;

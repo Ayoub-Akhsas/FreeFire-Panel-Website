@@ -155,8 +155,8 @@ Files:
 ### Image upload
 
 - `POST /api/uploads/product-image` (admin only)
-  - Stores image bytes under `public/uploads/products/*`
-  - Returns a public URL: `/uploads/products/<file>`
+  - Uploads image bytes to Vercel Blob
+  - Returns a public URL: `<blob url>`
   - **Windows URL fix**: URL is constructed with POSIX separators to avoid backslashes breaking image rendering
 
 File:
@@ -209,8 +209,8 @@ Issue:
 Fix:
 
 - The upload route now uses POSIX path joining for the returned URL and uses a normal filesystem path for saving:
-  - Saved to: `public/uploads/products/`
-  - Returned URL: `/uploads/products/<filename>`
+  - Saved to: Vercel Blob
+  - Returned URL: `<blob url>`
 
 File:
 
@@ -264,7 +264,7 @@ File:
 
 1. **Admin** signs in and manages products in Settings → Products.
 2. Product changes go through **API routes** (`/api/products`, `/api/products/[id]`).
-3. Product images are uploaded via `/api/uploads/product-image`, saved under `public/uploads/products`, and stored as `imageUrl`.
+3. Product images are uploaded via `/api/uploads/product-image` to Vercel Blob and stored as `imageUrl` (a public blob URL).
 4. Public product pages (home/products) call `listProducts()` which:
    - filters by `active = true`
    - returns typed fields including stock

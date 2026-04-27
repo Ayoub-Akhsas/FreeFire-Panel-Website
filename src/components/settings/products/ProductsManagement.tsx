@@ -316,7 +316,7 @@ function ProductModal({
             <div className={cx("w-full rounded-xl border border-white/10 bg-black/25 p-4 box-border", uploading && "opacity-80")}>
               <p className="text-[11px] font-semibold uppercase tracking-wide text-white/45">Image</p>
               <p className="mt-1 text-xs text-white/55 break-words">
-                Upload an image (stored in Vercel Blob in production).
+                Upload an image (stored in Vercel Blob).
               </p>
               <div className="mt-3">
                 <label className="inline-flex w-full cursor-pointer justify-center rounded-lg border border-white/12 bg-white/5 px-3 py-2 text-xs font-medium text-white/85 hover:bg-white/10">

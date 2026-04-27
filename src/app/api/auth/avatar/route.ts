@@ -1,9 +1,8 @@
 import { randomBytes } from "crypto";
-import { mkdir, unlink, writeFile } from "fs/promises";
-import path from "path";
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/sessionUser";
 import { prisma } from "@/lib/prisma";
+import { del, put } from "@vercel/blob";
 
 export const runtime = "nodejs";
 
@@ -15,64 +14,69 @@ const ALLOWED = new Map([
   ["image/gif", ".gif"],
 ]);
 
-function publicPathFromUrl(url: string) {
-  if (!url.startsWith("/uploads/")) return null;
-  return path.join(process.cwd(), "public", url.replace(/^\//, ""));
-}
-
 export async function POST(req: Request) {
-  const session = await getSessionUser();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
-  const formData = await req.formData();
-  const file = formData.get("file");
-  if (!file || !(file instanceof File)) {
-    return NextResponse.json({ error: "Missing file" }, { status: 400 });
-  }
-
-  if (file.size > MAX_BYTES) {
-    return NextResponse.json({ error: "File too large (max 10 MB)" }, { status: 400 });
-  }
-
-  const mime = file.type || "application/octet-stream";
-  const ext = ALLOWED.get(mime);
-  if (!ext) {
-    return NextResponse.json(
-      { error: "Unsupported format. Use JPEG, PNG, WebP, or GIF." },
-      { status: 400 },
-    );
-  }
-
-  const buf = Buffer.from(await file.arrayBuffer());
-  const dir = path.join(process.cwd(), "public", "uploads", "avatars");
-  await mkdir(dir, { recursive: true });
-
-  const prevPath = session.avatarUrl ? publicPathFromUrl(session.avatarUrl) : null;
-  const name = `${session.id}-${randomBytes(8).toString("hex")}${ext}`;
-  const relative = `/uploads/avatars/${name}`;
-  const full = path.join(dir, name);
-
-  await writeFile(full, buf);
-
   try {
+    const session = await getSessionUser();
+    if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+    if (!process.env.BLOB_READ_WRITE_TOKEN) {
+      return NextResponse.json(
+        {
+          error: "Missing BLOB_READ_WRITE_TOKEN",
+          details:
+            "Set BLOB_READ_WRITE_TOKEN in your environment (Vercel Project Settings → Environment Variables).",
+        },
+        { status: 500 },
+      );
+    }
+
+    const formData = await req.formData().catch(() => null);
+    if (!formData) return NextResponse.json({ error: "Invalid form data" }, { status: 400 });
+
+    const file = formData.get("file");
+    if (!file || !(file instanceof File)) {
+      return NextResponse.json({ error: "Missing file" }, { status: 400 });
+    }
+
+    if (file.size > MAX_BYTES) {
+      return NextResponse.json({ error: "File too large (max 10 MB)" }, { status: 400 });
+    }
+
+    const mime = file.type || "application/octet-stream";
+    const ext = ALLOWED.get(mime);
+    if (!ext) {
+      return NextResponse.json(
+        { error: "Unsupported format. Use JPEG, PNG, WebP, or GIF." },
+        { status: 400 },
+      );
+    }
+
+    const buf = Buffer.from(await file.arrayBuffer());
+    const name = `${session.id}-${randomBytes(8).toString("hex")}${ext}`;
+
+    const blob = await put(`avatars/${name}`, buf, {
+      access: "public",
+      contentType: mime,
+    });
+
+    const prevUrl = session.avatarUrl ?? null;
     await prisma.user.update({
       where: { id: session.id },
-      data: { avatarUrl: relative },
+      data: { avatarUrl: blob.url },
     });
-    if (prevPath) {
+
+    // Best-effort cleanup for previous blob avatar.
+    if (prevUrl && (prevUrl.startsWith("http://") || prevUrl.startsWith("https://"))) {
       try {
-        await unlink(prevPath);
+        await del(prevUrl);
       } catch {
-        /* ignore missing file */
+        /* ignore cleanup issues */
       }
     }
-    return NextResponse.json({ avatarUrl: relative });
-  } catch (e) {
-    try {
-      await unlink(full);
-    } catch {
-      /* ignore */
-    }
-    throw e;
+
+    return NextResponse.json({ avatarUrl: blob.url });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Upload failed";
+    return NextResponse.json({ error: "Upload failed", details: message }, { status: 500 });
   }
 }

@@ -140,8 +140,11 @@ function ProductModal({
         credentials: "include",
         body: fd,
       });
-      const d = (await r.json().catch(() => ({}))) as { url?: string; error?: string };
-      if (!r.ok || !d.url) throw new Error(d.error ?? "Upload failed");
+      const d = (await r.json().catch(() => ({}))) as { url?: string; error?: string; details?: string };
+      if (!r.ok || !d.url) {
+        const msg = d.details ? `${d.error ?? "Upload failed"}: ${d.details}` : (d.error ?? "Upload failed");
+        throw new Error(msg);
+      }
       setImageUrl(d.url);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : "Upload failed");
@@ -313,7 +316,7 @@ function ProductModal({
             <div className={cx("w-full rounded-xl border border-white/10 bg-black/25 p-4 box-border", uploading && "opacity-80")}>
               <p className="text-[11px] font-semibold uppercase tracking-wide text-white/45">Image</p>
               <p className="mt-1 text-xs text-white/55 break-words">
-                Upload an image (stored to <code className="rounded bg-white/10 px-1">/public/uploads</code>).
+                Upload an image (stored in Vercel Blob in production).
               </p>
               <div className="mt-3">
                 <label className="inline-flex w-full cursor-pointer justify-center rounded-lg border border-white/12 bg-white/5 px-3 py-2 text-xs font-medium text-white/85 hover:bg-white/10">

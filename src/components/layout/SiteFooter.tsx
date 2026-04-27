@@ -31,10 +31,10 @@ function IconDiscordMark(props: React.SVGProps<SVGSVGElement>) {
   );
 }
 
-function IconTelegram(props: React.SVGProps<SVGSVGElement>) {
+function IconYouTube(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
-      <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
+      <path d="M23.498 6.186a3.017 3.017 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .5 6.186 31.09 31.09 0 0 0 0 12a31.09 31.09 0 0 0 .5 5.814 3.017 3.017 0 0 0 2.122 2.136c1.872.505 9.377.505 9.377.505s7.505 0 9.376-.505a3.017 3.017 0 0 0 2.123-2.136A31.09 31.09 0 0 0 24 12a31.09 31.09 0 0 0-.502-5.814ZM9.545 15.568V8.432L15.818 12l-6.273 3.568Z" />
     </svg>
   );
 }
@@ -80,7 +80,7 @@ export function SiteFooter() {
               software. Serving 6,000+ satisfied customers worldwide.
             </p>
             <a
-              href="https://discord.com"
+              href="https://discord.gg/VhgMmv5KTj"
               target="_blank"
               rel="noopener noreferrer"
               className={cx(
@@ -96,7 +96,7 @@ export function SiteFooter() {
             </a>
             <div className="mt-4 flex gap-2">
               <a
-                href="https://discord.com"
+                href="https://discord.gg/VhgMmv5KTj"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex size-10 items-center justify-center rounded-lg bg-white/5 ring-1 ring-white/10 transition hover:bg-white/10"
@@ -105,13 +105,14 @@ export function SiteFooter() {
                 <IconDiscordMark className="size-5 text-white/90" />
               </a>
               <a
-                href="https://telegram.org"
+                href="https://www.youtube.com/@PrimeStorm-1"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex size-10 items-center justify-center rounded-lg bg-white/5 ring-1 ring-white/10 transition hover:bg-white/10"
-                aria-label="Telegram"
+                aria-label="YouTube"
+                title="YouTube"
               >
-                <IconTelegram className="size-5 text-[#d8b4fe]" />
+                <IconYouTube className="size-5 text-[#d8b4fe]" />
               </a>
             </div>
           </div>
@@ -166,7 +167,7 @@ export function SiteFooter() {
                 </li>
                 <li>
                   <a
-                    href="https://discord.com"
+                    href="https://discord.gg/VhgMmv5KTj"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-white/65 transition hover:text-white"
@@ -176,12 +177,12 @@ export function SiteFooter() {
                 </li>
                 <li>
                   <a
-                    href="https://telegram.org"
+                    href="https://www.youtube.com/@PrimeStorm-1"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-white/65 transition hover:text-white"
                   >
-                    Telegram channel
+                    YouTube channel
                   </a>
                 </li>
               </ul>

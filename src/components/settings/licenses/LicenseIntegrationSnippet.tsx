@@ -1,44 +1,69 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 const surface =
   "rounded-xl border border-[#30363D] bg-[#161B22]/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]";
 
-const CPP_SNIPPET = [
-  "// LOCAL DEV ONLY — temporary. Replace URL with your hosted domain later.",
-  "// Requires the Next.js panel (`npm run dev`) on this machine; Windows app + API must run on the same PC.",
-  "",
-  "#include <iostream>",
-  "#include <string>",
-  "// You can assume a simple HTTP function exists",
-  "",
-  "bool VerifyLicense(const std::string& licenseKey, const std::string& hwid) {",
-  '    // http://localhost:3000/api/licenses/verify works the same as 127.0.0.1',
-  '    std::string url = "http://127.0.0.1:3000/api/licenses/verify";',
-  "",
-  "    // pseudo request (replace with real HTTP later)",
-  "    std::string response = HttpPost(url, {",
-  '        {"licenseKey", licenseKey},',
-  '        {"hwid", hwid}',
-  "    });",
-  "",
-  '    return response.contains("\\"valid\\":true");',
-  "}",
-  "",
-  "int main() {",
-  '    std::string key = "ENTER_LICENSE_KEY";',
-  '    std::string hwid = "DEVICE_ID";',
-  "",
-  "    if (VerifyLicense(key, hwid)) {",
-  '        std::cout << "Access granted\\n";',
-  "    } else {",
-  '        std::cout << "Access denied\\n";',
-  "    }",
-  "",
-  "    return 0;",
-  "}",
-].join("\n");
+/** Placeholder when `NEXT_PUBLIC_APP_URL` is unset or still points at local dev. */
+const PLACEHOLDER_VERIFY_ORIGIN = "https://YOUR-DOMAIN.com";
+
+/**
+ * Resolves `POST .../api/licenses/verify` for the C++ snippet.
+ * Uses `NEXT_PUBLIC_APP_URL` when set to a non-local URL (e.g. Vercel / custom domain).
+ */
+function resolveLicenseVerifyUrl(): string {
+  const raw = process.env.NEXT_PUBLIC_APP_URL?.trim() ?? "";
+  if (!raw) {
+    return `${PLACEHOLDER_VERIFY_ORIGIN}/api/licenses/verify`;
+  }
+  const lower = raw.toLowerCase();
+  if (lower.includes("localhost") || lower.includes("127.0.0.1")) {
+    return `${PLACEHOLDER_VERIFY_ORIGIN}/api/licenses/verify`;
+  }
+  const base = raw.replace(/\/+$/, "");
+  return `${base}/api/licenses/verify`;
+}
+
+function escapeForCppStringLiteral(url: string): string {
+  return url.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+}
+
+function buildCppSnippet(verifyUrl: string): string {
+  const urlLiteral = escapeForCppStringLiteral(verifyUrl);
+  return [
+    "// Production API endpoint — do not use localhost in release builds.",
+    "",
+    "#include <iostream>",
+    "#include <string>",
+    "// You can assume a simple HTTP function exists",
+    "",
+    "bool VerifyLicense(const std::string& licenseKey, const std::string& hwid) {",
+    `    std::string url = "${urlLiteral}";`,
+    "",
+    "    // pseudo request (replace with real HTTP later)",
+    "    std::string response = HttpPost(url, {",
+    '        {"licenseKey", licenseKey},',
+    '        {"hwid", hwid}',
+    "    });",
+    "",
+    '    return response.contains("\\"valid\\":true");',
+    "}",
+    "",
+    "int main() {",
+    '    std::string key = "ENTER_LICENSE_KEY";',
+    '    std::string hwid = "DEVICE_ID";',
+    "",
+    "    if (VerifyLicense(key, hwid)) {",
+    '        std::cout << "Access granted\\n";',
+    "    } else {",
+    '        std::cout << "Access denied\\n";',
+    "    }",
+    "",
+    "    return 0;",
+    "}",
+  ].join("\n");
+}
 
 function IconClipboard(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -63,12 +88,14 @@ function IconCheck(props: React.SVGProps<SVGSVGElement>) {
 export function LicenseIntegrationSnippet() {
   const [copied, setCopied] = useState(false);
 
+  const cppSnippet = useMemo(() => buildCppSnippet(resolveLicenseVerifyUrl()), []);
+
   const onCopy = useCallback(() => {
-    void navigator.clipboard.writeText(CPP_SNIPPET).then(() => {
+    void navigator.clipboard.writeText(cppSnippet).then(() => {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     });
-  }, []);
+  }, [cppSnippet]);
 
   return (
     <section className={`mt-8 ${surface}`} aria-label="SDK snippet">
@@ -94,7 +121,7 @@ export function LicenseIntegrationSnippet() {
           </button>
         </div>
         <pre className="overflow-x-auto whitespace-pre p-3 text-[11px] leading-relaxed text-white/90 sm:p-4 [tab-size:2]">
-          <code>{CPP_SNIPPET}</code>
+          <code>{cppSnippet}</code>
         </pre>
       </div>
     </section>

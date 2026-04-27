@@ -10,8 +10,8 @@ type HeroProps = {
   highlightTypewriter: string;
   subtitle: string;
   trustText?: string;
-  primaryCta?: { label: string; href: string };
-  secondaryCta?: { label: string; href: string };
+  primaryCta?: { label: string; href: string; target?: string; rel?: string };
+  secondaryCta?: { label: string; href: string; target?: string; rel?: string };
   backgroundImageSrc?: string;
 };
 
@@ -57,8 +57,18 @@ export function Hero({
   highlightTypewriter,
   subtitle,
   trustText = "Excellent on Trustpilot",
-  primaryCta = { label: "Shop Now", href: "/products" },
-  secondaryCta = { label: "Join Community", href: "/support" },
+  primaryCta = {
+    label: "Shop Now",
+    href: "https://discord.gg/3CNuaDKK8q",
+    target: "_blank",
+    rel: "noopener noreferrer",
+  },
+  secondaryCta = {
+    label: "Join Community",
+    href: "https://discord.gg/VhgMmv5KTj",
+    target: "_blank",
+    rel: "noopener noreferrer",
+  },
   backgroundImageSrc,
 }: HeroProps) {
   return (
@@ -114,13 +124,23 @@ export function Hero({
             </p>
 
             <div className="mt-8 flex w-full flex-col items-center justify-center gap-3 sm:flex-row">
-              <Button href={primaryCta.href} variant="primary">
+              <Button
+                href={primaryCta.href}
+                target={primaryCta.target}
+                rel={primaryCta.rel}
+                variant="primary"
+              >
                 <span className="inline-flex items-center gap-2">
                   <IconCart className="size-[18px]" />
                   <span>{primaryCta.label}</span>
                 </span>
               </Button>
-              <Button href={secondaryCta.href} variant="secondary">
+              <Button
+                href={secondaryCta.href}
+                target={secondaryCta.target}
+                rel={secondaryCta.rel}
+                variant="secondary"
+              >
                 <span className="inline-flex items-center gap-2">
                   <IconDiscord className="size-[18px]" />
                   <span>{secondaryCta.label}</span>

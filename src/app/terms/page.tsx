@@ -58,9 +58,16 @@ export default function TermsPage() {
                   gaming tools.
                 </p>
                 <p>
-                  By accessing and using our website (<a href="https://Prime.Storm.com">https://Prime.Storm.com</a>), you
-                  agree to comply with these Terms and Conditions, which are governed by applicable commercial and
-                  consumer protection laws.
+                  By accessing and using our website (
+                  <a
+                    href="https://Prime.Storm.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    https://Prime.Storm.com
+                  </a>
+                  ), you agree to comply with these Terms and Conditions, which are governed by applicable commercial
+                  and consumer protection laws.
                 </p>
               </section>
 
@@ -78,7 +85,14 @@ export default function TermsPage() {
                   </li>
                   <li>
                     <strong>Website</strong>: The online store available at{" "}
-                    <a href="https://Prime.Storm.com">https://Prime.Storm.com</a>.
+                    <a
+                      href="https://Prime.Storm.com"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      https://Prime.Storm.com
+                    </a>
+                    .
                   </li>
                 </ul>
               </section>
@@ -167,8 +181,15 @@ export default function TermsPage() {
                 <h2 className="terms-neon text-[1.35em] sm:text-[1.45em]">8. Modifications</h2>
                 <p>
                   Complex reserves the right to modify these Terms and Conditions at any time. All changes become
-                  effective once published on <a href="https://Prime.Storm.com">https://Prime.Storm.com</a>. We recommend
-                  users review this document periodically.
+                  effective once published on{" "}
+                  <a
+                    href="https://Prime.Storm.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    https://Prime.Storm.com
+                  </a>
+                  . We recommend users review this document periodically.
                 </p>
               </section>
 

@@ -109,6 +109,8 @@ function TrendingCard({ item, featured = false }: { item: TrendingProduct; featu
 
           <Link
             href={item.href}
+            target="_blank"
+            rel="noopener noreferrer"
             className={cx(
               "inline-flex items-center gap-2 rounded-full bg-[#a020f0] px-4 py-2 text-xs font-medium text-white",
               "ring-1 ring-white/10 transition shadow-[0_8px_24px_-6px_rgba(160,32,240,0.55)]",
@@ -148,7 +150,7 @@ export async function TrendingProducts() {
         : "https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?auto=format&fit=crop&w=1400&q=80"),
     badgeLeft: "Popular",
     badgeRight: p.stockQty > 0 && p.stockStatus === "IN_STOCK" ? "IN STOCK" : "OUT OF STOCK",
-    href: "/products",
+    href: "https://discord.gg/3CNuaDKK8q",
   }));
 
   const duplicated = items.length > 1 ? [...items, ...items] : items;

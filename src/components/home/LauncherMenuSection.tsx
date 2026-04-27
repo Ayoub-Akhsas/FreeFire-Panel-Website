@@ -72,37 +72,48 @@ const ACCORDION_ITEMS = [
   {
     id: "aimCombat",
     title: "AIM & COMBAT",
-    items: ["Teleport", "Teleport Manager", "Protection", "VIP"],
+    items: ["Aimbot Rage", "Aimbot Rage 360", " Silent Aim", "Silent Aim 360", "Rapid Fire [ Internal ]"
+      , "No Recoil", "No Reload", "Ignore Knocked", "Draw FOV", "Control FOV"],
   },
   {
     id: "misc",
     title: "MISC",
-    items: ["Session Modification"],
+    items: ["Teleport Enemy","Teleport Mark","Auto Teleport","Teleport Map [All Citys]","Speed Hack","Up Player"
+      ,"Ultra Fly Hack","Down Player","Levitate","Infinity Ammo","Infinity Character","Pull [Player + Head ( Magnet )]"
+      ,"Fly Hack [Control Depth Height]","Mouvment 360 [Control Speed]","Vision Hack [Control Vision Zoom]"
+    ],
   },
   {
     id: "visualsEsp",
     title: "VISUALS (ESP)",
-    items: ["Visual Effects"],
+    items: ["ESP Lines","ESP Line Tracker","ESP Arrows360","ESP Box","ESP Filled","ESP Weapon"
+      ,"ESP Name","ESP Health","ESP Distance","ESP Bones","ESP Radar","ESP Wukong"
+    ],
   },
   {
     id: "fakeLag",
     title: "Fake Lag",
-    items: ["Hotkeys"],
+    items: ["Freeze Lag","Ghost Hack","Aim Lag"],
   },
   {
     id: "visualsSettingsEsp",
     title: "VISUALS-SETTINGS (ESP)",
-    items: ["Recovery Options"],
+    items: ["ESP Point : [ Point + Centre + Bottom]","ESP Distance : [Control Distance]","Box Type : [Normal + Filled + Corners]","Bones Thickness : [Control Bones Thickness]",
+      "Custom Esp Name : [Write Bot Name]","Line Color"
+      ,"Filled Color","Box Color","Name Color","Bones Color"
+    ],
   },
   {
     id: "chams",
     title: "CHAMS",
-    items: ["Custom Box Creator"],
+    items: ["Chams 3D","Chams Pick","Chams Glow","Chams Glow RGB"
+      ,"Chams Translucent","Chams Black RGB","Chams Moco","Full Chams Color Controller"
+    ],
   },
   {
     id: "settings",
     title: "SETTINGS",
-    items: ["Settings", "More Options"],
+    items: ["Hide Menu Key", "Show / Hide Logs UI", "Stream Mode", "Close Emulator"],
   },
 ] as const;
 
@@ -164,9 +175,9 @@ export function LauncherMenuSection() {
           </p>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.22fr)_minmax(0,0.88fr)] lg:gap-6">
-          {/* Left: preview / gallery card (wider column on large screens) */}
-          <div className={cx("relative overflow-hidden", glassCard)}>
+        <div className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.22fr)_minmax(0,0.88fr)] lg:items-start lg:gap-6">
+          {/* Left: preview / gallery card — items-start prevents grid stretch matching the tall right column */}
+          <div className={cx("relative h-fit overflow-hidden", glassCard)}>
             <div className="absolute inset-0 bg-[radial-gradient(900px_circle_at_18%_18%,rgba(160,32,240,0.22),transparent_55%),radial-gradient(900px_circle_at_80%_60%,rgba(56,189,248,0.18),transparent_55%)]" />
             <div className="relative p-1.5 sm:p-2">
               <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-black ring-1 ring-white/5">

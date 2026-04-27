@@ -5,6 +5,8 @@ import { WhyChooseSection } from "@/components/home/WhyChooseSection";
 import { ReviewsMarquee } from "@/components/home/ReviewsMarquee";
 import { UnifiedPageBackground } from "@/components/home/UnifiedPageBackground";
 
+export const dynamic = "force-dynamic";
+
 export default function Home() {
   return (
     <main className="relative isolate min-h-screen overflow-x-hidden text-white">

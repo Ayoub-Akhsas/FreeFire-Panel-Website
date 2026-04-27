@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { listProducts, type ProductListItem } from "@/lib/listProducts";
+import type { ProductListItem } from "@/lib/listProducts";
+import { listTrendingProducts } from "@/lib/listTrendingProducts";
 
 type TrendingProduct = {
   id: string;
@@ -134,7 +135,7 @@ function formatPrice(cents: number, currency: string) {
 }
 
 export async function TrendingProducts() {
-  const products: ProductListItem[] = await listProducts();
+  const products: ProductListItem[] = await listTrendingProducts();
   const items: TrendingProduct[] = products.map((p, idx) => ({
     id: p.id,
     title: p.title,

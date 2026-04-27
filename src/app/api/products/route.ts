@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { listProducts } from "@/lib/listProducts";
 import { cacheDel } from "@/services/cache";
 import { requireAdmin } from "@/lib/requireAdmin";
+import { HOME_TRENDING_CACHE_KEY } from "@/lib/listTrendingProducts";
 
 const StockStatusSchema = z.enum(["IN_STOCK", "OUT_OF_STOCK"]);
 
@@ -57,6 +58,7 @@ export async function POST(req: Request) {
   });
   await cacheDel(CACHE_KEY_ACTIVE);
   await cacheDel(CACHE_KEY_ALL);
+  await cacheDel(HOME_TRENDING_CACHE_KEY);
 
   return NextResponse.json({ item: created }, { status: 201 });
 }

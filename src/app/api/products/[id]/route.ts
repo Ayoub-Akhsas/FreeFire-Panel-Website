@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { cacheDel } from "@/services/cache";
 import { requireAdmin } from "@/lib/requireAdmin";
+import { HOME_TRENDING_CACHE_KEY } from "@/lib/listTrendingProducts";
 
 const ParamsSchema = z.object({ id: z.string().min(1) });
 
@@ -70,6 +71,7 @@ export async function PATCH(
   });
   await cacheDel(LIST_CACHE_KEY_ACTIVE);
   await cacheDel(LIST_CACHE_KEY_ALL);
+  await cacheDel(HOME_TRENDING_CACHE_KEY);
 
   return NextResponse.json({ item: updated });
 }
@@ -87,6 +89,7 @@ export async function DELETE(
   await prisma.product.delete({ where: { id: params.data.id } });
   await cacheDel(LIST_CACHE_KEY_ACTIVE);
   await cacheDel(LIST_CACHE_KEY_ALL);
+  await cacheDel(HOME_TRENDING_CACHE_KEY);
 
   return NextResponse.json({ ok: true });
 }

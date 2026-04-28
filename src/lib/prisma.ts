@@ -17,7 +17,7 @@ const g = globalThis as GlobalPrisma;
 if (
   process.env.NODE_ENV !== "production" &&
   g.prisma &&
-  typeof g.prisma.panelLicense === "undefined"
+  (typeof g.prisma.panelLicense === "undefined" || typeof g.prisma.ticket === "undefined")
 ) {
   g.prisma = undefined;
 }

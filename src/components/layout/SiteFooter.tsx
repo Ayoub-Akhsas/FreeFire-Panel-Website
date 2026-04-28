@@ -67,7 +67,7 @@ export function SiteFooter() {
             <Link href="/" className="inline-flex items-center gap-2" aria-label="Prime Storm home">
               <span className="relative block size-14">
                 <Image
-                  src="/logo.png"
+                  src="/logo-v2.png"
                   alt=""
                   fill
                   className="object-contain"

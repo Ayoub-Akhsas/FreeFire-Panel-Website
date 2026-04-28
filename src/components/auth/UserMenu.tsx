@@ -104,6 +104,7 @@ export function UserMenu({ onOpenLogin, onAuthenticated }: UserMenuProps) {
       await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
     } finally {
       notifyAuthChanged();
+      router.push("/");
       router.refresh();
     }
   };
@@ -198,12 +199,22 @@ export function UserMenu({ onOpenLogin, onAuthenticated }: UserMenuProps) {
           </Link>
           <Link
             role="menuitem"
-            href="/settings"
+            href="/profile"
             className="block px-3 py-2.5 text-sm text-white/85 transition hover:bg-white/5"
             onClick={() => setMenuOpen(false)}
           >
-            Settings
+            Profile
           </Link>
+          {user.role === "ADMIN" ? (
+            <Link
+              role="menuitem"
+              href="/settings"
+              className="block px-3 py-2.5 text-sm text-white/85 transition hover:bg-white/5"
+              onClick={() => setMenuOpen(false)}
+            >
+              Settings
+            </Link>
+          ) : null}
           <div className="my-1 h-px bg-white/10" />
           <button
             type="button"

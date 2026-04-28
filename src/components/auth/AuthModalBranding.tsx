@@ -55,7 +55,7 @@ export function AuthModalBranding({
           onClick={onClose}
         >
           <span className="relative block size-12 md:size-14">
-            <Image src="/logo.png" alt="Prime Storm" fill className="object-contain" sizes="56px" />
+            <Image src="/logo-v2.png" alt="Prime Storm" fill className="object-contain" sizes="56px" />
           </span>
         </Link>
         <p className="mt-8 max-w-[260px] text-sm leading-relaxed text-white/85 md:mt-auto">{footerText}</p>

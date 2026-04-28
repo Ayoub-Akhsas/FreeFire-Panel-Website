@@ -1,7 +1,12 @@
 import Link from "next/link";
 import { UnifiedPageBackground } from "@/components/home/UnifiedPageBackground";
+import { requireAdmin } from "@/lib/requireAdmin";
+import { redirect } from "next/navigation";
 
-export default function AdminHomePage() {
+export default async function AdminHomePage() {
+  const admin = await requireAdmin();
+  if (!admin) redirect("/");
+
   return (
     <main className="relative isolate min-h-screen overflow-x-hidden text-white">
       <UnifiedPageBackground />

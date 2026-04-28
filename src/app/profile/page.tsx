@@ -1,6 +1,11 @@
-import { redirect } from "next/navigation";
+import type { Metadata } from "next";
+import { ProfilePage } from "@/components/profile/ProfilePage";
 
-/** Profile UI lives under `/settings/profile` with sidebar navigation. */
-export default function ProfileRedirectPage() {
-  redirect("/settings/profile");
+export const metadata: Metadata = {
+  title: "Profile",
+  description: "Your account profile",
+};
+
+export default function ProfileRoutePage() {
+  return <ProfilePage embedded />;
 }

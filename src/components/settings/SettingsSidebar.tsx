@@ -66,6 +66,19 @@ function IconProducts(props: React.SVGProps<SVGSVGElement>) {
   );
 }
 
+function IconTickets(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden {...props}>
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M5 7.5A2.5 2.5 0 0 1 7.5 5h9A2.5 2.5 0 0 1 19 7.5v2.1a1.9 1.9 0 0 0 0 3.8v2.1A2.5 2.5 0 0 1 16.5 18h-9A2.5 2.5 0 0 1 5 15.5v-2.1a1.9 1.9 0 0 0 0-3.8V7.5Z"
+      />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v1.2M12 10.8V12M12 13.6v1.2" />
+    </svg>
+  );
+}
+
 function IconDashboard(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden {...props}>
@@ -113,6 +126,7 @@ const NAV = [
   { href: "/settings/users", label: "Users", Icon: IconUsers },
   { href: "/settings/licenses", label: "Licenses", Icon: IconLicenses },
   { href: "/settings/products", label: "Products", Icon: IconProducts },
+  { href: "/settings/tickets", label: "Tickets", Icon: IconTickets },
   { href: "/settings/settings", label: "Settings", Icon: IconSettings },
 ] as const;
 

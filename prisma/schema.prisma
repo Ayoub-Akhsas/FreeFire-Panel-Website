@@ -24,6 +24,11 @@ enum ProductStockStatus {
   OUT_OF_STOCK
 }
 
+enum TicketStatus {
+  PENDING
+  CLOSED
+}
+
 model User {
   id           String   @id @default(cuid())
   email        String   @unique
@@ -36,6 +41,7 @@ model User {
   updatedAt    DateTime @updatedAt
 
   orders Order[]
+  tickets Ticket[]
 
   @@index([createdAt])
 }
@@ -55,10 +61,32 @@ model Product {
   updatedAt   DateTime @updatedAt
 
   orderItems OrderItem[]
+  tickets Ticket[]
 
   @@index([createdAt])
   @@index([active, createdAt])
   @@index([stockStatus, createdAt])
+}
+
+model Ticket {
+  id               String       @id @default(cuid())
+  status           TicketStatus @default(PENDING)
+  remark           String
+  productName      String
+  productPriceCents Int
+  currency         String
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+
+  product   Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  productId String
+
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
+  @@index([productId, createdAt])
 }
 
 model Order {

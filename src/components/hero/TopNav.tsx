@@ -3,11 +3,12 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { LoginModal } from "@/components/auth/LoginModal";
 import { RegisterModal } from "@/components/auth/RegisterModal";
 import { UserMenu } from "@/components/auth/UserMenu";
 import { Button } from "@/components/ui/Button";
+import { AUTH_REQUEST_LOGIN_EVENT } from "@/components/auth/authEvents";
 
 const nav = [
   { label: "Home", href: "/" },
@@ -37,6 +38,12 @@ export function TopNav() {
   const openRegisterFromLogin = useCallback(() => setAuthModal("register"), []);
   const openLoginFromRegister = useCallback(() => setAuthModal("login"), []);
 
+  useEffect(() => {
+    const onRequestLogin = () => openLogin();
+    window.addEventListener(AUTH_REQUEST_LOGIN_EVENT, onRequestLogin);
+    return () => window.removeEventListener(AUTH_REQUEST_LOGIN_EVENT, onRequestLogin);
+  }, [openLogin]);
+
   return (
     <>
     <header className="pointer-events-none fixed inset-x-0 top-0 z-50 border-b border-white/[0.06] bg-[#050913]/80 backdrop-blur-md supports-[backdrop-filter]:bg-[#050913]/65">
@@ -48,7 +55,7 @@ export function TopNav() {
         >
           <span className="relative block size-14 sm:size-16">
             <Image
-              src="/logo.png"
+              src="/logo-v2.png"
               alt="Prime Storm"
               fill
               priority

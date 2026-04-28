@@ -13,7 +13,7 @@ type TicketRow = {
   id: string;
   status: TicketStatus;
   remark: string;
-  productId: string;
+  productId: string | null;
   productName: string;
   productPriceCents: number;
   currency: string;
@@ -156,7 +156,9 @@ export function ProfileTicketsTableClient() {
                       <td className="px-4 py-3 font-mono text-xs text-white/80">{t.id}</td>
                       <td className="px-4 py-3">
                         <p className="font-medium text-white/90">{t.productName}</p>
-                        <p className="mt-0.5 text-xs text-white/55">{t.productId}</p>
+                        <p className="mt-0.5 text-xs text-white/55">
+                          {t.productId ?? "Deleted product"}
+                        </p>
                       </td>
                       <td className="px-4 py-3 tabular-nums text-white/80">
                         {formatMoney(t.productPriceCents, t.currency)}

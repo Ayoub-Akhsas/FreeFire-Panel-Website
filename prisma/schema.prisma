@@ -81,8 +81,8 @@ model Ticket {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId String
 
-  product   Product @relation(fields: [productId], references: [id], onDelete: Restrict)
-  productId String
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productId String?
 
   @@index([status, createdAt])
   @@index([userId, createdAt])

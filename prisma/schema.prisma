@@ -42,8 +42,28 @@ model User {
 
   orders Order[]
   tickets Ticket[]
+  sessions UserSession[]
 
   @@index([createdAt])
+}
+
+model UserSession {
+  id          String   @id @default(cuid())
+  userId      String
+  /// First IP we observed for this device (may change across networks)
+  ipAddress   String?
+  userAgent   String?
+  /// Stable per-user "device" key derived from user-agent
+  deviceId    String
+  /// Lightweight label (OS / browser guess) for admin UI
+  deviceLabel String?
+  createdAt   DateTime @default(now())
+  lastSeenAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, deviceId])
+  @@index([userId, lastSeenAt])
 }
 
 model Product {

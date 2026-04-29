@@ -19,8 +19,55 @@ type UserRow = {
   username: string;
   name: string | null;
   role: "CLIENT" | "ADMIN";
+  avatarUrl?: string | null;
+  lastLoginIp?: string | null;
+  deviceCount?: number;
   createdAt: string;
 };
+
+function IconUserPlaceholder(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden {...props}>
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+      />
+    </svg>
+  );
+}
+
+function AvatarCell({ user }: { user: UserRow }) {
+  const url = user.avatarUrl?.trim();
+  if (url) {
+    return (
+      <div className="flex items-center gap-3">
+        <img
+          src={url}
+          alt=""
+          className="size-9 shrink-0 rounded-full border border-white/12 bg-white/5 object-cover"
+          loading="lazy"
+          referrerPolicy="no-referrer"
+        />
+        <div className="min-w-0">
+          <div className="truncate font-medium text-white">{user.username}</div>
+          <div className="truncate text-xs text-white/50">{user.name?.trim() ? user.name : user.email}</div>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="flex items-center gap-3">
+      <div className="flex size-9 shrink-0 items-center justify-center rounded-full border border-white/12 bg-white/[0.06] text-white/65">
+        <IconUserPlaceholder className="size-5" />
+      </div>
+      <div className="min-w-0">
+        <div className="truncate font-medium text-white">{user.username}</div>
+        <div className="truncate text-xs text-white/50">{user.name?.trim() ? user.name : user.email}</div>
+      </div>
+    </div>
+  );
+}
 
 function IconSearch(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -228,7 +275,7 @@ export function UsersManagement() {
 
   if (!meChecked) {
     return (
-      <div className="relative mx-auto w-full max-w-5xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
+      <div className="relative mx-auto w-full max-w-7xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
         <p className="text-sm text-white/60">Loading…</p>
       </div>
     );
@@ -236,7 +283,7 @@ export function UsersManagement() {
 
   if (!isAdmin) {
     return (
-      <div className="relative mx-auto w-full max-w-5xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
+      <div className="relative mx-auto w-full max-w-7xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
         <h1 className="text-2xl font-semibold tracking-tight">Users</h1>
         <p className="mt-3 text-sm text-white/65">
           You need administrator access to manage users.
@@ -252,7 +299,7 @@ export function UsersManagement() {
   }
 
   return (
-    <div className="relative mx-auto w-full max-w-5xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
+    <div className="relative mx-auto w-full max-w-7xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Users</h1>
@@ -296,23 +343,26 @@ export function UsersManagement() {
           </div>
         ) : null}
 
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] border-collapse text-left text-sm">
+        <div className="overflow-x-auto lg:overflow-x-visible">
+          <table className="w-full table-fixed border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-white/10 bg-white/[0.04]">
-                <th className="px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-white/50">
-                  Username
+                <th className="w-[320px] px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-white/50">
+                  User
                 </th>
-                <th className="px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-white/50">
+                <th className="w-[320px] px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-white/50">
                   Email
                 </th>
-                <th className="px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-white/50">
-                  Full name
+                <th className="w-[180px] px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-white/50">
+                  Latest IP
                 </th>
-                <th className="px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-white/50">
+                <th className="w-[100px] px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-white/50">
+                  Devices
+                </th>
+                <th className="w-[150px] px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-white/50">
                   Role
                 </th>
-                <th className="px-5 py-3.5 text-right text-xs font-semibold uppercase tracking-wider text-white/50">
+                <th className="w-[140px] px-5 py-3.5 text-right text-xs font-semibold uppercase tracking-wider text-white/50">
                   Actions
                 </th>
               </tr>
@@ -320,19 +370,19 @@ export function UsersManagement() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={5} className="px-5 py-12 text-center text-white/50">
+                  <td colSpan={6} className="px-5 py-12 text-center text-white/50">
                     Loading users…
                   </td>
                 </tr>
               ) : listError ? (
                 <tr>
-                  <td colSpan={5} className="px-5 py-8 text-center text-rose-300/90">
+                  <td colSpan={6} className="px-5 py-8 text-center text-rose-300/90">
                     {listError}
                   </td>
                 </tr>
               ) : pageSlice.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-5 py-12 text-center text-white/50">
+                  <td colSpan={6} className="px-5 py-12 text-center text-white/50">
                     No users match your search.
                   </td>
                 </tr>
@@ -342,11 +392,18 @@ export function UsersManagement() {
                     key={u.id}
                     className="border-b border-white/[0.06] transition hover:bg-white/[0.02]"
                   >
-                    <td className="px-5 py-4 font-medium text-white">{u.username}</td>
-                    <td className="max-w-[220px] truncate px-5 py-4 text-white/85" title={u.email}>
-                      {u.email}
+                    <td className="px-5 py-4">
+                      <AvatarCell user={u} />
                     </td>
-                    <td className="px-5 py-4 text-white/85">{u.name?.trim() ? u.name : "—"}</td>
+                    <td className="px-5 py-4 text-white/80" title={u.email}>
+                      <span className="block truncate">{u.email}</span>
+                    </td>
+                    <td className="px-5 py-4 font-mono text-[12px] text-white/70">
+                      {u.lastLoginIp?.trim() ? u.lastLoginIp : "—"}
+                    </td>
+                    <td className="px-5 py-4 tabular-nums text-white/80">
+                      {typeof u.deviceCount === "number" ? u.deviceCount : "—"}
+                    </td>
                     <td className="px-5 py-4">
                       <label className="sr-only" htmlFor={`user-role-${u.id}`}>
                         Role for {u.username}
@@ -365,12 +422,19 @@ export function UsersManagement() {
                       </select>
                     </td>
                     <td className="px-5 py-4">
-                      <div className="flex items-center justify-end gap-1">
+                      <div className="flex items-center justify-end gap-2">
                         <button
                           type="button"
                           title="Edit"
                           onClick={() => setEditUser(u)}
-                          className="rounded-lg p-2 text-white/55 transition hover:bg-[#a020f0]/15 hover:text-[#e9d5ff]"
+                          className={cx(
+                            "inline-flex size-9 items-center justify-center rounded-lg",
+                            "bg-emerald-500/15 text-emerald-200 ring-1 ring-emerald-500/30",
+                            "shadow-[0_0_0_1px_rgba(160,32,240,0.10),0_10px_25px_-18px_rgba(16,185,129,0.55)]",
+                            "transition hover:bg-emerald-500/25 hover:ring-emerald-400/45",
+                            "focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050913]",
+                          )}
+                          aria-label={`Edit ${u.username}`}
                         >
                           <IconPencil className="size-[18px]" />
                         </button>
@@ -378,7 +442,14 @@ export function UsersManagement() {
                           type="button"
                           title="Set new password"
                           onClick={() => setPasswordUser(u)}
-                          className="rounded-lg p-2 text-white/55 transition hover:bg-[#a020f0]/15 hover:text-[#e9d5ff]"
+                          className={cx(
+                            "inline-flex size-9 items-center justify-center rounded-lg",
+                            "bg-sky-500/15 text-white ring-1 ring-sky-500/30",
+                            "shadow-[0_0_0_1px_rgba(160,32,240,0.10),0_10px_25px_-18px_rgba(14,165,233,0.55)]",
+                            "transition hover:bg-sky-500/25 hover:ring-sky-400/45",
+                            "focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050913]",
+                          )}
+                          aria-label={`Set new password for ${u.username}`}
                         >
                           <IconKey className="size-[18px]" />
                         </button>
@@ -386,7 +457,14 @@ export function UsersManagement() {
                           type="button"
                           title="Delete"
                           onClick={() => setDeleteUser(u)}
-                          className="rounded-lg p-2 text-white/55 transition hover:bg-rose-500/15 hover:text-rose-300"
+                          className={cx(
+                            "inline-flex size-9 items-center justify-center rounded-lg",
+                            "bg-rose-500/15 text-rose-200 ring-1 ring-rose-500/30",
+                            "shadow-[0_0_0_1px_rgba(160,32,240,0.10),0_10px_25px_-18px_rgba(244,63,94,0.55)]",
+                            "transition hover:bg-rose-500/25 hover:ring-rose-400/45",
+                            "focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050913]",
+                          )}
+                          aria-label={`Delete ${u.username}`}
                         >
                           <IconTrash className="size-[18px]" />
                         </button>

@@ -359,14 +359,6 @@ export function ProfilePage({ embedded = false }: ProfilePageProps) {
                     </span>
                   </div>
                   <p className="mt-1 truncate text-sm text-white/60">{user.email}</p>
-                  {user.role === "ADMIN" ? (
-                    <Link
-                      href="/admin"
-                      className="mt-3 inline-flex text-sm font-medium text-[#c4b5fd] underline-offset-4 hover:underline"
-                    >
-                      Open admin dashboard
-                    </Link>
-                  ) : null}
                 </div>
               </div>
               <div className="flex shrink-0 flex-wrap gap-2 sm:justify-end">

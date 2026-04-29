@@ -54,11 +54,33 @@ export async function GET(req: Request) {
       username: true,
       name: true,
       role: true,
+      avatarUrl: true,
       createdAt: true,
+      sessions: {
+        take: 1,
+        orderBy: { lastSeenAt: "desc" },
+        select: { ipAddress: true, lastSeenAt: true, deviceLabel: true },
+      },
+      _count: {
+        select: { sessions: true },
+      },
     },
   });
 
-  return NextResponse.json({ users });
+  return NextResponse.json({
+    users: users.map((u) => ({
+      id: u.id,
+      email: u.email,
+      username: u.username,
+      name: u.name,
+      role: u.role,
+      avatarUrl: u.avatarUrl,
+      createdAt: u.createdAt,
+      lastLoginIp: u.sessions[0]?.ipAddress ?? null,
+      lastSeenAt: u.sessions[0]?.lastSeenAt ?? null,
+      deviceCount: u._count.sessions,
+    })),
+  });
 }
 
 export async function POST(req: Request) {

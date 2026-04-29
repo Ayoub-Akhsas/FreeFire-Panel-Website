@@ -54,7 +54,7 @@ export default function TermsPage() {
               <section id="introduction" className="scroll-mt-28">
                 <h2 className="terms-neon text-[1.35em] sm:text-[1.45em]">1. Introduction</h2>
                 <p>
-                  Welcome to Prime Storm, an online platform dedicated to selling digital licenses, software keys, and
+                  Welcome to Prime Storm, an online platform dedicated to selling digital products, activation keys, and
                   gaming tools.
                 </p>
                 <p>
@@ -80,8 +80,8 @@ export default function TermsPage() {
                     <strong>User</strong>: Any individual or entity that accesses our website and purchases products.
                   </li>
                   <li>
-                    <strong>Product(s)</strong>: Digital items offered by Prime Storm, including software licenses,
-                    activation keys, or online services.
+                    <strong>Product(s)</strong>: Digital items offered by Prime Storm, including activation keys or
+                    online services.
                   </li>
                   <li>
                     <strong>Website</strong>: The online store available at{" "}
@@ -144,7 +144,7 @@ export default function TermsPage() {
                 <h3>5.1 Product Usage</h3>
                 <p>
                   Users agree to use purchased products legally and for personal use only, respecting all applicable
-                  licenses and terms. Redistribution, resale, or sublicensing of any product is strictly prohibited.
+                  terms. Redistribution, resale, or sublicensing of any product is strictly prohibited.
                 </p>
 
                 <h3>5.2 Limitation of Liability</h3>

@@ -9,7 +9,7 @@ This document summarizes the current state of the **Prime Storm** panel/web app:
 Prime Storm is a **Next.js (App Router)** web application with:
 
 - **Customer-facing website**: home, products catalog, support, terms.
-- **Admin/settings area**: product management (create/edit/delete, image upload, active + stock), licenses, users, and an analytics dashboard.
+- **Admin/settings area**: product management (create/edit/delete, image upload, active + stock), users, and an analytics dashboard.
 - **Backend**: API routes in `src/app/api/*` backed by **PostgreSQL** via **Prisma**. Product lists are cached (Redis/ioredis).
 
 ---
@@ -120,10 +120,6 @@ Used for dashboard analytics:
 
 Used for admin gating (`requireAdmin()`).
 
-### `PanelLicense` / `LicenseDevice`
-
-License validation exists and is used by `/api/licenses/verify` and related routes.
-
 #### Migrations applied
 
 - Added `active` on `Product`
@@ -162,15 +158,6 @@ Files:
 File:
 
 - `src/app/api/uploads/product-image/route.ts`
-
-### License verification (existing functionality referenced)
-
-- `POST /api/licenses/verify`
-  - Validates panel licenses; supports admin `dryRun` and optional secret header protection
-
-File:
-
-- `src/app/api/licenses/verify/route.ts`
 
 ---
 
@@ -243,7 +230,7 @@ File:
   - `migrations/` — applied schema migrations
   - `seed.ts` — seed data (admin user + sample products; includes stock fields)
 - `src/app/`
-  - `api/` — backend routes (products, uploads, licenses, auth, admin, etc.)
+  - `api/` — backend routes (products, uploads, auth, admin, etc.)
   - `products/` — customer catalog
   - `support/` — support/contact page
   - `terms/` — terms page
@@ -251,7 +238,7 @@ File:
 - `src/components/`
   - `home/` — home sections (TrendingProducts, ReviewsMarquee, background)
   - `products/` — product cards
-  - `settings/` — sidebar, product management, users, licenses
+  - `settings/` — sidebar, product management, users
   - `hero/TopNav.tsx` — main navbar
 - `src/lib/`
   - `prisma.ts` — Prisma client

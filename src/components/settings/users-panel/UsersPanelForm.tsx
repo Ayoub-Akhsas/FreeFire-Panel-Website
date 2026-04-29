@@ -25,7 +25,6 @@ export type PanelDirectoryUser = {
   ipAddress: string | null;
   subscription: string;
   deviceLimit: number;
-  linkedLicenses: string | null;
   banActive: boolean;
   pauseActive: boolean;
   expiryDate: string | null;
@@ -47,7 +46,6 @@ const DEMO_ROWS: PanelDirectoryUser[] = [
     ipAddress: null,
     subscription: "Default",
     deviceLimit: 2,
-    linkedLicenses: null,
     banActive: false,
     pauseActive: false,
     expiryDate: new Date(Date.now() + 6 * 24 * 60 * 60 * 1000).toISOString(),
@@ -68,7 +66,6 @@ function normalizePanelRow(raw: Partial<PanelDirectoryUser> & Pick<PanelDirector
     ipAddress: raw.ipAddress ?? null,
     subscription: typeof raw.subscription === "string" ? raw.subscription : "Default",
     deviceLimit: typeof raw.deviceLimit === "number" ? raw.deviceLimit : 1,
-    linkedLicenses: raw.linkedLicenses ?? null,
     banActive: Boolean(raw.banActive),
     pauseActive: Boolean(raw.pauseActive),
     expiryDate: raw.expiryDate ?? null,
@@ -324,7 +321,6 @@ export function UsersPanelForm() {
           ipAddress: null,
           subscription: payload.subscription,
           deviceLimit: payload.deviceLimit,
-          linkedLicenses: null,
           banActive: false,
           pauseActive: false,
           expiryDate: payload.expiryDate,
@@ -483,7 +479,6 @@ export function UsersPanelForm() {
                     "IP address",
                     "Subscription",
                     "Device limit",
-                    "Linked licenses",
                     "Ban status",
                     "Pause status",
                     "Expiry date",
@@ -503,7 +498,7 @@ export function UsersPanelForm() {
             <tbody>
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={15} className="px-4 py-12 text-center text-white/50">
+                  <td colSpan={14} className="px-4 py-12 text-center text-white/50">
                     No users match your search.
                   </td>
                 </tr>
@@ -554,7 +549,6 @@ export function UsersPanelForm() {
                       <td className="px-3 py-3 tabular-nums text-white/90">
                         {r.deviceLimit === -1 ? "∞" : r.deviceLimit}
                       </td>
-                      <td className="px-3 py-3 text-white/60">{r.linkedLicenses ?? "—"}</td>
                       <td className="px-3 py-3">
                         <StatusPill ok={!r.banActive} okLabel="Active" badLabel="Banned" />
                       </td>

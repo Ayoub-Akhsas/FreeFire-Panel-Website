@@ -141,7 +141,7 @@ export function LoginModal({ open, onClose, onOpenRegister }: LoginModalProps) {
             Welcome back!
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-white/55">
-            Sign in to manage licenses, track orders, and download your products.
+            Sign in to manage your account, track orders, and download your products.
           </p>
 
           <form className="mt-8 flex flex-col gap-5" onSubmit={handleSubmit} noValidate>

@@ -45,15 +45,6 @@ function IconUsers(props: React.SVGProps<SVGSVGElement>) {
   );
 }
 
-function IconLicenses(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden {...props}>
-      <circle cx="7.5" cy="15.5" r="5.5" />
-      <path strokeLinecap="round" strokeLinejoin="round" d="M21 2l-9.6 9.6m2.6 2.6L21 21" />
-    </svg>
-  );
-}
-
 function IconProducts(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden {...props}>
@@ -124,7 +115,6 @@ const NAV = [
   { href: "/settings/profile", label: "Profile", Icon: IconProfile },
   { href: "/settings/dashboard", label: "Dashboard", Icon: IconDashboard },
   { href: "/settings/users", label: "Users", Icon: IconUsers },
-  { href: "/settings/licenses", label: "Licenses", Icon: IconLicenses },
   { href: "/settings/products", label: "Products", Icon: IconProducts },
   { href: "/settings/tickets", label: "Tickets", Icon: IconTickets },
   { href: "/settings/settings", label: "Settings", Icon: IconSettings },

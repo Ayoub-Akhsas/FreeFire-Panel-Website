@@ -12,12 +12,12 @@ function createPrismaClient() {
 
 const g = globalThis as GlobalPrisma;
 
-// Drop a dev singleton if it was created before the schema included newer models (e.g. PanelLicense),
-// otherwise prisma.panelLicense is undefined and .findUnique throws.
+// Drop a dev singleton if it was created before the schema included newer models,
+// otherwise prisma.<model> is undefined and .findUnique throws.
 if (
   process.env.NODE_ENV !== "production" &&
   g.prisma &&
-  (typeof g.prisma.panelLicense === "undefined" || typeof g.prisma.ticket === "undefined")
+  typeof g.prisma.ticket === "undefined"
 ) {
   g.prisma = undefined;
 }

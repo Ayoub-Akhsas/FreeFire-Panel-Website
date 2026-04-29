@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useId, useState } from "react";
-import { fetchDefaultPanelLicenseKey } from "@/lib/authlyxLicenseStorage";
 
 function cx(...parts: Array<string | undefined | false>) {
   return parts.filter(Boolean).join(" ");
@@ -61,7 +60,6 @@ function AddNewUserModalInner({ onClose, onAdd }: Omit<Props, "open">) {
   const [expiryUnit, setExpiryUnit] = useState<"days" | "weeks" | "months">("days");
   const [freezeExpiryUntilFirstLogin, setFreezeExpiryUntilFirstLogin] = useState(false);
   const [panelAccessDisabled, setPanelAccessDisabled] = useState(false);
-  const [registerOnAuthlyx, setRegisterOnAuthlyx] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -86,44 +84,6 @@ function AddNewUserModalInner({ onClose, onAdd }: Omit<Props, "open">) {
         setError("Password is required.");
         return;
       }
-      if (registerOnAuthlyx) {
-        const key = await fetchDefaultPanelLicenseKey();
-        if (!key) {
-          setError(
-            "No default license key. Open Settings → Licenses, create a license in the database, and set one as Default.",
-          );
-          return;
-        }
-        setSubmitting(true);
-        try {
-          const res = await fetch("/api/authlyx/register", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            credentials: "include",
-            body: JSON.stringify({
-              username: u,
-              password,
-              licenseKey: key,
-              email: email.trim() ? email.trim() : null,
-            }),
-          });
-          const data = (await res.json().catch(() => ({}))) as {
-            success?: boolean;
-            message?: string;
-            error?: string;
-          };
-          if (!res.ok || data.success === false) {
-            setError(data.message ?? data.error ?? "AuthlyX registration failed.");
-            setSubmitting(false);
-            return;
-          }
-        } catch {
-          setError("Could not reach the server for AuthlyX registration.");
-          setSubmitting(false);
-          return;
-        }
-        setSubmitting(false);
-      }
 
       const limit = unlimitedDevices ? -1 : Math.max(1, Math.floor(deviceLimit) || 1);
       const expiryDate = computeExpiryIso(expiryAmount, expiryUnit, freezeExpiryUntilFirstLogin);
@@ -142,7 +102,6 @@ function AddNewUserModalInner({ onClose, onAdd }: Omit<Props, "open">) {
       username,
       password,
       email,
-      registerOnAuthlyx,
       subscription,
       unlimitedDevices,
       deviceLimit,
@@ -177,8 +136,7 @@ function AddNewUserModalInner({ onClose, onAdd }: Omit<Props, "open">) {
             Add New User
           </h2>
           <p className="mt-1 text-xs leading-relaxed text-white/50 sm:text-sm">
-            Create a panel account with subscription, device limits, and expiry. To also register the user on AuthlyX,
-            save a license key on the Licenses page (sidebar), then enable the option below.
+            Create a panel account with subscription, device limits, and expiry.
           </p>
         </header>
 
@@ -224,24 +182,6 @@ function AddNewUserModalInner({ onClose, onAdd }: Omit<Props, "open">) {
                   autoComplete="off"
                 />
               </label>
-
-              <div className="rounded-lg border border-white/10 bg-black/20 p-3">
-                <label className="flex cursor-pointer gap-2.5">
-                  <input
-                    type="checkbox"
-                    className={cx(checkboxClass, "mt-0.5")}
-                    checked={registerOnAuthlyx}
-                    onChange={(e) => setRegisterOnAuthlyx(e.target.checked)}
-                  />
-                  <span>
-                    <span className="text-[13px] font-medium text-white/85">Also register on AuthlyX</span>
-                    <span className={subtextClass}>
-                      Uses the license key saved on Settings → Licenses. The server runs Init → Register with the same username,
-                      password, and email as above.
-                    </span>
-                  </span>
-                </label>
-              </div>
 
               <label>
                 <span className={labelClass}>

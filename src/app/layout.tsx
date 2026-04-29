@@ -7,6 +7,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { LiveSupportFab } from "@/components/support/LiveSupportFab";
 import { getSessionUser } from "@/lib/sessionUser";
+import { Analytics } from "@vercel/analytics/react";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -49,6 +51,8 @@ export default async function RootLayout({
         <div className="flex min-h-0 flex-1 flex-col">{children}</div>
         <ConditionalSiteFooter />
         {hideSupportFab ? null : <LiveSupportFab openTicketHref={openTicketHref} />}
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

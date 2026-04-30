@@ -2,7 +2,7 @@ import { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/requireAdmin";
+import { requirePermission } from "@/lib/rbac";
 
 const PatchSchema = z.object({
   email: z.string().email().optional(),
@@ -13,14 +13,14 @@ const PatchSchema = z.object({
     .regex(/^[a-zA-Z0-9_]+$/, "Username may only contain letters, numbers, and underscores")
     .optional(),
   name: z.union([z.string().max(120), z.literal("")]).optional(),
-  role: z.enum(["CLIENT", "ADMIN"]).optional(),
+  role: z.enum(["OWNER", "ADMIN", "SUPPORT", "MODERATOR", "CLIENT"]).optional(),
 });
 
 type RouteContext = { params: Promise<{ id: string }> };
 
 export async function PATCH(req: Request, ctx: RouteContext) {
-  const admin = await requireAdmin();
-  if (!admin) {
+  const actor = await requirePermission("users.update");
+  if (!actor) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
@@ -43,19 +43,33 @@ export async function PATCH(req: Request, ctx: RouteContext) {
     const data = parsed.data;
     const update: Prisma.UserUpdateInput = {};
 
+    const existing = await prisma.user.findUnique({
+      where: { id },
+      select: { role: true },
+    });
+    if (!existing) {
+      return NextResponse.json({ error: "User not found" }, { status: 404 });
+    }
+
+    if (existing.role === "OWNER" && actor.role !== "OWNER") {
+      return NextResponse.json(
+        { error: "Only OWNER can change an OWNER account" },
+        { status: 403 },
+      );
+    }
+
     if (data.role !== undefined) {
-      const existing = await prisma.user.findUnique({
-        where: { id },
-        select: { role: true },
-      });
-      if (!existing) {
-        return NextResponse.json({ error: "User not found" }, { status: 404 });
+      if (data.role === "OWNER" && actor.role !== "OWNER") {
+        return NextResponse.json({ error: "Only OWNER can assign OWNER role" }, { status: 403 });
       }
-      if (data.role === "CLIENT" && existing.role === "ADMIN") {
-        const adminCount = await prisma.user.count({ where: { role: "ADMIN" } });
-        if (adminCount <= 1) {
+      if (existing.role === "OWNER" && actor.role !== "OWNER") {
+        return NextResponse.json({ error: "Only OWNER can change OWNER role" }, { status: 403 });
+      }
+      if (existing.role === "OWNER" && data.role !== "OWNER") {
+        const ownerCount = await prisma.user.count({ where: { role: "OWNER" } });
+        if (ownerCount <= 1) {
           return NextResponse.json(
-            { error: "Cannot demote the last administrator" },
+            { error: "Cannot demote the last owner account" },
             { status: 400 },
           );
         }
@@ -103,8 +117,8 @@ export async function PATCH(req: Request, ctx: RouteContext) {
 }
 
 export async function DELETE(_req: Request, ctx: RouteContext) {
-  const admin = await requireAdmin();
-  if (!admin) {
+  const actor = await requirePermission("users.delete");
+  if (!actor) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
@@ -113,7 +127,7 @@ export async function DELETE(_req: Request, ctx: RouteContext) {
     return NextResponse.json({ error: "Missing id" }, { status: 400 });
   }
 
-  if (id === admin.id) {
+  if (id === actor.id) {
     return NextResponse.json({ error: "You cannot delete your own account" }, { status: 400 });
   }
 
@@ -126,11 +140,18 @@ export async function DELETE(_req: Request, ctx: RouteContext) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
-    if (target.role === "ADMIN") {
-      const adminCount = await prisma.user.count({ where: { role: "ADMIN" } });
-      if (adminCount <= 1) {
+    if (target.role === "OWNER" && actor.role !== "OWNER") {
+      return NextResponse.json(
+        { error: "Only OWNER can delete an OWNER account" },
+        { status: 403 },
+      );
+    }
+
+    if (target.role === "OWNER") {
+      const ownerCount = await prisma.user.count({ where: { role: "OWNER" } });
+      if (ownerCount <= 1) {
         return NextResponse.json(
-          { error: "Cannot delete the last admin account" },
+          { error: "Cannot delete the last owner account" },
           { status: 400 },
         );
       }

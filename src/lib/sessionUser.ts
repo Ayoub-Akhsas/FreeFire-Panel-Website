@@ -1,6 +1,10 @@
+import "server-only";
+
 import { verifyAccessToken } from "@/lib/auth";
+import { type AppPermission, type AppRole, normalizeRole } from "@/lib/permissions";
+import { getEffectivePermissionsForRole } from "@/lib/permissionMatrix";
 import { prisma } from "@/lib/prisma";
-import { getAuthCookie } from "@/services/cookies";
+import { getAuthCookie } from "@/services/serverCookies";
 
 const sessionSelect = {
   id: true,
@@ -17,7 +21,8 @@ export type SessionUserRecord = {
   email: string;
   username: string;
   name: string | null;
-  role: "CLIENT" | "ADMIN";
+  role: AppRole;
+  permissions: AppPermission[];
   avatarUrl: string | null;
   createdAt: Date;
 };
@@ -31,7 +36,10 @@ export async function getSessionUser(): Promise<SessionUserRecord | null> {
       where: { id: payload.sub },
       select: sessionSelect,
     });
-    return user;
+    if (!user) return null;
+    const role = normalizeRole(user.role);
+    const permissions = await getEffectivePermissionsForRole(role);
+    return { ...user, role, permissions };
   } catch {
     return null;
   }

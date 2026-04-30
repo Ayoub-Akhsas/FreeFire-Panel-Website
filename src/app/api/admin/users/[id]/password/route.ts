@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/requireAdmin";
+import { requirePermission } from "@/lib/rbac";
 
 const BodySchema = z.object({
   newPassword: z.string().min(8).max(200),
@@ -11,8 +11,8 @@ const BodySchema = z.object({
 type RouteContext = { params: Promise<{ id: string }> };
 
 export async function POST(req: Request, ctx: RouteContext) {
-  const admin = await requireAdmin();
-  if (!admin) {
+  const actor = await requirePermission("users.update");
+  if (!actor) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
@@ -34,10 +34,16 @@ export async function POST(req: Request, ctx: RouteContext) {
 
     const exists = await prisma.user.findUnique({
       where: { id },
-      select: { id: true },
+      select: { id: true, role: true },
     });
     if (!exists) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
+    }
+    if (exists.role === "OWNER" && actor.role !== "OWNER") {
+      return NextResponse.json(
+        { error: "Only OWNER can reset password for OWNER accounts" },
+        { status: 403 },
+      );
     }
 
     const passwordHash = await bcrypt.hash(parsed.data.newPassword, 12);

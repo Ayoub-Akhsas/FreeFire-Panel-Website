@@ -17,7 +17,8 @@ export function middleware(req: NextRequest) {
     if (!token) return redirectToLogin(req, pathname);
     try {
       const payload = verifyAccessToken(token);
-      if (effectiveRole(payload) !== "ADMIN") {
+      const role = effectiveRole(payload);
+      if (role !== "ADMIN" && role !== "OWNER") {
         return NextResponse.redirect(new URL("/", req.url));
       }
       return NextResponse.next();

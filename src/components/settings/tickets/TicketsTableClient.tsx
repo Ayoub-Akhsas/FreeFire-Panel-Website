@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { settingsPanelSurfaceClass } from "@/components/settings/settingsPanelSurface";
+import { permissionAllowed, type AppPermission, type AppRole } from "@/lib/permissions";
 
 function cx(...parts: Array<string | undefined | false>) {
   return parts.filter(Boolean).join(" ");
@@ -19,7 +20,7 @@ type TicketRow = {
   currency: string;
   createdAt: string;
   updatedAt: string;
-  user: { id: string; email: string; username: string; name: string | null; role: "CLIENT" | "ADMIN" };
+  user: { id: string; email: string; username: string; name: string | null; role: AppRole };
 };
 
 function formatMoney(cents: number, currency: string) {
@@ -59,11 +60,19 @@ function statusPill(status: TicketStatus) {
 }
 
 export function TicketsTableClient() {
+  const [ready, setReady] = useState(false);
+  const [role, setRole] = useState<AppRole>("CLIENT");
+  const [permissions, setPermissions] = useState<AppPermission[] | undefined>(undefined);
   const [items, setItems] = useState<TicketRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+
+  const canView = permissionAllowed(role, permissions, "tickets.view");
+  const canReply = permissionAllowed(role, permissions, "tickets.reply");
+  const canClose = permissionAllowed(role, permissions, "tickets.close");
+  const canDelete = permissionAllowed(role, permissions, "tickets.delete");
 
   async function refresh() {
     setLoading(true);
@@ -87,8 +96,29 @@ export function TicketsTableClient() {
   }
 
   useEffect(() => {
-    void refresh();
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/auth/me", { credentials: "include" });
+        const data = (await res.json().catch(() => ({}))) as {
+          user?: { role?: AppRole; permissions?: AppPermission[] } | null;
+        };
+        if (cancelled) return;
+        setRole(data.user?.role ?? "CLIENT");
+        setPermissions(Array.isArray(data.user?.permissions) ? data.user?.permissions : undefined);
+      } finally {
+        if (!cancelled) setReady(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
+
+  useEffect(() => {
+    if (!ready || !canView) return;
+    void refresh();
+  }, [ready, canView]);
 
   const rows = useMemo(() => items, [items]);
 
@@ -142,6 +172,12 @@ export function TicketsTableClient() {
 
   return (
     <div className="p-6 sm:p-8">
+      {!ready ? <p className="text-sm text-white/60">Loading…</p> : null}
+      {ready && !canView ? (
+        <p className="mt-3 text-sm text-white/65">You do not have permission to view tickets.</p>
+      ) : null}
+      {!canView ? null : (
+        <>
       <div className="flex flex-col gap-2">
         <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">Tickets</h1>
         <p className="max-w-2xl text-sm text-white/65">
@@ -257,7 +293,7 @@ export function TicketsTableClient() {
                           <button
                             type="button"
                             onClick={() => void setStatus(t.id, "PENDING")}
-                            disabled={busy}
+                            disabled={busy || !canReply}
                             className="inline-flex items-center justify-center rounded-full bg-white/5 px-3 py-1.5 text-xs font-semibold text-white ring-1 ring-white/10 transition hover:bg-white/10 disabled:opacity-60"
                           >
                             Mark pending
@@ -265,7 +301,7 @@ export function TicketsTableClient() {
                           <button
                             type="button"
                             onClick={() => void setStatus(t.id, "CLOSED")}
-                            disabled={busy}
+                            disabled={busy || !canClose}
                             className="inline-flex items-center justify-center rounded-full bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-200 ring-1 ring-emerald-300/20 transition hover:bg-emerald-500/15 disabled:opacity-60"
                           >
                             Close
@@ -273,7 +309,7 @@ export function TicketsTableClient() {
                           <button
                             type="button"
                             onClick={() => void deleteTicket(t.id)}
-                            disabled={busy}
+                            disabled={busy || !canDelete}
                             className="inline-flex items-center justify-center rounded-full bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-200 ring-1 ring-rose-300/20 transition hover:bg-rose-500/15 disabled:opacity-60"
                           >
                             Delete
@@ -288,6 +324,8 @@ export function TicketsTableClient() {
           </table>
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { UnifiedPageBackground } from "@/components/home/UnifiedPageBackground";
 import { SettingsSidebar } from "@/components/settings/SettingsSidebar";
-import { requireAdmin } from "@/lib/requireAdmin";
+import { requirePermission } from "@/lib/rbac";
 import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
@@ -13,8 +13,8 @@ export const metadata: Metadata = {
 const TOP_NAV_OFFSET_CLASS = "pt-24";
 
 export default async function SettingsLayout({ children }: { children: React.ReactNode }) {
-  const admin = await requireAdmin();
-  if (!admin) redirect("/");
+  const user = await requirePermission("settings.view");
+  if (!user) redirect("/");
 
   return (
     <div className={`flex min-h-0 w-full flex-1 flex-col ${TOP_NAV_OFFSET_CLASS}`}>

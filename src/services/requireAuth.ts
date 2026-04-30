@@ -1,5 +1,7 @@
-import { getAuthCookie } from "@/services/cookies";
+import "server-only";
+
 import { verifyAccessToken } from "@/lib/auth";
+import { getAuthCookie } from "@/services/serverCookies";
 
 export async function requireAuth() {
   const token = await getAuthCookie();
@@ -10,4 +12,3 @@ export async function requireAuth() {
     return null;
   }
 }
-

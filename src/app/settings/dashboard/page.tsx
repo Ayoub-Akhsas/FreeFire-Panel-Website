@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/lib/requireAdmin";
+import { requirePermission } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
 import { settingsPanelSurfaceClass } from "@/components/settings/settingsPanelSurface";
 
@@ -85,12 +85,12 @@ function BarChart({
 }
 
 export default async function SettingsDashboardPage() {
-  const admin = await requireAdmin();
-  if (!admin) {
+  const user = await requirePermission("analytics.view");
+  if (!user) {
     return (
       <div className="p-6 sm:p-8">
         <h1 className="text-2xl font-semibold tracking-tight text-white">Dashboard</h1>
-        <p className="mt-3 text-sm text-white/65">You need administrator access to view dashboard analytics.</p>
+        <p className="mt-3 text-sm text-white/65">You do not have permission to view dashboard analytics.</p>
       </div>
     );
   }

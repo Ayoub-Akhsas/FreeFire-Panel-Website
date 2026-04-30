@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { LiveSupportFab } from "@/components/support/LiveSupportFab";
 import { getSessionUser } from "@/lib/sessionUser";
+import { hasPermission } from "@/lib/rbacShared";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
@@ -39,7 +40,7 @@ export default async function RootLayout({
   const openTicketHref = supportTicketRouteExists ? "/support/ticket" : "/support";
 
   const user = await getSessionUser();
-  const hideSupportFab = user?.role === "ADMIN";
+  const hideSupportFab = hasPermission(user, "tickets.view");
 
   return (
     <html

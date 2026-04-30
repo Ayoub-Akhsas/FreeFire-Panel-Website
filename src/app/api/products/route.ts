@@ -3,7 +3,9 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { listProducts } from "@/lib/listProducts";
 import { cacheDel } from "@/services/cache";
-import { requireAdmin } from "@/lib/requireAdmin";
+import { getSessionUser } from "@/lib/sessionUser";
+import { hasPermission } from "@/lib/rbacShared";
+import { requirePermission } from "@/lib/rbac";
 import { HOME_TRENDING_CACHE_KEY } from "@/lib/listTrendingProducts";
 
 const StockStatusSchema = z.enum(["IN_STOCK", "OUT_OF_STOCK"]);
@@ -31,14 +33,14 @@ const CACHE_KEY_ACTIVE = "products:list:v1:active";
 const CACHE_KEY_ALL = "products:list:v1:all";
 
 export async function GET() {
-  const admin = await requireAdmin();
-  const items = await listProducts({ includeInactive: Boolean(admin) });
+  const user = await getSessionUser();
+  const items = await listProducts({ includeInactive: hasPermission(user, "products.view") });
   return NextResponse.json({ items });
 }
 
 export async function POST(req: Request) {
-  const admin = await requireAdmin();
-  if (!admin) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  const user = await requirePermission("products.create");
+  if (!user) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const json = await req.json().catch(() => null);
   const parsed = ProductCreateSchema.safeParse(json);

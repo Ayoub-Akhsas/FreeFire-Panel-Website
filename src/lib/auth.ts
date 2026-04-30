@@ -1,18 +1,21 @@
 import jwt from "jsonwebtoken";
 import { z } from "zod";
+import { type AppRole, normalizeRole } from "@/lib/permissions";
 
 const JwtPayloadSchema = z.object({
   sub: z.string(),
   email: z.string().email(),
   name: z.string().optional(),
   /** Older tokens may omit role — treat as CLIENT */
-  role: z.enum(["CLIENT", "ADMIN"]).optional(),
+  role: z
+    .enum(["CLIENT", "ADMIN", "OWNER", "SUPPORT", "MODERATOR", "Client", "Admin"])
+    .optional(),
 });
 
 export type AuthUser = z.infer<typeof JwtPayloadSchema> & { sub: string };
 
-export function effectiveRole(payload: AuthUser): "CLIENT" | "ADMIN" {
-  return payload.role ?? "CLIENT";
+export function effectiveRole(payload: AuthUser): AppRole {
+  return normalizeRole(payload.role ?? "CLIENT");
 }
 
 function mustGetJwtSecret() {
@@ -25,7 +28,7 @@ export function signAccessToken(user: {
   id: string;
   email: string;
   name?: string | null;
-  role: "CLIENT" | "ADMIN";
+  role: AppRole;
 }) {
   const secret = mustGetJwtSecret();
   return jwt.sign(
@@ -33,7 +36,7 @@ export function signAccessToken(user: {
       sub: user.id,
       email: user.email,
       name: user.name ?? undefined,
-      role: user.role,
+      role: normalizeRole(user.role),
     },
     secret,
     { expiresIn: "7d" },

@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/requireAdmin";
+import { requirePermission } from "@/lib/rbac";
 
 const CreateSchema = z.object({
   email: z.string().email(),
@@ -14,11 +14,12 @@ const CreateSchema = z.object({
     .regex(/^[a-zA-Z0-9_]+$/, "Username may only contain letters, numbers, and underscores"),
   password: z.string().min(8).max(200),
   name: z.string().max(120).optional().nullable(),
+  role: z.enum(["OWNER", "ADMIN", "SUPPORT", "MODERATOR", "CLIENT"]).optional(),
 });
 
 export async function GET(req: Request) {
-  const admin = await requireAdmin();
-  if (!admin) {
+  const user = await requirePermission("users.view");
+  if (!user) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
@@ -84,8 +85,8 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const admin = await requireAdmin();
-  if (!admin) {
+  const actor = await requirePermission("users.create");
+  if (!actor) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
@@ -100,16 +101,20 @@ export async function POST(req: Request) {
       );
     }
 
-    const { email, username, password, name } = parsed.data;
+    const { email, username, password, name, role } = parsed.data;
+    if (role === "OWNER" && actor.role !== "OWNER") {
+      return NextResponse.json({ error: "Only OWNER can assign OWNER role" }, { status: 403 });
+    }
     const usernameNorm = username.toLowerCase();
 
     const passwordHash = await bcrypt.hash(password, 12);
-    const user = await prisma.user.create({
+    const createdUser = await prisma.user.create({
       data: {
         email,
         username: usernameNorm,
         name: name?.trim() || null,
         passwordHash,
+        role: role ?? "CLIENT",
       },
       select: {
         id: true,
@@ -121,7 +126,7 @@ export async function POST(req: Request) {
       },
     });
 
-    return NextResponse.json({ user }, { status: 201 });
+    return NextResponse.json({ user: createdUser }, { status: 201 });
   } catch (e: unknown) {
     console.error("[POST /api/admin/users]", e);
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {

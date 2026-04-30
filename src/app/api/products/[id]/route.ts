@@ -2,7 +2,9 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { cacheDel } from "@/services/cache";
-import { requireAdmin } from "@/lib/requireAdmin";
+import { getSessionUser } from "@/lib/sessionUser";
+import { hasPermission } from "@/lib/rbacShared";
+import { requirePermission } from "@/lib/rbac";
 import { HOME_TRENDING_CACHE_KEY } from "@/lib/listTrendingProducts";
 
 const ParamsSchema = z.object({ id: z.string().min(1) });
@@ -43,6 +45,12 @@ export async function GET(
 
   const item = await prisma.product.findUnique({ where: { id: params.data.id } });
   if (!item) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (!item.active) {
+    const user = await getSessionUser();
+    if (!hasPermission(user, "products.view")) {
+      return NextResponse.json({ error: "Not found" }, { status: 404 });
+    }
+  }
   return NextResponse.json({ item });
 }
 
@@ -50,8 +58,8 @@ export async function PATCH(
   req: Request,
   ctx: { params: Promise<{ id: string }> },
 ) {
-  const admin = await requireAdmin();
-  if (!admin) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  const user = await requirePermission("products.update");
+  if (!user) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const params = ParamsSchema.safeParse(await ctx.params);
   if (!params.success) return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -80,8 +88,8 @@ export async function DELETE(
   _req: Request,
   ctx: { params: Promise<{ id: string }> },
 ) {
-  const admin = await requireAdmin();
-  if (!admin) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  const user = await requirePermission("products.delete");
+  if (!user) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const params = ParamsSchema.safeParse(await ctx.params);
   if (!params.success) return NextResponse.json({ error: "Not found" }, { status: 404 });

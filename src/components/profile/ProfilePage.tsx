@@ -8,6 +8,7 @@ import type { SessionUser } from "@/components/auth/UserMenu";
 import { notifyAuthChanged } from "@/components/auth/authEvents";
 import { UnifiedPageBackground } from "@/components/home/UnifiedPageBackground";
 import { settingsPanelSurfaceClass } from "@/components/settings/settingsPanelSurface";
+import { roleLabel } from "@/lib/rbacShared";
 
 function cx(...parts: Array<string | undefined | false>) {
   return parts.filter(Boolean).join(" ");
@@ -91,10 +92,6 @@ function IconUpload(props: React.SVGProps<SVGSVGElement>) {
       />
     </svg>
   );
-}
-
-function roleLabel(role: SessionUser["role"]) {
-  return role === "ADMIN" ? "Administrator" : "Client";
 }
 
 export type ProfilePageProps = {

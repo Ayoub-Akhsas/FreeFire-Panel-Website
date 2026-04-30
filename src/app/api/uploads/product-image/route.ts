@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { randomBytes } from "crypto";
-import { requireAdmin } from "@/lib/requireAdmin";
+import { requirePermission } from "@/lib/rbac";
 import { put } from "@vercel/blob";
 
 export const runtime = "nodejs";
@@ -16,8 +16,8 @@ function safeExtFromType(type: string): string {
 
 export async function POST(req: Request) {
   try {
-    const admin = await requireAdmin();
-    if (!admin) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    const user = await requirePermission("products.update");
+    if (!user) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
     if (!process.env.BLOB_READ_WRITE_TOKEN) {
       return NextResponse.json(

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AUTH_CHANGED_EVENT, notifyAuthChanged } from "@/components/auth/authEvents";
+import { permissionAllowed, type AppPermission, type AppRole } from "@/lib/permissions";
 
 function cx(...parts: Array<string | undefined | false>) {
   return parts.filter(Boolean).join(" ");
@@ -16,7 +17,8 @@ export type SessionUser = {
   username: string | null;
   name: string | null;
   avatarUrl: string | null;
-  role: "CLIENT" | "ADMIN";
+  role: AppRole;
+  permissions?: AppPermission[];
 };
 
 type UserMenuProps = {
@@ -197,7 +199,7 @@ export function UserMenu({ onOpenLogin, onAuthenticated }: UserMenuProps) {
           >
             Profile
           </Link>
-          {user.role === "ADMIN" ? (
+          {permissionAllowed(user.role, user.permissions, "settings.view") ? (
             <Link
               role="menuitem"
               href="/settings"

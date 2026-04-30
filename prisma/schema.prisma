@@ -15,8 +15,11 @@ enum OrderStatus {
 }
 
 enum UserRole {
-  CLIENT
+  OWNER
   ADMIN
+  SUPPORT
+  MODERATOR
+  CLIENT
 }
 
 enum ProductStockStatus {
@@ -45,6 +48,19 @@ model User {
   sessions UserSession[]
 
   @@index([createdAt])
+}
+
+/// Per-role permission overrides. Missing rows fall back to defaults in `src/lib/permissions.ts`. OWNER is not stored here.
+model RolePermission {
+  id           String   @id @default(cuid())
+  role         UserRole
+  permission   String
+  enabled      Boolean
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([role, permission])
+  @@index([role])
 }
 
 model UserSession {

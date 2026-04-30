@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/sessionUser";
+import { hasPermission } from "@/lib/rbacShared";
 
 const TicketCreateSchema = z.object({
   productId: z.string().min(1),
@@ -12,10 +13,10 @@ export async function GET() {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const admin = user.role === "ADMIN";
+  const canViewAllTickets = hasPermission(user, "tickets.view");
 
   const items = await prisma.ticket.findMany({
-    where: admin ? undefined : { userId: user.id },
+    where: canViewAllTickets ? undefined : { userId: user.id },
     orderBy: { createdAt: "desc" },
     select: {
       id: true,

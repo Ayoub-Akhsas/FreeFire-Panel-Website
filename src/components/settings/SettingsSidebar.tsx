@@ -7,6 +7,8 @@ import { useEffect, useState } from "react";
 import type { SessionUser } from "@/components/auth/UserMenu";
 import { notifyAuthChanged } from "@/components/auth/authEvents";
 import { settingsPanelSurfaceClass } from "@/components/settings/settingsPanelSurface";
+import { roleLabel } from "@/lib/rbacShared";
+import { normalizeRole, permissionAllowed, type AppPermission } from "@/lib/permissions";
 
 function cx(...parts: Array<string | undefined | false>) {
   return parts.filter(Boolean).join(" ");
@@ -17,6 +19,18 @@ function IconSearch(props: React.SVGProps<SVGSVGElement>) {
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden {...props}>
       <circle cx="11" cy="11" r="7" />
       <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35" />
+    </svg>
+  );
+}
+
+function IconShield(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden {...props}>
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M12 3l7 4v5c0 5-3.5 9-7 11-3.5-2-7-6-7-11V7l7-4z"
+      />
     </svg>
   );
 }
@@ -113,22 +127,27 @@ function IconUserPlaceholder(props: React.SVGProps<SVGSVGElement>) {
 
 const NAV = [
   { href: "/settings/profile", label: "Profile", Icon: IconProfile },
-  { href: "/settings/dashboard", label: "Dashboard", Icon: IconDashboard },
-  { href: "/settings/users", label: "Users", Icon: IconUsers },
-  { href: "/settings/products", label: "Products", Icon: IconProducts },
-  { href: "/settings/tickets", label: "Tickets", Icon: IconTickets },
-  { href: "/settings/settings", label: "Settings", Icon: IconSettings },
+  { href: "/settings/permissions", label: "Permissions", Icon: IconShield, ownerOnly: true as const },
+  { href: "/settings/dashboard", label: "Dashboard", Icon: IconDashboard, permission: "analytics.view" },
+  { href: "/settings/users", label: "Users", Icon: IconUsers, permission: "users.view" },
+  { href: "/settings/products", label: "Products", Icon: IconProducts, permission: "products.view" },
+  { href: "/settings/tickets", label: "Tickets", Icon: IconTickets, permission: "tickets.view" },
+  { href: "/settings/settings", label: "Settings", Icon: IconSettings, permission: "settings.view" },
 ] as const;
+
+type NavItem = {
+  href: string;
+  label: string;
+  Icon: (props: React.SVGProps<SVGSVGElement>) => React.JSX.Element;
+  permission?: AppPermission;
+  ownerOnly?: boolean;
+};
 
 function navActive(pathname: string, href: string) {
   if (href === "/settings/profile") {
     return pathname === "/settings" || pathname.startsWith("/settings/profile");
   }
   return pathname === href || pathname.startsWith(`${href}/`);
-}
-
-function roleSubtitle(role: SessionUser["role"]) {
-  return role === "ADMIN" ? "Administrator" : "Client";
 }
 
 export function SettingsSidebar() {
@@ -164,6 +183,15 @@ export function SettingsSidebar() {
 
   const displayName = user?.username ?? user?.name ?? user?.email?.split("@")[0] ?? "Guest";
 
+  const visibleNav = (NAV as readonly NavItem[]).filter((item) => {
+    if (item.ownerOnly && normalizeRole(user?.role) !== "OWNER") return false;
+    if (normalizeRole(user?.role) === "SUPPORT") {
+      return item.href === "/settings/tickets";
+    }
+    if (!item.permission) return true;
+    return permissionAllowed(user?.role, user?.permissions, item.permission as AppPermission);
+  });
+
   return (
     <aside
       className={cx(
@@ -187,7 +215,7 @@ export function SettingsSidebar() {
         </div>
 
         <nav className="mt-8 flex flex-col gap-1" aria-label="Settings sections">
-          {NAV.map(({ href, label, Icon }) => {
+          {visibleNav.map(({ href, label, Icon }) => {
             const active = navActive(pathname, href);
             return (
               <Link
@@ -221,7 +249,7 @@ export function SettingsSidebar() {
             </div>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold leading-tight text-white">{displayName}</p>
-              <p className="truncate text-xs text-white/55">{user ? roleSubtitle(user.role) : "Sign in to manage"}</p>
+              <p className="truncate text-xs text-white/55">{user ? roleLabel(user.role) : "Sign in to manage"}</p>
             </div>
             {user ? (
               <button

@@ -12,6 +12,7 @@ export async function GET() {
       username: user.username,
       name: user.name,
       role: user.role,
+      permissions: user.permissions,
       avatarUrl: user.avatarUrl,
       createdAt: user.createdAt.toISOString(),
     },

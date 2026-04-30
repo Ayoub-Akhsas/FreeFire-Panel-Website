@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { TicketCreateModal } from "@/components/support/TicketCreateModal";
 import { AUTH_CHANGED_EVENT, requestLogin } from "@/components/auth/authEvents";
+import { permissionAllowed, type AppPermission, type AppRole } from "@/lib/permissions";
 
 function cx(...parts: Array<string | undefined | false>) {
   return parts.filter(Boolean).join(" ");
@@ -78,8 +79,12 @@ export function LiveSupportFab(_props: LiveSupportFabProps) {
   async function openTicketFlow() {
     try {
       const r = await fetch("/api/auth/me", { credentials: "same-origin" });
-      const d = (await r.json().catch(() => ({}))) as { user?: { role?: "CLIENT" | "ADMIN" } | null };
-      if (d.user && d.user.role !== "ADMIN") {
+      const d = (await r.json().catch(() => ({}))) as {
+        user?: { role?: AppRole; permissions?: AppPermission[] } | null;
+      };
+      const role = d.user?.role ?? "CLIENT";
+      const perms = d.user?.permissions;
+      if (d.user && !permissionAllowed(role, perms, "tickets.view")) {
         setTicketModalOpen(true);
         return;
       }
@@ -117,8 +122,8 @@ export function LiveSupportFab(_props: LiveSupportFabProps) {
       if (!pendingTicketAfterLogin) return;
       void fetch("/api/auth/me", { credentials: "same-origin" })
         .then((r) => r.json())
-        .then((d: { user: { role: "CLIENT" | "ADMIN" } | null }) => {
-          if (d.user && d.user.role !== "ADMIN") {
+        .then((d: { user: { role: AppRole; permissions?: AppPermission[] } | null }) => {
+          if (d.user && !permissionAllowed(d.user.role, d.user.permissions, "tickets.view")) {
             setTicketModalOpen(true);
           }
           setPendingTicketAfterLogin(false);

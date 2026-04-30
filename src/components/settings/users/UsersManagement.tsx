@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { settingsPanelSurfaceClass } from "@/components/settings/settingsPanelSurface";
+import { permissionAllowed, type AppPermission, type AppRole } from "@/lib/permissions";
 import {
   USERS_PANEL_STORAGE_KEY,
   defaultUsersPanelPrefs,
@@ -18,7 +19,7 @@ type UserRow = {
   email: string;
   username: string;
   name: string | null;
-  role: "CLIENT" | "ADMIN";
+  role: AppRole;
   avatarUrl?: string | null;
   lastLoginIp?: string | null;
   deviceCount?: number;
@@ -145,8 +146,15 @@ const selectRoleClass =
 
 export function UsersManagement() {
   const [meChecked, setMeChecked] = useState(false);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [myRole, setMyRole] = useState<AppRole>("CLIENT");
+  const [myPermissions, setMyPermissions] = useState<AppPermission[] | undefined>(undefined);
   const [users, setUsers] = useState<UserRow[]>([]);
+  const canViewUsers = permissionAllowed(myRole, myPermissions, "users.view");
+  const canCreateUsers = permissionAllowed(myRole, myPermissions, "users.create");
+  const canUpdateUsers = permissionAllowed(myRole, myPermissions, "users.update");
+  const canDeleteUsers = permissionAllowed(myRole, myPermissions, "users.delete");
+  const canAssignOwner = myRole === "OWNER";
+
   const [loading, setLoading] = useState(true);
   const [listError, setListError] = useState<string | null>(null);
   const [searchInput, setSearchInput] = useState("");
@@ -178,7 +186,12 @@ export function UsersManagement() {
         const res = await fetch("/api/auth/me", { credentials: "include" });
         const data = await res.json().catch(() => ({}));
         if (cancelled) return;
-        setIsAdmin(data?.user?.role === "ADMIN");
+        setMyRole((data?.user?.role as AppRole) ?? "CLIENT");
+        setMyPermissions(
+          Array.isArray(data?.user?.permissions)
+            ? (data.user.permissions as AppPermission[])
+            : undefined,
+        );
       } finally {
         if (!cancelled) setMeChecked(true);
       }
@@ -189,14 +202,14 @@ export function UsersManagement() {
   }, []);
 
   useEffect(() => {
-    if (typeof window === "undefined" || !isAdmin) return;
+    if (typeof window === "undefined" || !canViewUsers) return;
     const syncPageSize = () => {
       setPageSize(parseUsersPanelPrefs(localStorage.getItem(USERS_PANEL_STORAGE_KEY)).rowsPerPage);
     };
     syncPageSize();
     window.addEventListener("storage", syncPageSize);
     return () => window.removeEventListener("storage", syncPageSize);
-  }, [isAdmin]);
+  }, [canViewUsers]);
 
   const loadUsers = useCallback(async () => {
     setLoading(true);
@@ -226,11 +239,11 @@ export function UsersManagement() {
   }, [debouncedSearch]);
 
   useEffect(() => {
-    if (!meChecked || !isAdmin) return;
+    if (!meChecked || !canViewUsers) return;
     loadUsers();
-  }, [meChecked, isAdmin, loadUsers]);
+  }, [meChecked, canViewUsers, loadUsers]);
 
-  const handleRoleChange = useCallback(async (user: UserRow, next: "CLIENT" | "ADMIN") => {
+  const handleRoleChange = useCallback(async (user: UserRow, next: AppRole) => {
     if (next === user.role) return;
     setRoleUpdatingId(user.id);
     setRoleFlash(null);
@@ -281,12 +294,12 @@ export function UsersManagement() {
     );
   }
 
-  if (!isAdmin) {
+  if (!canViewUsers) {
     return (
       <div className="relative mx-auto w-full max-w-7xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
         <h1 className="text-2xl font-semibold tracking-tight">Users</h1>
         <p className="mt-3 text-sm text-white/65">
-          You need administrator access to manage users.
+          You do not have permission to view users.
         </p>
         <Link
           href="/settings/profile"
@@ -327,14 +340,16 @@ export function UsersManagement() {
               autoComplete="off"
             />
           </label>
-          <button
-            type="button"
-            onClick={() => setAddOpen(true)}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#a020f0] px-4 py-2.5 text-sm font-medium text-white shadow-lg shadow-[#a020f0]/25 transition hover:bg-[#8b1bd4]"
-          >
-            <IconPlus className="size-4" />
-            Add user
-          </button>
+          {canCreateUsers ? (
+            <button
+              type="button"
+              onClick={() => setAddOpen(true)}
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#a020f0] px-4 py-2.5 text-sm font-medium text-white shadow-lg shadow-[#a020f0]/25 transition hover:bg-[#8b1bd4]"
+            >
+              <IconPlus className="size-4" />
+              Add user
+            </button>
+          ) : null}
         </div>
 
         {roleFlash ? (
@@ -410,19 +425,29 @@ export function UsersManagement() {
                       </label>
                       <select
                         id={`user-role-${u.id}`}
-                        disabled={roleUpdatingId === u.id}
+                        disabled={
+                          roleUpdatingId === u.id ||
+                          !canUpdateUsers ||
+                          (!canAssignOwner && u.role === "OWNER")
+                        }
                         value={u.role}
                         onChange={(e) =>
-                          void handleRoleChange(u, e.target.value as "CLIENT" | "ADMIN")
+                          void handleRoleChange(u, e.target.value as AppRole)
                         }
                         className={selectRoleClass}
                       >
-                        <option value="CLIENT">Client</option>
+                        <option value="OWNER" disabled={!canAssignOwner}>
+                          Owner
+                        </option>
                         <option value="ADMIN">Admin</option>
+                        <option value="SUPPORT">Support</option>
+                        <option value="MODERATOR">Moderator</option>
+                        <option value="CLIENT">Client</option>
                       </select>
                     </td>
                     <td className="px-5 py-4">
                       <div className="flex items-center justify-end gap-2">
+                        {canUpdateUsers ? (
                         <button
                           type="button"
                           title="Edit"
@@ -438,6 +463,8 @@ export function UsersManagement() {
                         >
                           <IconPencil className="size-[18px]" />
                         </button>
+                        ) : null}
+                        {canUpdateUsers ? (
                         <button
                           type="button"
                           title="Set new password"
@@ -453,6 +480,8 @@ export function UsersManagement() {
                         >
                           <IconKey className="size-[18px]" />
                         </button>
+                        ) : null}
+                        {canDeleteUsers ? (
                         <button
                           type="button"
                           title="Delete"
@@ -468,6 +497,7 @@ export function UsersManagement() {
                         >
                           <IconTrash className="size-[18px]" />
                         </button>
+                        ) : null}
                       </div>
                     </td>
                   </tr>
@@ -524,7 +554,7 @@ export function UsersManagement() {
         ) : null}
       </div>
 
-      {editUser ? (
+      {canUpdateUsers && editUser ? (
         <EditModal
           user={editUser}
           onClose={() => setEditUser(null)}
@@ -535,7 +565,7 @@ export function UsersManagement() {
         />
       ) : null}
 
-      {passwordUser ? (
+      {canUpdateUsers && passwordUser ? (
         <PasswordModal
           user={passwordUser}
           onClose={() => setPasswordUser(null)}
@@ -543,7 +573,7 @@ export function UsersManagement() {
         />
       ) : null}
 
-      {deleteUser ? (
+      {canDeleteUsers && deleteUser ? (
         <DeleteModal
           user={deleteUser}
           onClose={() => setDeleteUser(null)}
@@ -554,7 +584,7 @@ export function UsersManagement() {
         />
       ) : null}
 
-      {addOpen ? (
+      {canCreateUsers && addOpen ? (
         <AddUserModal
           onClose={() => setAddOpen(false)}
           onCreated={(user) => {

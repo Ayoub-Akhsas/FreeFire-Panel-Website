@@ -10,6 +10,7 @@ import {
   type UsersPanelPrefs,
 } from "@/lib/usersPanelPrefs";
 import { AddNewUserModal, type NewPanelUserPayload } from "@/components/settings/users-panel/AddNewUserModal";
+import { permissionAllowed, type AppPermission, type AppRole } from "@/lib/permissions";
 
 function cx(...parts: Array<string | undefined | false>) {
   return parts.filter(Boolean).join(" ");
@@ -178,7 +179,7 @@ function StatusPill({ ok, okLabel, badLabel }: { ok: boolean; okLabel: string; b
 
 export function UsersPanelForm() {
   const [ready, setReady] = useState(false);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [canViewUsers, setCanViewUsers] = useState(false);
   const [managerName, setManagerName] = useState("");
 
   const [rows, setRows] = useState<PanelDirectoryUser[]>(DEMO_ROWS);
@@ -195,10 +196,17 @@ export function UsersPanelForm() {
       try {
         const r = await fetch("/api/auth/me", { credentials: "include" });
         const d = (await r.json()) as {
-          user: { role?: string; username?: string; name?: string | null; email?: string } | null;
+          user: {
+            role?: string;
+            username?: string;
+            name?: string | null;
+            email?: string;
+            permissions?: AppPermission[];
+          } | null;
         };
         if (cancelled) return;
-        setIsAdmin(d.user?.role === "ADMIN");
+        const role = (d.user?.role as AppRole | undefined) ?? "CLIENT";
+        setCanViewUsers(permissionAllowed(role, d.user?.permissions, "users.view"));
         const u = d.user;
         if (u) {
           const display =
@@ -218,10 +226,10 @@ export function UsersPanelForm() {
   }, []);
 
   useEffect(() => {
-    if (typeof window === "undefined" || !isAdmin) return;
+    if (typeof window === "undefined" || !canViewUsers) return;
     setRows(loadRows());
     setPrefs(parseUsersPanelPrefs(localStorage.getItem(USERS_PANEL_STORAGE_KEY)));
-  }, [isAdmin]);
+  }, [canViewUsers]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -352,7 +360,7 @@ export function UsersPanelForm() {
     );
   }
 
-  if (!isAdmin) {
+  if (!canViewUsers) {
     return (
       <div className="relative mx-auto w-full max-w-4xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
         <h1 className="text-2xl font-semibold tracking-tight">Users Panel</h1>

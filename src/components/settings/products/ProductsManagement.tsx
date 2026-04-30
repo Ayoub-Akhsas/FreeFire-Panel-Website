@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
+import { permissionAllowed, type AppPermission, type AppRole } from "@/lib/permissions";
 
 type ProductRow = {
   id: string;
@@ -386,13 +387,19 @@ function ProductModal({
 
 export function ProductsManagement() {
   const [ready, setReady] = useState(false);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [role, setRole] = useState<AppRole>("CLIENT");
+  const [permissions, setPermissions] = useState<AppPermission[] | undefined>(undefined);
   const [rows, setRows] = useState<ProductRow[]>([]);
   const [search, setSearch] = useState("");
   const [actionMsg, setActionMsg] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [editRow, setEditRow] = useState<ProductRow | null>(null);
   const [deleteRow, setDeleteRow] = useState<ProductRow | null>(null);
+
+  const canView = permissionAllowed(role, permissions, "products.view");
+  const canCreate = permissionAllowed(role, permissions, "products.create");
+  const canUpdate = permissionAllowed(role, permissions, "products.update");
+  const canDelete = permissionAllowed(role, permissions, "products.delete");
 
   const load = useCallback(async () => {
     const r = await fetch("/api/products", { credentials: "include" });
@@ -405,9 +412,13 @@ export function ProductsManagement() {
     (async () => {
       try {
         const r = await fetch("/api/auth/me", { credentials: "include" });
-        const d = (await r.json()) as { user: { role?: string } | null };
+        const d = (await r.json()) as {
+          user: { role?: AppRole; permissions?: AppPermission[] } | null;
+        };
         if (cancelled) return;
-        setIsAdmin(d.user?.role === "ADMIN");
+        const nextRole = d.user?.role ?? "CLIENT";
+        setRole(nextRole);
+        setPermissions(Array.isArray(d.user?.permissions) ? d.user.permissions : undefined);
       } finally {
         if (!cancelled) setReady(true);
       }
@@ -418,9 +429,9 @@ export function ProductsManagement() {
   }, []);
 
   useEffect(() => {
-    if (!isAdmin) return;
+    if (!canView) return;
     void load();
-  }, [isAdmin, load]);
+  }, [canView, load]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -480,11 +491,11 @@ export function ProductsManagement() {
     );
   }
 
-  if (!isAdmin) {
+  if (!canView) {
     return (
       <div className="relative mx-auto w-full max-w-4xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
         <h1 className="text-2xl font-semibold tracking-tight">Products</h1>
-        <p className="mt-3 text-sm text-white/65">You need administrator access to manage products.</p>
+        <p className="mt-3 text-sm text-white/65">You do not have permission to view products.</p>
         <Link
           href="/settings/profile"
           className="mt-6 inline-flex rounded-xl border border-white/12 bg-white/5 px-4 py-2.5 text-sm font-medium text-white/90 hover:bg-white/10"
@@ -510,14 +521,16 @@ export function ProductsManagement() {
             >
               View public page
             </Link>
-            <button
-              type="button"
-              onClick={() => setCreateOpen(true)}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#a020f0] px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#a020f0]/20 transition hover:bg-[#8b1bd4]"
-            >
-              <IconPlus className="size-4" />
-              Create product
-            </button>
+            {canCreate ? (
+              <button
+                type="button"
+                onClick={() => setCreateOpen(true)}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#a020f0] px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#a020f0]/20 transition hover:bg-[#8b1bd4]"
+              >
+                <IconPlus className="size-4" />
+                Create product
+              </button>
+            ) : null}
           </div>
         </div>
 
@@ -576,14 +589,22 @@ export function ProductsManagement() {
                       <td className="px-3 py-3">
                         <button
                           type="button"
-                          onClick={() => void toggleActive(p)}
+                          onClick={() => canUpdate && void toggleActive(p)}
+                          disabled={!canUpdate}
                           className={cx(
                             "inline-flex items-center rounded-full px-3 py-1 text-xs font-medium ring-1 transition",
                             p.active
                               ? "bg-emerald-500/10 text-emerald-200 ring-emerald-300/25 hover:bg-emerald-500/15"
                               : "bg-white/5 text-white/65 ring-white/10 hover:bg-white/10",
+                            !canUpdate && "cursor-not-allowed opacity-65 hover:bg-inherit",
                           )}
-                          title={p.active ? "Click to hide from customers" : "Click to show to customers"}
+                          title={
+                            canUpdate
+                              ? p.active
+                                ? "Click to hide from customers"
+                                : "Click to show to customers"
+                              : "Read-only access"
+                          }
                         >
                           {p.active ? "Active" : "Hidden"}
                         </button>
@@ -611,22 +632,26 @@ export function ProductsManagement() {
                         {(p.priceCents / 100).toFixed(2)} {p.currency}
                       </td>
                       <td className="whitespace-nowrap px-3 py-3 text-right">
-                        <button
-                          type="button"
-                          onClick={() => setEditRow(p)}
-                          className="mr-2 inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-white/5 px-2.5 py-1.5 text-xs font-medium text-white/85 hover:bg-white/10"
-                        >
-                          <IconPencil className="size-3.5" />
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setDeleteRow(p)}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/25 bg-rose-500/10 px-2.5 py-1.5 text-xs font-medium text-rose-200 hover:bg-rose-500/15"
-                        >
-                          <IconTrash className="size-3.5" />
-                          Delete
-                        </button>
+                        {canUpdate ? (
+                          <button
+                            type="button"
+                            onClick={() => setEditRow(p)}
+                            className="mr-2 inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-white/5 px-2.5 py-1.5 text-xs font-medium text-white/85 hover:bg-white/10"
+                          >
+                            <IconPencil className="size-3.5" />
+                            Edit
+                          </button>
+                        ) : null}
+                        {canDelete ? (
+                          <button
+                            type="button"
+                            onClick={() => setDeleteRow(p)}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/25 bg-rose-500/10 px-2.5 py-1.5 text-xs font-medium text-rose-200 hover:bg-rose-500/15"
+                          >
+                            <IconTrash className="size-3.5" />
+                            Delete
+                          </button>
+                        ) : null}
                       </td>
                     </tr>
                   ))}
@@ -636,16 +661,18 @@ export function ProductsManagement() {
           )}
         </div>
 
-        <ProductModal open={createOpen} mode="create" onClose={() => setCreateOpen(false)} onSaved={load} />
-        <ProductModal
-          open={Boolean(editRow)}
-          mode="edit"
-          initial={editRow}
-          onClose={() => setEditRow(null)}
-          onSaved={load}
-        />
+        {canCreate ? <ProductModal open={createOpen} mode="create" onClose={() => setCreateOpen(false)} onSaved={load} /> : null}
+        {canUpdate ? (
+          <ProductModal
+            open={Boolean(editRow)}
+            mode="edit"
+            initial={editRow}
+            onClose={() => setEditRow(null)}
+            onSaved={load}
+          />
+        ) : null}
 
-        {deleteRow ? (
+        {canDelete && deleteRow ? (
           <div
             className="fixed inset-0 z-[101] flex items-start justify-center bg-black/60 px-4 pt-28 backdrop-blur-sm"
             role="presentation"

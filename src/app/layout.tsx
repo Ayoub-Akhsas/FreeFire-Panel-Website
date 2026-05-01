@@ -25,9 +25,9 @@ export const metadata: Metadata = {
   title: "Prime Storm",
   description: "Premium gaming panels with fast delivery, secure payments, and 24/7 support.",
   icons: {
-    icon: "/logo-v2.png",
-    shortcut: "/logo-v2.png",
-    apple: "/logo-v2.png",
+    icon: "/favicon.png",
+    shortcut: "/favicon.png",
+    apple: "/favicon.png",
   },
 };
 

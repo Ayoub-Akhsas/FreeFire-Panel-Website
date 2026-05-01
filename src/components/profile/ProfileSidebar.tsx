@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 import { settingsPanelSurfaceClass } from "@/components/settings/settingsPanelSurface";
 
 function cx(...parts: Array<string | undefined | false>) {
@@ -38,13 +39,46 @@ function IconTicket(props: React.SVGProps<SVGSVGElement>) {
   );
 }
 
+function IconDownload(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden {...props}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M7 10l5 5 5-5" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M12 15V3" />
+    </svg>
+  );
+}
+
 const NAV = [
   { href: "/profile", label: "Profile", Icon: IconUser },
   { href: "/profile/tickets", label: "Tickets", Icon: IconTicket },
+  { href: "/profile/downloads", label: "Downloads", Icon: IconDownload },
 ] as const;
 
 export function ProfileSidebar() {
   const pathname = usePathname();
+  const [role, setRole] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const r = await fetch("/api/auth/me", { credentials: "same-origin" });
+        const d = (await r.json()) as { user: { role?: string } | null };
+        if (!cancelled) setRole(d.user?.role ?? null);
+      } catch {
+        if (!cancelled) setRole(null);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const visibleNav = useMemo(() => {
+    if (role === "OWNER") return NAV;
+    return NAV.filter((i) => i.href !== "/profile/downloads");
+  }, [role]);
 
   return (
     <>
@@ -56,7 +90,7 @@ export function ProfileSidebar() {
         )}
         aria-label="Profile sections"
       >
-        {NAV.map(({ href, label, Icon }) => {
+        {visibleNav.map(({ href, label, Icon }) => {
           const active = navActive(pathname, href);
           return (
             <Link
@@ -92,7 +126,7 @@ export function ProfileSidebar() {
           </p>
 
           <nav className="mt-4 flex flex-col gap-1" aria-label="Profile sections">
-            {NAV.map(({ href, label, Icon }) => {
+            {visibleNav.map(({ href, label, Icon }) => {
               const active = navActive(pathname, href);
               return (
                 <Link

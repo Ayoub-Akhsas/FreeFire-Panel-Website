@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { TopNav } from "@/components/hero/TopNav";
 import { ConditionalSiteFooter } from "@/components/layout/ConditionalSiteFooter";
@@ -10,16 +9,7 @@ import { getSessionUser } from "@/lib/sessionUser";
 import { hasPermission } from "@/lib/rbacShared";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+import { DownloadCenterProvider } from "@/components/downloads/DownloadCenterProvider";
 
 export const metadata: Metadata = {
   title: "Prime Storm",
@@ -47,15 +37,17 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className="h-full antialiased"
     >
       <body className="flex min-h-full flex-col bg-[#050913]">
-        <TopNav />
-        <div className="flex min-h-0 flex-1 flex-col">{children}</div>
-        <ConditionalSiteFooter />
-        {hideSupportFab ? null : <LiveSupportFab openTicketHref={openTicketHref} />}
-        <Analytics />
-        <SpeedInsights />
+        <DownloadCenterProvider>
+          <TopNav />
+          <div className="flex min-h-0 flex-1 flex-col">{children}</div>
+          <ConditionalSiteFooter />
+          {hideSupportFab ? null : <LiveSupportFab openTicketHref={openTicketHref} />}
+          <Analytics />
+          <SpeedInsights />
+        </DownloadCenterProvider>
       </body>
     </html>
   );

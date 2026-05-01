@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/sessionUser";
 import { hasPermission } from "@/lib/rbacShared";
+import { notifyTicketReply } from "@/lib/notifications";
 
 const ParamsSchema = z.object({ id: z.string().min(1) });
 
@@ -156,6 +157,21 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
 
     return msg;
   });
+
+  // Notify relevant parties about the reply (best-effort).
+  try {
+    const actorIsPrivileged = hasPermission(user, "tickets.reply");
+    const actorLabel = user.username ?? user.name ?? user.email;
+    void notifyTicketReply({
+      ticketId: ticket.id,
+      ticketOwnerId: ticket.userId,
+      actorUserId: user.id,
+      actorIsPrivileged,
+      actorLabel,
+    });
+  } catch {
+    // Don't break chat UX if notification creation fails.
+  }
 
   return NextResponse.json({ item: created }, { status: 201 });
 }

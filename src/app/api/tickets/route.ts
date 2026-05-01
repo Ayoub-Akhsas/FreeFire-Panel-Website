@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/sessionUser";
 import { hasPermission } from "@/lib/rbacShared";
+import { notifyTicketCreated } from "@/lib/notifications";
 
 const TicketCreateSchema = z.object({
   productId: z.string().min(1),
@@ -84,6 +85,19 @@ export async function POST(req: Request) {
       updatedAt: true,
     },
   });
+
+  // Notify staff (ADMIN/SUPPORT/OWNER) about the new ticket, but never notify the creator.
+  try {
+    const actorLabel = user.username ?? user.name ?? user.email;
+    void notifyTicketCreated({
+      ticketId: created.id,
+      actorUserId: user.id,
+      actorLabel,
+      productName: created.productName,
+    });
+  } catch {
+    // Best-effort: don't break ticket creation if notifications fail.
+  }
 
   return NextResponse.json({ item: created }, { status: 201 });
 }

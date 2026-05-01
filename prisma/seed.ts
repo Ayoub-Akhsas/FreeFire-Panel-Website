@@ -88,6 +88,60 @@ async function main() {
       },
     },
   });
+
+  // Download Center defaults (create-only; never overwrite admin edits).
+  const defaults = [
+    {
+      key: "drivers-requirements",
+      title: "Drivers Requirements File",
+      description: "Required drivers and runtime dependencies for Prime Storm.",
+      type: "EXTERNAL_LINK" as const,
+      sortOrder: 1,
+    },
+    {
+      key: "free-fire-normal-ob53",
+      title: "Free Fire Normal (OB53)",
+      description: "Official Free Fire normal package (OB53).",
+      type: "EXTERNAL_LINK" as const,
+      sortOrder: 2,
+    },
+    {
+      key: "free-fire-india",
+      title: "Free Fire India",
+      description: "Free Fire India variant package.",
+      type: "EXTERNAL_LINK" as const,
+      sortOrder: 3,
+    },
+    {
+      key: "bluestacks-522",
+      title: "BlueStacks 5.22",
+      description: "Recommended emulator version for best compatibility.",
+      type: "EXTERNAL_LINK" as const,
+      sortOrder: 4,
+    },
+    {
+      key: "prime-storm-panel",
+      title: "Prime Storm Panel",
+      description: "The official Prime Storm panel installer/package.",
+      type: "INTERNAL_FILE" as const,
+      sortOrder: 5,
+    },
+  ];
+
+  for (const item of defaults) {
+    await prisma.downloadItem.upsert({
+      where: { key: item.key },
+      update: {},
+      create: {
+        key: item.key,
+        title: item.title,
+        description: item.description,
+        type: item.type,
+        sortOrder: item.sortOrder,
+        isActive: true,
+      },
+    });
+  }
 }
 
 main()

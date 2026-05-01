@@ -34,6 +34,11 @@ enum TicketStatus {
   CLOSED
 }
 
+enum DownloadItemType {
+  EXTERNAL_LINK
+  INTERNAL_FILE
+}
+
 model User {
   id           String   @id @default(cuid())
   email        String   @unique
@@ -48,9 +53,51 @@ model User {
   orders Order[]
   tickets Ticket[]
   ticketMessages TicketMessage[] @relation("TicketMessageSender")
+  notifications Notification[]
   sessions UserSession[]
 
   @@index([createdAt])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String?
+  type      String
+  title     String
+  message   String
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([readAt])
+  @@index([type, createdAt])
+}
+
+model DownloadItem {
+  id          String           @id @default(cuid())
+  key         String           @unique
+  title       String
+  description String
+  type        DownloadItemType
+  url         String?
+  fileName    String?
+  fileSize    Int?
+  fileType    String?
+  icon        String?
+  version     String?
+  lastUpdated DateTime?
+  isActive    Boolean          @default(true)
+  sortOrder   Int              @default(0)
+  downloadCount Int            @default(0)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([isActive, sortOrder])
+  @@index([type, sortOrder])
 }
 
 /// Per-role permission overrides. Missing rows fall back to defaults in `src/lib/permissions.ts`. OWNER is not stored here.

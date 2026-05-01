@@ -1,0 +1,128 @@
+import { NextResponse } from "next/server";
+import { randomBytes } from "crypto";
+import { z } from "zod";
+import { put } from "@vercel/blob";
+import { prisma } from "@/lib/prisma";
+import { requirePermission } from "@/lib/rbac";
+
+export const runtime = "nodejs";
+
+const ParamsSchema = z.object({ id: z.string().min(1) });
+
+const MAX_FILE_SIZE = 100 * 1024 * 1024; // 100MB
+const ALLOWED_EXT = new Set(["zip", "rar", "7z", "exe", "msi", "dll", "pdf", "txt"]);
+
+function safeExt(originalName: string): string | null {
+  const ext = originalName.split(".").pop()?.toLowerCase();
+  if (!ext) return null;
+  if (!/^[a-z0-9]+$/.test(ext)) return null;
+  if (!ALLOWED_EXT.has(ext)) return null;
+  return ext;
+}
+
+function safeDownloadFilename(originalName: string): string {
+  // Remove path separators and control chars; keep it readable.
+  const base = originalName
+    .replace(/[\\\/]+/g, "_")
+    .replace(/[\r\n\t]+/g, " ")
+    .replace(/[<>:"|?*\x00-\x1F]/g, "")
+    .trim();
+  if (!base) return "download";
+  // Avoid super long headers.
+  return base.length > 140 ? base.slice(0, 140) : base;
+}
+
+export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
+  try {
+    const user = await requirePermission("downloads.upload");
+    if (!user) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+
+    if (!process.env.BLOB_READ_WRITE_TOKEN) {
+      return NextResponse.json(
+        {
+          error: "Missing BLOB_READ_WRITE_TOKEN",
+          details: "Set BLOB_READ_WRITE_TOKEN in your environment.",
+        },
+        { status: 500 },
+      );
+    }
+
+    const params = ParamsSchema.safeParse(await ctx.params);
+    if (!params.success) return NextResponse.json({ error: "Not found" }, { status: 404 });
+
+    const item = await prisma.downloadItem.findUnique({
+      where: { id: params.data.id },
+      select: { id: true, key: true, type: true },
+    });
+    if (!item) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    if (item.type !== "INTERNAL_FILE") {
+      return NextResponse.json({ error: "Only internal file items can be uploaded" }, { status: 400 });
+    }
+
+    const form = await req.formData().catch(() => null);
+    if (!form) return NextResponse.json({ error: "Invalid form data" }, { status: 400 });
+
+    const file = form.get("file");
+    if (!(file instanceof File)) {
+      return NextResponse.json({ error: "Missing file" }, { status: 400 });
+    }
+
+    const ext = safeExt(file.name);
+    if (!ext) {
+      return NextResponse.json({ error: "Unsupported file type. Allowed: .zip .rar .7z .exe .msi .dll .pdf .txt" }, { status: 400 });
+    }
+
+    const bytes = Buffer.from(await file.arrayBuffer());
+    if (bytes.length > MAX_FILE_SIZE) {
+      return NextResponse.json({ error: "File too large (max 100MB)" }, { status: 413 });
+    }
+
+    const downloadName = safeDownloadFilename(file.name);
+    // Use original filename as the blob pathname so browsers download with that name.
+    // Overwrite is explicitly allowed because this is "upload/replace".
+    const name = `downloads/${item.key}/${downloadName}`;
+    const contentType = file.type && file.type !== "" ? file.type : "application/octet-stream";
+
+    const blob = await put(name, bytes, {
+      access: "public",
+      contentType,
+      allowOverwrite: true,
+    });
+
+    const updated = await prisma.downloadItem.update({
+      where: { id: item.id },
+      data: {
+        // Prefer downloadUrl so clicking always downloads (keeps original filename).
+        url: blob.downloadUrl ?? blob.url,
+        fileName: file.name,
+        fileSize: bytes.length,
+        fileType: contentType,
+        lastUpdated: new Date(),
+      },
+      select: {
+        id: true,
+        url: true,
+        fileName: true,
+        fileSize: true,
+        fileType: true,
+        lastUpdated: true,
+        updatedAt: true,
+      },
+    });
+
+    return NextResponse.json(
+      {
+        item: {
+          ...updated,
+          lastUpdated: updated.lastUpdated ? updated.lastUpdated.toISOString() : null,
+          updatedAt: updated.updatedAt.toISOString(),
+        },
+      },
+      { status: 201 },
+    );
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Upload failed";
+    return NextResponse.json({ error: "Upload failed", details: message }, { status: 500 });
+  }
+}
+

@@ -84,6 +84,16 @@ function IconTickets(props: React.SVGProps<SVGSVGElement>) {
   );
 }
 
+function IconDownload(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden {...props}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M7 10l5 5 5-5" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M12 15V3" />
+    </svg>
+  );
+}
+
 function IconDashboard(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden {...props}>
@@ -132,6 +142,7 @@ const NAV = [
   { href: "/settings/users", label: "Users", Icon: IconUsers, permission: "users.view" },
   { href: "/settings/products", label: "Products", Icon: IconProducts, permission: "products.view" },
   { href: "/settings/tickets", label: "Tickets", Icon: IconTickets, permission: "tickets.view" },
+  { href: "/settings/downloads", label: "Downloads", Icon: IconDownload, permission: "downloads.view" },
   { href: "/settings/settings", label: "Settings", Icon: IconSettings, permission: "settings.view" },
 ] as const;
 
@@ -304,9 +315,6 @@ export function SettingsSidebar() {
 
   const visibleNav = (NAV as readonly NavItem[]).filter((item) => {
     if (item.ownerOnly && normalizeRole(user?.role) !== "OWNER") return false;
-    if (normalizeRole(user?.role) === "SUPPORT") {
-      return item.href === "/settings/tickets";
-    }
     if (!item.permission) return true;
     return permissionAllowed(user?.role, user?.permissions, item.permission as AppPermission);
   });

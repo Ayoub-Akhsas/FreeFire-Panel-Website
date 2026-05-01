@@ -17,7 +17,9 @@ const g = globalThis as GlobalPrisma;
 if (
   process.env.NODE_ENV !== "production" &&
   g.prisma &&
-  typeof g.prisma.ticket === "undefined"
+  (typeof g.prisma.ticket === "undefined" ||
+    typeof g.prisma.notification === "undefined" ||
+    typeof g.prisma.downloadItem === "undefined")
 ) {
   g.prisma = undefined;
 }

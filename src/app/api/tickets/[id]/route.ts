@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/sessionUser";
 import { hasPermission } from "@/lib/rbacShared";
 import { requirePermission } from "@/lib/rbac";
+import { notifyTicketStatusChange } from "@/lib/notifications";
 
 const ParamsSchema = z.object({ id: z.string().min(1) });
 const TicketStatusSchema = z.enum(["OPEN", "PENDING", "ANSWERED", "CLOSED"]);
@@ -32,15 +33,37 @@ export async function PATCH(
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const updated = await prisma.ticket.update({
-    where: { id: params.data.id },
-    data: { status: parsed.data.status },
-    select: {
-      id: true,
-      status: true,
-      updatedAt: true,
-    },
-  });
+  const [before, updated] = await prisma.$transaction([
+    prisma.ticket.findUnique({
+      where: { id: params.data.id },
+      select: { id: true, status: true, userId: true },
+    }),
+    prisma.ticket.update({
+      where: { id: params.data.id },
+      data: { status: parsed.data.status },
+      select: {
+        id: true,
+        status: true,
+        updatedAt: true,
+      },
+    }),
+  ]);
+
+  if (before) {
+    try {
+      const actorLabel = user.username ?? user.name ?? user.email;
+      void notifyTicketStatusChange({
+        ticketId: before.id,
+        ticketOwnerId: before.userId,
+        actorUserId: user.id,
+        actorLabel,
+        fromStatus: before.status,
+        toStatus: updated.status,
+      });
+    } catch {
+      // Best-effort
+    }
+  }
 
   return NextResponse.json({ item: updated });
 }

@@ -7,8 +7,10 @@ import { useCallback, useEffect, useState } from "react";
 import { LoginModal } from "@/components/auth/LoginModal";
 import { RegisterModal } from "@/components/auth/RegisterModal";
 import { UserMenu } from "@/components/auth/UserMenu";
+import { NotificationsBell } from "@/components/notifications/NotificationsBell";
 import { Button } from "@/components/ui/Button";
 import { AUTH_REQUEST_LOGIN_EVENT } from "@/components/auth/authEvents";
+import { useDownloadCenter } from "@/components/downloads/DownloadCenterContext";
 
 const nav = [
   { label: "Home", href: "/" },
@@ -56,6 +58,7 @@ export function TopNav() {
   const pathname = usePathname();
   const [authModal, setAuthModal] = useState<AuthModalView>("none");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const downloads = useDownloadCenter();
 
   const openLogin = useCallback(() => setAuthModal("login"), []);
   const closeAuthModals = useCallback(() => setAuthModal("none"), []);
@@ -146,11 +149,18 @@ export function TopNav() {
 
           {/* Right actions */}
           <div className="flex items-center gap-2">
-            <UserMenu onOpenLogin={openLogin} onAuthenticated={closeAuthModals} />
-            <Button href="/panel" variant="primary" size="sm" className="hidden sm:inline-flex">
+            <div className="flex items-center gap-2">
+              <NotificationsBell />
+              <UserMenu onOpenLogin={openLogin} onAuthenticated={closeAuthModals} />
+            </div>
+            <button
+              type="button"
+              onClick={() => downloads.open()}
+              className="hidden sm:inline-flex h-9 items-center justify-center gap-2 rounded-full bg-[#a020f0] px-4 text-sm font-medium text-white shadow-[0_10px_30px_-12px_rgba(160,32,240,0.65)] transition hover:bg-[#b04cff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a020f0]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+            >
               <IconDownload className="size-4" />
               Download
-            </Button>
+            </button>
 
             {/* Mobile hamburger */}
             <button
@@ -229,10 +239,14 @@ export function TopNav() {
           </nav>
 
           <div className="border-t border-white/[0.06] px-4 py-4">
-            <Button href="/panel" variant="primary" size="md" className="w-full">
+            <button
+              type="button"
+              onClick={() => downloads.open()}
+              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#a020f0] px-6 text-sm font-medium text-white shadow-[0_10px_30px_-12px_rgba(160,32,240,0.65)] transition hover:bg-[#b04cff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a020f0]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+            >
               <IconDownload className="size-4" />
               Download
-            </Button>
+            </button>
           </div>
         </div>
       </div>

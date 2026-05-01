@@ -189,6 +189,7 @@ export function TicketCreateModal({ open, onClose }: TicketCreateModalProps) {
           "relative z-10 w-full max-w-[980px] overflow-hidden rounded-3xl",
           "shadow-[0_25px_80px_-20px_rgba(0,0,0,0.9)] ring-1 ring-white/15",
           "bg-[#070b14]/95 backdrop-blur-xl",
+          "max-h-[90vh] overflow-y-auto modal-scroll",
         )}
         onClick={(e) => e.stopPropagation()}
       >

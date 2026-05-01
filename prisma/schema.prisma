@@ -28,7 +28,9 @@ enum ProductStockStatus {
 }
 
 enum TicketStatus {
+  OPEN
   PENDING
+  ANSWERED
   CLOSED
 }
 
@@ -45,6 +47,7 @@ model User {
 
   orders Order[]
   tickets Ticket[]
+  ticketMessages TicketMessage[] @relation("TicketMessageSender")
   sessions UserSession[]
 
   @@index([createdAt])
@@ -120,9 +123,41 @@ model Ticket {
   product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
   productId String?
 
+  messages TicketMessage[]
+
   @@index([status, createdAt])
   @@index([userId, createdAt])
   @@index([productId, createdAt])
+}
+
+model TicketMessage {
+  id        String   @id @default(cuid())
+  ticketId  String
+  senderId  String
+  message   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  ticket      Ticket                   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  sender      User                     @relation("TicketMessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  attachments TicketMessageAttachment[]
+
+  @@index([ticketId, createdAt])
+  @@index([senderId, createdAt])
+}
+
+model TicketMessageAttachment {
+  id        String   @id @default(cuid())
+  messageId String
+  url       String
+  fileName  String
+  fileType  String
+  fileSize  Int
+  createdAt DateTime @default(now())
+
+  message TicketMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@index([messageId])
 }
 
 model Order {

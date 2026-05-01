@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { settingsPanelSurfaceClass } from "@/components/settings/settingsPanelSurface";
+import { SkeletonTableRows, EmptyState, AlertBanner } from "@/components/ui/Skeletons";
 import { permissionAllowed, type AppPermission, type AppRole } from "@/lib/permissions";
 import {
   USERS_PANEL_STORAGE_KEY,
@@ -289,7 +290,17 @@ export function UsersManagement() {
   if (!meChecked) {
     return (
       <div className="relative mx-auto w-full max-w-7xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
-        <p className="text-sm text-white/60">Loading…</p>
+        <div className="space-y-2 mb-8">
+          <div className="h-8 w-32 animate-pulse rounded-lg bg-white/[0.06]" />
+          <div className="h-4 w-64 animate-pulse rounded-lg bg-white/[0.06]" />
+        </div>
+        <div className="rounded-2xl border border-white/[0.07] bg-white/[0.02] overflow-hidden">
+          <table className="w-full border-collapse text-left text-sm">
+            <tbody>
+              <SkeletonTableRows columns={6} rows={4} />
+            </tbody>
+          </table>
+        </div>
       </div>
     );
   }
@@ -361,51 +372,49 @@ export function UsersManagement() {
         <div className="overflow-x-auto lg:overflow-x-visible">
           <table className="w-full table-fixed border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-white/10 bg-white/[0.04]">
-                <th className="w-[320px] px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-white/50">
+              <tr className="border-b border-white/[0.07] bg-white/[0.015]">
+                <th className="w-[320px] px-5 py-3.5 text-[11px] font-semibold uppercase tracking-widest text-white/35">
                   User
                 </th>
-                <th className="w-[320px] px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-white/50">
+                <th className="w-[320px] px-5 py-3.5 text-[11px] font-semibold uppercase tracking-widest text-white/35">
                   Email
                 </th>
-                <th className="w-[180px] px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-white/50">
+                <th className="w-[180px] px-5 py-3.5 text-[11px] font-semibold uppercase tracking-widest text-white/35">
                   Latest IP
                 </th>
-                <th className="w-[100px] px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-white/50">
+                <th className="w-[100px] px-5 py-3.5 text-[11px] font-semibold uppercase tracking-widest text-white/35">
                   Devices
                 </th>
-                <th className="w-[150px] px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-white/50">
+                <th className="w-[150px] px-5 py-3.5 text-[11px] font-semibold uppercase tracking-widest text-white/35">
                   Role
                 </th>
-                <th className="w-[140px] px-5 py-3.5 text-right text-xs font-semibold uppercase tracking-wider text-white/50">
+                <th className="w-[140px] px-5 py-3.5 text-right text-[11px] font-semibold uppercase tracking-widest text-white/35">
                   Actions
                 </th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <tr>
-                  <td colSpan={6} className="px-5 py-12 text-center text-white/50">
-                    Loading users…
-                  </td>
-                </tr>
+                <SkeletonTableRows columns={6} rows={4} />
               ) : listError ? (
                 <tr>
-                  <td colSpan={6} className="px-5 py-8 text-center text-rose-300/90">
-                    {listError}
+                  <td colSpan={6} className="px-5 py-8 text-center">
+                    <div className="flex justify-center">
+                      <AlertBanner type="error" message={listError} />
+                    </div>
                   </td>
                 </tr>
               ) : pageSlice.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-5 py-12 text-center text-white/50">
-                    No users match your search.
+                  <td colSpan={6} className="px-5 py-16 text-center">
+                    <EmptyState title="No users found" description="No users match your search criteria." />
                   </td>
                 </tr>
               ) : (
                 pageSlice.map((u) => (
                   <tr
                     key={u.id}
-                    className="border-b border-white/[0.06] transition hover:bg-white/[0.02]"
+                    className="group border-b border-white/[0.05] transition-colors duration-150 hover:bg-white/[0.025]"
                   >
                     <td className="px-5 py-4">
                       <AvatarCell user={u} />
@@ -687,7 +696,7 @@ function EditModal({
               disabled={saving}
               className="rounded-xl bg-[#a020f0] px-4 py-2 text-sm font-medium text-white shadow-lg shadow-[#a020f0]/20 transition hover:bg-[#8b1bd4] disabled:opacity-50"
             >
-              {saving ? "Saving…" : "Save"}
+              {saving ? "Saving…" : <><svg className="size-4 mr-1.5 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>Save</>}
             </button>
           </div>
         </form>
@@ -793,7 +802,7 @@ function PasswordModal({
               disabled={saving}
               className="rounded-xl bg-[#a020f0] px-4 py-2 text-sm font-medium text-white shadow-lg shadow-[#a020f0]/20 transition hover:bg-[#8b1bd4] disabled:opacity-50"
             >
-              {saving ? "Saving…" : "Update password"}
+              {saving ? "Saving…" : <><svg className="size-4 mr-1.5 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" /></svg>Update password</>}
             </button>
           </div>
         </form>
@@ -863,7 +872,7 @@ function DeleteModal({
             disabled={busy}
             className="rounded-xl bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-500 disabled:opacity-50"
           >
-            {busy ? "Deleting…" : "Delete"}
+            {busy ? "Deleting…" : <><svg className="size-4 mr-1.5 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>Delete</>}
           </button>
         </div>
       </div>
@@ -970,7 +979,7 @@ function AddUserModal({
               disabled={saving}
               className="rounded-xl bg-[#a020f0] px-4 py-2 text-sm font-medium text-white shadow-lg shadow-[#a020f0]/20 transition hover:bg-[#8b1bd4] disabled:opacity-50"
             >
-              {saving ? "Creating…" : "Create user"}
+              {saving ? "Creating…" : <><svg className="size-4 mr-1.5 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>Create user</>}
             </button>
           </div>
         </form>

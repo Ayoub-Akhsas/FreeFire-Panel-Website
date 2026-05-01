@@ -6,7 +6,7 @@ import { hasPermission } from "@/lib/rbacShared";
 import { requirePermission } from "@/lib/rbac";
 
 const ParamsSchema = z.object({ id: z.string().min(1) });
-const TicketStatusSchema = z.enum(["PENDING", "CLOSED"]);
+const TicketStatusSchema = z.enum(["OPEN", "PENDING", "ANSWERED", "CLOSED"]);
 const TicketPatchSchema = z
   .object({
     status: TicketStatusSchema,

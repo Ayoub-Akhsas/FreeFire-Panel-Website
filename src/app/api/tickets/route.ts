@@ -70,7 +70,7 @@ export async function POST(req: Request) {
       productPriceCents: product.priceCents,
       currency: product.currency,
       remark: parsed.data.remark,
-      status: "PENDING",
+      status: "OPEN",
     },
     select: {
       id: true,

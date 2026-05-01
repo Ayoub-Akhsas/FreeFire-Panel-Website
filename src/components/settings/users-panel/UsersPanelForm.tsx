@@ -11,6 +11,7 @@ import {
 } from "@/lib/usersPanelPrefs";
 import { AddNewUserModal, type NewPanelUserPayload } from "@/components/settings/users-panel/AddNewUserModal";
 import { permissionAllowed, type AppPermission, type AppRole } from "@/lib/permissions";
+import { SkeletonTableRows, EmptyState } from "@/components/ui/Skeletons";
 
 function cx(...parts: Array<string | undefined | false>) {
   return parts.filter(Boolean).join(" ");
@@ -355,7 +356,16 @@ export function UsersPanelForm() {
   if (!ready) {
     return (
       <div className="relative mx-auto w-full max-w-[120rem] px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
-        <p className="text-sm text-white/60">Loading…</p>
+        <div className="space-y-2 mb-8">
+          <div className="h-8 w-32 animate-pulse rounded-lg bg-white/[0.06]" />
+          <div className="h-4 w-64 animate-pulse rounded-lg bg-white/[0.06]" />
+        </div>
+        <div className="rounded-2xl border border-white/[0.07] bg-white/[0.02] overflow-hidden">
+          <div className="border-b border-white/[0.07] p-4">
+            <div className="h-10 w-full animate-pulse rounded-xl bg-white/[0.06]" />
+          </div>
+          <table className="w-full"><tbody><SkeletonTableRows columns={13} rows={3} /></tbody></table>
+        </div>
       </div>
     );
   }
@@ -438,22 +448,25 @@ export function UsersPanelForm() {
             <button
               type="button"
               onClick={handleImport}
-              className="rounded-xl border border-white/12 bg-white/[0.05] px-4 py-2 text-sm font-medium text-white/85 transition hover:bg-white/10"
+              className="inline-flex items-center rounded-xl border border-white/12 bg-white/[0.05] px-4 py-2 text-sm font-medium text-white/85 transition hover:bg-white/10"
             >
+              <svg className="size-4 mr-1.5 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" /></svg>
               Import
             </button>
             <button
               type="button"
               onClick={handleExport}
-              className="rounded-xl border border-white/12 bg-white/[0.05] px-4 py-2 text-sm font-medium text-white/85 transition hover:bg-white/10"
+              className="inline-flex items-center rounded-xl border border-white/12 bg-white/[0.05] px-4 py-2 text-sm font-medium text-white/85 transition hover:bg-white/10"
             >
+              <svg className="size-4 mr-1.5 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
               Export
             </button>
             <button
               type="button"
               onClick={handleDeleteExpired}
-              className="rounded-xl border border-rose-500/35 bg-rose-500/10 px-4 py-2 text-sm font-medium text-rose-200 transition hover:bg-rose-500/20"
+              className="inline-flex items-center rounded-xl border border-rose-500/35 bg-rose-500/10 px-4 py-2 text-sm font-medium text-rose-200 transition hover:bg-rose-500/20"
             >
+              <svg className="size-4 mr-1.5 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>
               Delete Expired
             </button>
           </div>
@@ -467,7 +480,7 @@ export function UsersPanelForm() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[1280px] border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-white/10 bg-white/[0.03]">
+              <tr className="border-b border-white/[0.07] bg-white/[0.015]">
                 <th className="w-10 px-3 py-3">
                   <input
                     type="checkbox"
@@ -496,7 +509,7 @@ export function UsersPanelForm() {
                 ).map((label) => (
                   <th
                     key={label}
-                    className="whitespace-nowrap px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-white/50"
+                    className="whitespace-nowrap px-3 py-3.5 text-[11px] font-semibold uppercase tracking-widest text-white/35"
                   >
                     {label}
                   </th>
@@ -506,15 +519,15 @@ export function UsersPanelForm() {
             <tbody>
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={14} className="px-4 py-12 text-center text-white/50">
-                    No users match your search.
+                  <td colSpan={14} className="px-5 py-16 text-center">
+                    <EmptyState title="No users found" description="No users match your search criteria." />
                   </td>
                 </tr>
               ) : (
                 filtered.map((r) => {
                   const exp = formatExpiryCell(r);
                   return (
-                    <tr key={r.id} className="border-b border-white/[0.06] transition hover:bg-white/[0.02]">
+                    <tr key={r.id} className="group border-b border-white/[0.05] transition-colors duration-150 hover:bg-white/[0.025]">
                       <td className="px-3 py-3 align-middle">
                         <input
                           type="checkbox"
@@ -633,8 +646,9 @@ export function UsersPanelForm() {
           <div className="sm:col-span-2 flex flex-wrap items-center gap-3">
             <button
               type="submit"
-              className="rounded-xl bg-[#a020f0] px-4 py-2 text-sm font-medium text-white shadow-lg shadow-[#a020f0]/20 hover:bg-[#8b1bd4]"
+              className="inline-flex items-center rounded-xl bg-[#a020f0] px-4 py-2 text-sm font-medium text-white shadow-lg shadow-[#a020f0]/20 hover:bg-[#8b1bd4]"
             >
+              <svg className="size-4 mr-1.5 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
               Save website prefs
             </button>
             {prefsSaved ? (

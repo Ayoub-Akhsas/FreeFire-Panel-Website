@@ -250,11 +250,40 @@ export function ProfilePage({ embedded = false }: ProfilePageProps) {
         {!embedded && <UnifiedPageBackground />}
         <div
           className={cx(
-            "mx-auto flex w-full max-w-4xl items-center justify-center px-4 sm:px-6",
-            embedded ? "min-h-[40vh] pt-8" : "min-h-[50vh] pt-24",
+            "mx-auto w-full max-w-4xl px-4 sm:px-6",
+            embedded ? "pt-8" : "pt-24",
           )}
         >
-          <div className="h-10 w-10 animate-pulse rounded-full border-2 border-white/20 border-t-[#a020f0]" aria-hidden />
+          {/* Profile card skeleton */}
+          <div className="rounded-2xl border border-white/[0.07] bg-white/[0.02] overflow-hidden">
+            <div className="h-40 sm:h-48 animate-pulse bg-white/[0.03]" />
+            <div className="px-4 pb-6 sm:px-8">
+              <div className="-mt-14 flex items-end gap-6 sm:-mt-16">
+                <div className="size-28 sm:size-32 shrink-0 animate-pulse rounded-full bg-white/[0.06] border-4 border-[#0a0f18]" />
+                <div className="flex-1 space-y-2 pb-2">
+                  <div className="h-6 w-40 animate-pulse rounded-lg bg-white/[0.06]" />
+                  <div className="h-4 w-56 animate-pulse rounded-lg bg-white/[0.06]" />
+                </div>
+              </div>
+            </div>
+          </div>
+          {/* Form skeleton */}
+          <div className="mt-8 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-6 sm:p-8">
+            <div className="space-y-2 mb-8">
+              <div className="h-6 w-36 animate-pulse rounded-lg bg-white/[0.06]" />
+              <div className="h-4 w-72 animate-pulse rounded-lg bg-white/[0.06]" />
+            </div>
+            <div className="grid gap-6 sm:grid-cols-2">
+              <div className="space-y-2">
+                <div className="h-3 w-20 animate-pulse rounded bg-white/[0.06]" />
+                <div className="h-10 w-full animate-pulse rounded-xl bg-white/[0.06]" />
+              </div>
+              <div className="space-y-2">
+                <div className="h-3 w-16 animate-pulse rounded bg-white/[0.06]" />
+                <div className="h-10 w-full animate-pulse rounded-xl bg-white/[0.06]" />
+              </div>
+            </div>
+          </div>
         </div>
       </main>
     );
@@ -479,7 +508,7 @@ export function ProfilePage({ embedded = false }: ProfilePageProps) {
               onClick={() => void handleSaveProfile()}
               className="rounded-xl bg-white/10 px-5 py-2.5 text-sm font-medium text-white/90 transition hover:bg-white/15 disabled:opacity-50"
             >
-              {profileSaving ? "Saving…" : "Save changes"}
+              {profileSaving ? "Saving…" : <><svg className="size-4 mr-1.5 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>Save changes</>}
             </button>
           </div>
         </section>
@@ -550,7 +579,7 @@ export function ProfilePage({ embedded = false }: ProfilePageProps) {
                 disabled={passwordSaving}
                 className="rounded-xl bg-[#a020f0] px-5 py-2.5 text-sm font-medium text-white shadow-lg shadow-[#a020f0]/20 transition hover:bg-[#8b1bd4] disabled:opacity-50"
               >
-                {passwordSaving ? "Updating…" : "Update password"}
+                {passwordSaving ? "Updating…" : <><svg className="size-4 mr-1.5 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" /></svg>Update password</>}
               </button>
             </div>
           </form>

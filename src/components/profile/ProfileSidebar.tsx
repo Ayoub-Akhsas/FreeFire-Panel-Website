@@ -47,42 +47,74 @@ export function ProfileSidebar() {
   const pathname = usePathname();
 
   return (
-    <aside
-      className={cx(
-        "flex w-[240px] shrink-0 flex-col self-stretch overflow-hidden text-white",
-        "relative z-[1] rounded-tl-none rounded-bl-none rounded-tr-2xl rounded-br-2xl",
-        settingsPanelSurfaceClass,
-        "min-h-0",
-      )}
-    >
-      <div className="flex flex-1 flex-col px-3 pb-4 pt-5 sm:px-3">
-        <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-white/45">
-          Account
-        </p>
+    <>
+      {/* Mobile: horizontal tab bar */}
+      <nav
+        className={cx(
+          "relative z-[1] flex gap-1 rounded-xl p-1 lg:hidden",
+          settingsPanelSurfaceClass,
+        )}
+        aria-label="Profile sections"
+      >
+        {NAV.map(({ href, label, Icon }) => {
+          const active = navActive(pathname, href);
+          return (
+            <Link
+              key={href}
+              href={href}
+              className={cx(
+                "flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition",
+                active
+                  ? "bg-black/25 text-white ring-1 ring-[#a020f0]/25"
+                  : "text-white/65 hover:bg-white/[0.04] hover:text-white",
+              )}
+              aria-current={active ? "page" : undefined}
+            >
+              <Icon className="size-[18px] shrink-0 opacity-90" />
+              {label}
+            </Link>
+          );
+        })}
+      </nav>
 
-        <nav className="mt-4 flex flex-col gap-1" aria-label="Profile sections">
-          {NAV.map(({ href, label, Icon }) => {
-            const active = navActive(pathname, href);
-            return (
-              <Link
-                key={href}
-                href={href}
-                className={cx(
-                  "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition",
-                  active
-                    ? "border border-white/10 bg-black/25 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ring-1 ring-[#a020f0]/25"
-                    : "border border-transparent text-white/75 hover:border-white/5 hover:bg-white/[0.04] hover:text-white",
-                )}
-                aria-current={active ? "page" : undefined}
-              >
-                <Icon className="size-[18px] shrink-0 opacity-90" />
-                {label}
-              </Link>
-            );
-          })}
-        </nav>
-      </div>
-    </aside>
+      {/* Desktop: vertical sidebar */}
+      <aside
+        className={cx(
+          "hidden lg:flex w-[240px] shrink-0 flex-col self-stretch overflow-hidden text-white",
+          "relative z-[1] rounded-tl-none rounded-bl-none rounded-tr-2xl rounded-br-2xl",
+          settingsPanelSurfaceClass,
+          "min-h-0",
+        )}
+      >
+        <div className="flex flex-1 flex-col px-3 pb-4 pt-5">
+          <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-white/45">
+            Account
+          </p>
+
+          <nav className="mt-4 flex flex-col gap-1" aria-label="Profile sections">
+            {NAV.map(({ href, label, Icon }) => {
+              const active = navActive(pathname, href);
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  className={cx(
+                    "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition",
+                    active
+                      ? "border border-white/10 bg-black/25 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ring-1 ring-[#a020f0]/25"
+                      : "border border-transparent text-white/75 hover:border-white/5 hover:bg-white/[0.04] hover:text-white",
+                  )}
+                  aria-current={active ? "page" : undefined}
+                >
+                  <Icon className="size-[18px] shrink-0 opacity-90" />
+                  {label}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+      </aside>
+    </>
   );
 }
 

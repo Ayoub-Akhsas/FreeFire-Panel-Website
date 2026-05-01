@@ -140,7 +140,7 @@ export function LiveSupportFab(_props: LiveSupportFabProps) {
     <div
       ref={rootRef}
       className={cx(
-        "group fixed bottom-5 right-5 z-[70] flex flex-col items-end gap-3",
+        "group fixed bottom-4 right-3 z-[70] flex flex-col items-end gap-3",
         "sm:bottom-6 sm:right-6",
       )}
     >
@@ -163,7 +163,7 @@ export function LiveSupportFab(_props: LiveSupportFabProps) {
           type="button"
           role="menuitem"
           className={
-            "flex items-center gap-3 rounded-2xl px-3.5 py-3 text-left text-sm font-semibold text-white " +
+            "flex items-center gap-2.5 rounded-2xl px-3 py-2.5 text-left text-sm font-semibold text-white sm:gap-3 sm:px-3.5 sm:py-3 " +
             "bg-[#070b16]/85 ring-1 ring-white/10 backdrop-blur " +
             "shadow-[0_16px_50px_-28px_rgba(0,0,0,0.9)] " +
             "transition hover:ring-white/20 hover:bg-white/[0.06] " +
@@ -176,7 +176,7 @@ export function LiveSupportFab(_props: LiveSupportFabProps) {
         >
           <span
             className={
-              "inline-flex size-10 items-center justify-center rounded-xl " +
+              "inline-flex size-9 items-center justify-center rounded-xl sm:size-10 " +
               "bg-[radial-gradient(circle_at_30%_20%,rgba(160,32,240,0.45),rgba(56,189,248,0.22),rgba(0,0,0,0)_70%)] " +
               "ring-1 ring-white/10 shadow-[0_0_22px_rgba(160,32,240,0.25)]"
             }
@@ -193,7 +193,7 @@ export function LiveSupportFab(_props: LiveSupportFabProps) {
           target="_blank"
           rel="noopener noreferrer"
           className={
-            "flex items-center gap-3 rounded-2xl px-3.5 py-3 text-sm font-semibold text-white " +
+            "flex items-center gap-2.5 rounded-2xl px-3 py-2.5 text-sm font-semibold text-white sm:gap-3 sm:px-3.5 sm:py-3 " +
             "bg-[#070b16]/85 ring-1 ring-white/10 backdrop-blur " +
             "shadow-[0_16px_50px_-28px_rgba(0,0,0,0.9)] " +
             "transition hover:ring-white/20 hover:bg-white/[0.06] " +
@@ -203,7 +203,7 @@ export function LiveSupportFab(_props: LiveSupportFabProps) {
         >
           <span
             className={
-              "inline-flex size-10 items-center justify-center rounded-xl " +
+              "inline-flex size-9 items-center justify-center rounded-xl sm:size-10 " +
               "bg-[radial-gradient(circle_at_30%_20%,rgba(160,32,240,0.45),rgba(56,189,248,0.22),rgba(0,0,0,0)_70%)] " +
               "ring-1 ring-white/10 shadow-[0_0_22px_rgba(160,32,240,0.25)]"
             }
@@ -222,7 +222,7 @@ export function LiveSupportFab(_props: LiveSupportFabProps) {
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         className={cx(
-          "inline-flex items-center gap-3 rounded-full px-4 py-3 text-sm font-semibold text-white",
+          "inline-flex items-center gap-2 rounded-full px-3 py-2.5 text-sm font-semibold text-white sm:gap-3 sm:px-4 sm:py-3",
           "bg-[#0a0f1f]/90 ring-1 ring-white/12 backdrop-blur",
           "shadow-[0_18px_55px_-28px_rgba(0,0,0,0.95)]",
           "transition duration-200 ease-out motion-reduce:transition-none",
@@ -232,15 +232,15 @@ export function LiveSupportFab(_props: LiveSupportFabProps) {
       >
         <span
           className={cx(
-            "inline-flex size-11 items-center justify-center rounded-full",
+            "inline-flex size-9 items-center justify-center rounded-full sm:size-11",
             "bg-[#a020f0] shadow-[0_12px_34px_-16px_rgba(160,32,240,0.9)] ring-1 ring-white/10",
             "transition group-hover:brightness-110",
           )}
           aria-hidden="true"
         >
-          <IconHeadset className="size-[20px] text-white" />
+          <IconHeadset className="size-[18px] text-white sm:size-[20px]" />
         </span>
-        <span className="pr-1">Live Support</span>
+        <span className="hidden pr-1 sm:inline">Live Support</span>
       </button>
     </div>
   );

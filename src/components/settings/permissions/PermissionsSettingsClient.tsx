@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { notifyAuthChanged } from "@/components/auth/authEvents";
 import { settingsPanelSurfaceClass } from "@/components/settings/settingsPanelSurface";
+import { AlertBanner, SkeletonPermissionGrid } from "@/components/ui/Skeletons";
 import { PERMISSION_UI_GROUPS } from "@/lib/permissionUiGroups";
 import type { AppPermission, AppRole } from "@/lib/permissions";
 import { APP_ROLES } from "@/lib/permissions";
@@ -215,7 +216,16 @@ export function PermissionsSettingsClient() {
   if (loading) {
     return (
       <div className="relative min-h-full px-4 pb-16 pt-8 text-white sm:px-6 sm:pt-10">
-        <p className="text-sm text-white/60">Loading permissions…</p>
+        <div className="space-y-2 mb-8">
+          <div className="h-8 w-48 animate-pulse rounded-lg bg-white/[0.06]" />
+          <div className="h-4 w-80 animate-pulse rounded-lg bg-white/[0.06]" />
+        </div>
+        <div className="flex gap-2 mb-8">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} className="h-10 w-24 animate-pulse rounded-xl bg-white/[0.06]" />
+          ))}
+        </div>
+        <SkeletonPermissionGrid groups={4} />
       </div>
     );
   }
@@ -223,8 +233,10 @@ export function PermissionsSettingsClient() {
   if (loadError || !matrix) {
     return (
       <div className="relative min-h-full px-4 pb-16 pt-8 text-white sm:px-6 sm:pt-10">
-        <h1 className="text-2xl font-semibold tracking-tight">Permissions</h1>
-        <p className="mt-3 text-sm text-rose-300">{loadError ?? "Something went wrong."}</p>
+        <h1 className="text-2xl font-bold tracking-tight">Permissions</h1>
+        <div className="mt-5">
+          <AlertBanner type="error" message={loadError ?? "Something went wrong."} />
+        </div>
       </div>
     );
   }
@@ -268,6 +280,7 @@ export function PermissionsSettingsClient() {
               disabled={saving}
               className="rounded-xl border border-white/12 bg-white/5 px-4 py-2.5 text-sm font-medium text-white/85 transition hover:bg-white/10 disabled:opacity-50"
             >
+              <svg className="size-4 mr-1.5 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182" /></svg>
               Reset to defaults
             </button>
             <button
@@ -276,7 +289,7 @@ export function PermissionsSettingsClient() {
               disabled={saving || !dirty}
               className="rounded-xl bg-[#a020f0] px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#a020f0]/20 transition hover:bg-[#8b1bd4] disabled:opacity-45"
             >
-              {saving ? "Saving…" : "Save changes"}
+              {saving ? "Saving…" : <><svg className="size-4 mr-1.5 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>Save changes</>}
             </button>
           </div>
         </div>

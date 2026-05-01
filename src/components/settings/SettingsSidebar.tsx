@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import type { SessionUser } from "@/components/auth/UserMenu";
 import { notifyAuthChanged } from "@/components/auth/authEvents";
 import { settingsPanelSurfaceClass } from "@/components/settings/settingsPanelSurface";
@@ -150,10 +150,118 @@ function navActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+function IconMenu(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden {...props}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+    </svg>
+  );
+}
+
+function IconClose(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden {...props}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+    </svg>
+  );
+}
+
+function SidebarContent({
+  visibleNav,
+  pathname,
+  user,
+  displayName,
+  handleLogout,
+  onLinkClick,
+}: {
+  visibleNav: NavItem[];
+  pathname: string;
+  user: SessionUser | null;
+  displayName: string;
+  handleLogout: () => void;
+  onLinkClick?: () => void;
+}) {
+  return (
+    <div className="flex flex-1 flex-col px-3 pb-4 pt-5">
+      <div className="relative">
+        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/40">
+          <IconSearch className="size-4" />
+        </span>
+        <input
+          type="search"
+          placeholder="Search"
+          className="w-full rounded-full border border-white/10 bg-black/25 py-2.5 pl-9 pr-3 text-sm text-white placeholder:text-white/40 focus:border-[#a020f0]/50 focus:outline-none focus:ring-2 focus:ring-[#a020f0]/30"
+          aria-label="Search settings"
+        />
+      </div>
+
+      <nav className="mt-8 flex flex-col gap-1" aria-label="Settings sections">
+        {visibleNav.map(({ href, label, Icon }) => {
+          const active = navActive(pathname, href);
+          return (
+            <Link
+              key={href}
+              href={href}
+              onClick={onLinkClick}
+              className={cx(
+                "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition",
+                active
+                  ? "border border-white/10 bg-black/25 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ring-1 ring-[#a020f0]/25"
+                  : "border border-transparent text-white/75 hover:border-white/5 hover:bg-white/[0.04] hover:text-white",
+              )}
+              aria-current={active ? "page" : undefined}
+            >
+              <Icon className="size-[18px] shrink-0 opacity-90" />
+              {label}
+            </Link>
+          );
+        })}
+      </nav>
+
+      <div className="mt-auto flex flex-col gap-4 border-t border-white/10 pt-6">
+        <div className="flex items-center gap-2.5">
+          <div className="relative size-10 shrink-0 overflow-hidden rounded-full border border-white/10 bg-white/5">
+            {user?.avatarUrl ? (
+              <Image src={user.avatarUrl} alt="" width={40} height={40} className="size-full object-cover" unoptimized />
+            ) : (
+              <span className="flex size-full items-center justify-center text-white/80">
+                <IconUserPlaceholder className="size-5" />
+              </span>
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold leading-tight text-white">{displayName}</p>
+            <p className="truncate text-xs text-white/55">{user ? roleLabel(user.role) : "Sign in to manage"}</p>
+          </div>
+          {user ? (
+            <button
+              type="button"
+              onClick={() => { handleLogout(); onLinkClick?.(); }}
+              className="shrink-0 rounded-lg p-2 text-white/65 transition hover:bg-white/10 hover:text-white"
+              aria-label="Log out"
+            >
+              <IconLogout className="size-5" />
+            </button>
+          ) : (
+            <Link
+              href="/login"
+              onClick={onLinkClick}
+              className="shrink-0 rounded-lg px-2 py-1.5 text-xs font-medium text-white/95 underline-offset-4 hover:underline"
+            >
+              Sign in
+            </Link>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function SettingsSidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const [user, setUser] = useState<SessionUser | null>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -171,7 +279,18 @@ export function SettingsSidebar() {
     };
   }, []);
 
-  const handleLogout = async () => {
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (mobileOpen) {
+      document.body.style.overflow = "hidden";
+      return () => { document.body.style.overflow = ""; };
+    }
+  }, [mobileOpen]);
+
+  const handleLogout = useCallback(async () => {
     try {
       await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
     } finally {
@@ -179,7 +298,7 @@ export function SettingsSidebar() {
       router.refresh();
       router.push("/");
     }
-  };
+  }, [router]);
 
   const displayName = user?.username ?? user?.name ?? user?.email?.split("@")[0] ?? "Guest";
 
@@ -192,85 +311,68 @@ export function SettingsSidebar() {
     return permissionAllowed(user?.role, user?.permissions, item.permission as AppPermission);
   });
 
+  const closeMobile = useCallback(() => setMobileOpen(false), []);
+
   return (
-    <aside
-      className={cx(
-        "flex w-[260px] shrink-0 flex-col self-stretch overflow-hidden text-white",
-        "relative z-[1] rounded-tl-none rounded-bl-none rounded-tr-2xl rounded-br-2xl",
-        settingsPanelSurfaceClass,
-        "min-h-0",
-      )}
-    >
-      <div className="flex flex-1 flex-col px-3 pb-4 pt-5 sm:px-3">
-        <div className="relative">
-          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/40">
-            <IconSearch className="size-4" />
-          </span>
-          <input
-            type="search"
-            placeholder="Search"
-            className="w-full rounded-full border border-white/10 bg-black/25 py-2.5 pl-9 pr-3 text-sm text-white placeholder:text-white/40 focus:border-[#a020f0]/50 focus:outline-none focus:ring-2 focus:ring-[#a020f0]/30"
-            aria-label="Search settings"
+    <>
+      {/* Mobile toggle button — fixed at top-left of settings area */}
+      <button
+        type="button"
+        onClick={() => setMobileOpen((v) => !v)}
+        className={cx(
+          "fixed left-3 top-[76px] z-[41] inline-flex size-10 items-center justify-center rounded-xl lg:hidden",
+          "bg-[#0a0f18]/90 text-white/80 ring-1 ring-white/10 backdrop-blur-md",
+          "transition hover:bg-white/10 hover:text-white",
+        )}
+        aria-label={mobileOpen ? "Close settings menu" : "Open settings menu"}
+      >
+        {mobileOpen ? <IconClose className="size-5" /> : <IconMenu className="size-5" />}
+      </button>
+
+      {/* Mobile overlay + drawer */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-[40] lg:hidden">
+          <button
+            type="button"
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            aria-label="Close settings menu"
+            onClick={closeMobile}
           />
-        </div>
-
-        <nav className="mt-8 flex flex-col gap-1" aria-label="Settings sections">
-          {visibleNav.map(({ href, label, Icon }) => {
-            const active = navActive(pathname, href);
-            return (
-              <Link
-                key={href}
-                href={href}
-                className={cx(
-                  "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition",
-                  active
-                    ? "border border-white/10 bg-black/25 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ring-1 ring-[#a020f0]/25"
-                    : "border border-transparent text-white/75 hover:border-white/5 hover:bg-white/[0.04] hover:text-white",
-                )}
-                aria-current={active ? "page" : undefined}
-              >
-                <Icon className="size-[18px] shrink-0 opacity-90" />
-                {label}
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="mt-auto flex flex-col gap-4 border-t border-white/10 pt-6">
-          <div className="flex items-center gap-2.5">
-            <div className="relative size-10 shrink-0 overflow-hidden rounded-full border border-white/10 bg-white/5">
-              {user?.avatarUrl ? (
-                <Image src={user.avatarUrl} alt="" width={40} height={40} className="size-full object-cover" unoptimized />
-              ) : (
-                <span className="flex size-full items-center justify-center text-white/80">
-                  <IconUserPlaceholder className="size-5" />
-                </span>
-              )}
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold leading-tight text-white">{displayName}</p>
-              <p className="truncate text-xs text-white/55">{user ? roleLabel(user.role) : "Sign in to manage"}</p>
-            </div>
-            {user ? (
-              <button
-                type="button"
-                onClick={() => void handleLogout()}
-                className="shrink-0 rounded-lg p-2 text-white/65 transition hover:bg-white/10 hover:text-white"
-                aria-label="Log out"
-              >
-                <IconLogout className="size-5" />
-              </button>
-            ) : (
-              <Link
-                href="/login"
-                className="shrink-0 rounded-lg px-2 py-1.5 text-xs font-medium text-white/95 underline-offset-4 hover:underline"
-              >
-                Sign in
-              </Link>
+          <aside
+            className={cx(
+              "absolute inset-y-0 left-0 flex w-[280px] max-w-[85vw] flex-col overflow-y-auto pt-[88px] text-white",
+              settingsPanelSurfaceClass,
             )}
-          </div>
+          >
+            <SidebarContent
+              visibleNav={visibleNav as NavItem[]}
+              pathname={pathname}
+              user={user}
+              displayName={displayName}
+              handleLogout={() => void handleLogout()}
+              onLinkClick={closeMobile}
+            />
+          </aside>
         </div>
-      </div>
-    </aside>
+      )}
+
+      {/* Desktop sidebar — hidden on mobile */}
+      <aside
+        className={cx(
+          "hidden lg:flex w-[260px] shrink-0 flex-col self-stretch overflow-hidden text-white",
+          "relative z-[1] rounded-tl-none rounded-bl-none rounded-tr-2xl rounded-br-2xl",
+          settingsPanelSurfaceClass,
+          "min-h-0",
+        )}
+      >
+        <SidebarContent
+          visibleNav={visibleNav as NavItem[]}
+          pathname={pathname}
+          user={user}
+          displayName={displayName}
+          handleLogout={() => void handleLogout()}
+        />
+      </aside>
+    </>
   );
 }

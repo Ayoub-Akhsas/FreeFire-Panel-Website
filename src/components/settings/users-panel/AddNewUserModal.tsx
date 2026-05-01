@@ -292,7 +292,7 @@ function AddNewUserModalInner({ onClose, onAdd }: Omit<Props, "open">) {
                 disabled={submitting}
                 className="w-full rounded-lg bg-[#a020f0] py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#a020f0]/25 transition hover:bg-[#8b1bd4] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {submitting ? "Registering on AuthlyX…" : "Add User"}
+                {submitting ? "Registering on AuthlyX…" : <><svg className="mr-1.5 inline size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>Add User</>}
               </button>
             </div>
           </div>

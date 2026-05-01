@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AUTH_CHANGED_EVENT } from "@/components/auth/authEvents";
 
 type ApiNotification = {
@@ -97,7 +97,7 @@ export function NotificationsBell() {
 
   const badge = useMemo(() => clampBadge(unreadCount), [unreadCount]);
 
-  const loadNotifications = async () => {
+  const loadNotifications = useCallback(async () => {
     setLoading(true);
     try {
       const r = await fetch("/api/notifications?limit=20", { credentials: "same-origin" });
@@ -111,9 +111,9 @@ export function NotificationsBell() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const checkAuthAndSync = async () => {
+  const checkAuthAndSync = useCallback(async () => {
     try {
       const r = await fetch("/api/auth/me", { credentials: "same-origin" });
       const d = (await r.json()) as { user: unknown | null };
@@ -134,13 +134,11 @@ export function NotificationsBell() {
       setItems([]);
       setUnreadCount(0);
     }
-  };
+  }, [loadNotifications]);
 
   useEffect(() => {
-    // On mount: check auth first, only then load notifications.
     void checkAuthAndSync();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [checkAuthAndSync]);
 
   useEffect(() => {
     if (!open) return;
@@ -152,15 +150,14 @@ export function NotificationsBell() {
   }, [open]);
 
   useEffect(() => {
-    setOpen(false);
+    const id = requestAnimationFrame(() => setOpen(false));
+    return () => cancelAnimationFrame(id);
   }, [pathname]);
 
   useEffect(() => {
     if (!open) return;
-    // Refresh when opening so unread badge is accurate.
     void loadNotifications();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }, [open, loadNotifications]);
 
   useEffect(() => {
     const onAuthChanged = () => {
@@ -168,8 +165,7 @@ export function NotificationsBell() {
     };
     window.addEventListener(AUTH_CHANGED_EVENT, onAuthChanged);
     return () => window.removeEventListener(AUTH_CHANGED_EVENT, onAuthChanged);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [checkAuthAndSync]);
 
   useEffect(() => {
     if (!authorized) return;
@@ -177,8 +173,7 @@ export function NotificationsBell() {
       void loadNotifications();
     }, 45_000);
     return () => window.clearInterval(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [authorized]);
+  }, [authorized, loadNotifications]);
 
   if (!authorized) return null;
 

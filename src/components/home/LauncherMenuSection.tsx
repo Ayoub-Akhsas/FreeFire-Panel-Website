@@ -261,7 +261,7 @@ export function LauncherMenuSection() {
                     In-game menu
                   </div>
                   <h3 className="mt-1 text-xl font-semibold tracking-tight sm:text-2xl">
-                    Explosive Menu
+                    PRIME STORM MENU
                   </h3>
                 </div>
                 <Button

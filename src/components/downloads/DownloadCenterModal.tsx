@@ -53,15 +53,6 @@ function IconDownload(props: React.SVGProps<SVGSVGElement>) {
   );
 }
 
-function IconLink(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden {...props}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M10 13a5 5 0 007.07 0l1.41-1.41a5 5 0 000-7.07 5 5 0 00-7.07 0L10 5" />
-      <path strokeLinecap="round" strokeLinejoin="round" d="M14 11a5 5 0 01-7.07 0L5.52 9.59a5 5 0 010-7.07 5 5 0 017.07 0L14 4" />
-    </svg>
-  );
-}
-
 function IconLock(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden {...props}>
@@ -92,6 +83,7 @@ function iconSrcForKey(key: string): string | null {
   if (key === "drivers-requirements") return "/download-icons/csharp.png";
   if (key === "free-fire-normal-ob53") return "/download-icons/freefire.png";
   if (key === "free-fire-india") return "/download-icons/freefire.png";
+  if (key === "free-fire-beta-tela") return "/download-icons/freefire.png";
   if (key === "bluestacks-522") return "/download-icons/bluestacks.png";
   if (key === "prime-storm-panel") return "/download-icons/prime-storm.png";
   return null;
@@ -186,7 +178,10 @@ export function DownloadCenterModal({
   }, [open, onClose]);
 
   const sorted = useMemo(
-    () => [...items].sort((a, b) => ((a.sortOrder ?? 0) - (b.sortOrder ?? 0)) || (a.key > b.key ? 1 : -1)),
+    () =>
+      [...items].sort(
+        (a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0) || a.title.localeCompare(b.title, undefined, { sensitivity: "base" }),
+      ),
     [items],
   );
 

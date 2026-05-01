@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { settingsPanelSurfaceClass } from "@/components/settings/settingsPanelSurface";
 import { roleLabel, hasPermission } from "@/lib/rbacShared";
 import { SkeletonChat, AlertBanner } from "@/components/ui/Skeletons";
@@ -183,7 +183,7 @@ export function SettingsTicketChatClient(props: {
   const uploadsInProgress = pendingUploads.some((u) => u.status === "uploading");
   const readyAttachments = pendingUploads.filter((u) => u.status === "done");
 
-  async function loadMe() {
+  const loadMe = useCallback(async () => {
     try {
       const res = await fetch("/api/auth/me", { credentials: "include" });
       const data = (await res.json().catch(() => ({}))) as MeResponse;
@@ -191,9 +191,9 @@ export function SettingsTicketChatClient(props: {
     } catch {
       setMe(null);
     }
-  }
+  }, []);
 
-  async function refresh() {
+  const refresh = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
@@ -217,7 +217,7 @@ export function SettingsTicketChatClient(props: {
       setItems([]);
       setLoading(false);
     }
-  }
+  }, [props.ticketId]);
 
   async function uploadFile(file: File) {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -348,9 +348,12 @@ export function SettingsTicketChatClient(props: {
   }
 
   useEffect(() => {
-    void loadMe();
-    void refresh();
-  }, [props.ticketId]);
+    const t = window.setTimeout(() => {
+      void loadMe();
+      void refresh();
+    }, 0);
+    return () => clearTimeout(t);
+  }, [loadMe, refresh]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });

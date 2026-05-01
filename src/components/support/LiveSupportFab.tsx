@@ -69,7 +69,7 @@ type LiveSupportFabProps = {
   openTicketHref?: string;
 };
 
-export function LiveSupportFab(_props: LiveSupportFabProps) {
+export function LiveSupportFab({}: LiveSupportFabProps) {
   const [open, setOpen] = useState(false);
   const [ticketModalOpen, setTicketModalOpen] = useState(false);
   const [pendingTicketAfterLogin, setPendingTicketAfterLogin] = useState(false);

@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Ad-hoc CommonJS maintenance scripts (require() is intentional)
+    "scripts/**/*.cjs",
   ]),
 ]);
 

@@ -100,7 +100,8 @@ export function ProfileTicketsTableClient() {
   }
 
   useEffect(() => {
-    void refresh();
+    const t = window.setTimeout(() => void refresh(), 0);
+    return () => clearTimeout(t);
   }, []);
 
   const rows = useMemo(() => items, [items]);

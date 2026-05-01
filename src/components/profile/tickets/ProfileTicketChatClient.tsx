@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { settingsPanelSurfaceClass } from "@/components/settings/settingsPanelSurface";
 import { roleLabel } from "@/lib/rbacShared";
 import { SkeletonChat, AlertBanner } from "@/components/ui/Skeletons";
@@ -164,7 +164,7 @@ export function ProfileTicketChatClient(props: {
   const uploadsInProgress = pendingUploads.some((u) => u.status === "uploading");
   const readyAttachments = pendingUploads.filter((u) => u.status === "done");
 
-  async function refresh() {
+  const refresh = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
@@ -191,7 +191,7 @@ export function ProfileTicketChatClient(props: {
       setItems([]);
       setLoading(false);
     }
-  }
+  }, [props.ticketId]);
 
   async function uploadFile(file: File) {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -295,8 +295,9 @@ export function ProfileTicketChatClient(props: {
   }
 
   useEffect(() => {
-    void refresh();
-  }, [props.ticketId]);
+    const t = window.setTimeout(() => void refresh(), 0);
+    return () => clearTimeout(t);
+  }, [refresh]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });

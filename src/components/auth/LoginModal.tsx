@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { AuthModalBranding } from "@/components/auth/AuthModalBranding";
 import { notifyAuthChanged } from "@/components/auth/authEvents";
@@ -16,6 +16,14 @@ type LoginModalProps = {
   onClose: () => void;
   onOpenRegister?: () => void;
 };
+
+function useIsClient() {
+  return useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+}
 
 function IconEye(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -49,26 +57,20 @@ export function LoginModal({ open, onClose, onOpenRegister }: LoginModalProps) {
   const [remember, setRemember] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useIsClient();
 
   useEffect(() => {
     onCloseRef.current = onClose;
   }, [onClose]);
 
   useEffect(() => {
-    if (!open) {
-      setEmail("");
-      setPassword("");
+    if (!open) return;
+
+    let focusId = 0;
+    const id = requestAnimationFrame(() => {
       setError(null);
-      setShowPassword(false);
-      return;
-    }
-    setError(null);
-    const id = requestAnimationFrame(() => emailRef.current?.focus());
+      focusId = requestAnimationFrame(() => emailRef.current?.focus());
+    });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onCloseRef.current();
     };
@@ -77,8 +79,15 @@ export function LoginModal({ open, onClose, onOpenRegister }: LoginModalProps) {
     document.body.style.overflow = "hidden";
     return () => {
       cancelAnimationFrame(id);
+      cancelAnimationFrame(focusId);
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prevOverflow;
+      requestAnimationFrame(() => {
+        setEmail("");
+        setPassword("");
+        setError(null);
+        setShowPassword(false);
+      });
     };
   }, [open]);
 

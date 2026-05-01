@@ -48,6 +48,7 @@ function iconSrcForKey(key: string): string | null {
   if (key === "drivers-requirements") return "/download-icons/csharp.png";
   if (key === "free-fire-normal-ob53") return "/download-icons/freefire.png";
   if (key === "free-fire-india") return "/download-icons/freefire.png";
+  if (key === "free-fire-beta-tela") return "/download-icons/freefire.png";
   if (key === "bluestacks-522") return "/download-icons/bluestacks.png";
   if (key === "prime-storm-panel") return "/download-icons/prime-storm.png";
   return null;
@@ -101,7 +102,10 @@ export function DownloadsManagement() {
   const [items, setItems] = useState<DownloadItem[]>([]);
 
   const sorted = useMemo(
-    () => [...items].sort((a, b) => a.sortOrder - b.sortOrder),
+    () =>
+      [...items].sort(
+        (a, b) => a.sortOrder - b.sortOrder || a.title.localeCompare(b.title, undefined, { sensitivity: "base" }),
+      ),
     [items],
   );
 

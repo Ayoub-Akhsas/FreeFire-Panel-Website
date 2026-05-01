@@ -7,7 +7,7 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const items = await prisma.downloadItem.findMany({
-    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+    orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
     select: {
       id: true,
       key: true,

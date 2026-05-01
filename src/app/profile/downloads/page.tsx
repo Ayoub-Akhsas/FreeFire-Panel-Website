@@ -18,6 +18,7 @@ function iconSrcForKey(key: string): string | null {
   if (key === "drivers-requirements") return "/download-icons/csharp.png";
   if (key === "free-fire-normal-ob53") return "/download-icons/freefire.png";
   if (key === "free-fire-india") return "/download-icons/freefire.png";
+  if (key === "free-fire-beta-tela") return "/download-icons/freefire.png";
   if (key === "bluestacks-522") return "/download-icons/bluestacks.png";
   if (key === "prime-storm-panel") return "/download-icons/prime-storm.png";
   return null;
@@ -50,7 +51,7 @@ export default async function ProfileDownloadsPage() {
   if (user.role !== "OWNER") redirect("/");
 
   const items = await prisma.downloadItem.findMany({
-    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+    orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
     select: {
       id: true,
       key: true,

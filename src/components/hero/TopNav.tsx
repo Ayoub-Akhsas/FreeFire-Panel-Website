@@ -8,7 +8,6 @@ import { LoginModal } from "@/components/auth/LoginModal";
 import { RegisterModal } from "@/components/auth/RegisterModal";
 import { UserMenu } from "@/components/auth/UserMenu";
 import { NotificationsBell } from "@/components/notifications/NotificationsBell";
-import { Button } from "@/components/ui/Button";
 import { AUTH_REQUEST_LOGIN_EVENT } from "@/components/auth/authEvents";
 import { useDownloadCenter } from "@/components/downloads/DownloadCenterContext";
 
@@ -72,7 +71,8 @@ export function TopNav() {
   }, [openLogin]);
 
   useEffect(() => {
-    setMobileOpen(false);
+    const id = requestAnimationFrame(() => setMobileOpen(false));
+    return () => cancelAnimationFrame(id);
   }, [pathname]);
 
   useEffect(() => {
@@ -100,6 +100,7 @@ export function TopNav() {
           {/* Logo */}
           <Link
             href="/"
+            onClick={() => setMobileOpen(false)}
             className="inline-flex shrink-0 items-center gap-2 text-white"
             aria-label="Go to homepage"
           >

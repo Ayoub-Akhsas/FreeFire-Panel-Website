@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { cacheDel } from "@/services/cache";
 import { getSessionUser } from "@/lib/sessionUser";
 import { hasPermission } from "@/lib/rbacShared";
+import { logAuditAction } from "@/lib/audit";
 import { requirePermission } from "@/lib/rbac";
 import { HOME_TRENDING_CACHE_KEY } from "@/lib/listTrendingProducts";
 
@@ -81,11 +82,20 @@ export async function PATCH(
   await cacheDel(LIST_CACHE_KEY_ALL);
   await cacheDel(HOME_TRENDING_CACHE_KEY);
 
+  void logAuditAction({
+    action: "PRODUCT_UPDATE",
+    entityType: "PRODUCT",
+    entityId: params.data.id,
+    actor: { id: user.id, email: user.email, role: user.role },
+    request: req,
+    metadata: { fields: Object.keys(parsed.data) },
+  });
+
   return NextResponse.json({ item: updated });
 }
 
 export async function DELETE(
-  _req: Request,
+  req: Request,
   ctx: { params: Promise<{ id: string }> },
 ) {
   const user = await requirePermission("products.delete");
@@ -94,10 +104,24 @@ export async function DELETE(
   const params = ParamsSchema.safeParse(await ctx.params);
   if (!params.success) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
+  const existing = await prisma.product.findUnique({
+    where: { id: params.data.id },
+    select: { title: true },
+  });
+
   await prisma.product.delete({ where: { id: params.data.id } });
   await cacheDel(LIST_CACHE_KEY_ACTIVE);
   await cacheDel(LIST_CACHE_KEY_ALL);
   await cacheDel(HOME_TRENDING_CACHE_KEY);
+
+  void logAuditAction({
+    action: "PRODUCT_DELETE",
+    entityType: "PRODUCT",
+    entityId: params.data.id,
+    actor: { id: user.id, email: user.email, role: user.role },
+    request: req,
+    metadata: existing ? { title: existing.title } : undefined,
+  });
 
   return NextResponse.json({ ok: true });
 }

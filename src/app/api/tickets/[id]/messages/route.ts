@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { logAuditAction } from "@/lib/audit";
 import { getSessionUser } from "@/lib/sessionUser";
 import { hasPermission } from "@/lib/rbacShared";
 import { notifyTicketReply } from "@/lib/notifications";
@@ -172,6 +173,20 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   } catch {
     // Don't break chat UX if notification creation fails.
   }
+
+  void logAuditAction({
+    action: "TICKET_REPLY",
+    entityType: "TICKET",
+    entityId: ticket.id,
+    actor: { id: user.id, email: user.email, role: user.role },
+    targetUserId: ticket.userId,
+    request: req,
+    metadata: {
+      messageId: created.id,
+      staffReply: hasPermission(user, "tickets.reply"),
+      attachmentCount: attachments.length,
+    },
+  });
 
   return NextResponse.json({ item: created }, { status: 201 });
 }

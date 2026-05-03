@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { put } from "@vercel/blob";
 import { prisma } from "@/lib/prisma";
+import { logAuditAction } from "@/lib/audit";
 import { requirePermission } from "@/lib/rbac";
 
 export const runtime = "nodejs";
@@ -107,6 +108,15 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
         lastUpdated: true,
         updatedAt: true,
       },
+    });
+
+    void logAuditAction({
+      action: "DOWNLOAD_UPLOAD",
+      entityType: "DOWNLOAD",
+      entityId: item.id,
+      actor: { id: user.id, email: user.email, role: user.role },
+      request: req,
+      metadata: { key: item.key, fileName: file.name, fileSize: bytes.length },
     });
 
     return NextResponse.json(

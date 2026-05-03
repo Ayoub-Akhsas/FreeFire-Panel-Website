@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { logAuditAction } from "@/lib/audit";
 import { getSessionUser } from "@/lib/sessionUser";
 
 const ParamsSchema = z.object({ id: z.string().min(1) });
 
-export async function PATCH(_req: Request, ctx: { params: Promise<{ id: string }> }) {
+export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
@@ -26,6 +27,14 @@ export async function PATCH(_req: Request, ctx: { params: Promise<{ id: string }
     where: { id: existing.id },
     data: { readAt: new Date() },
     select: { id: true, readAt: true },
+  });
+
+  void logAuditAction({
+    action: "NOTIFICATION_READ",
+    entityType: "NOTIFICATION",
+    entityId: updated.id,
+    actor: { id: user.id, email: user.email, role: user.role },
+    request: req,
   });
 
   return NextResponse.json({ ok: true, id: updated.id, readAt: updated.readAt?.toISOString() ?? null });

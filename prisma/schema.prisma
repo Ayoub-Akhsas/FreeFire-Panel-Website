@@ -55,8 +55,31 @@ model User {
   ticketMessages TicketMessage[] @relation("TicketMessageSender")
   notifications Notification[]
   sessions UserSession[]
+  auditLogs AuditLog[] @relation("AuditLogActor")
 
   @@index([createdAt])
+}
+
+model AuditLog {
+  id           String   @id @default(cuid())
+  action       String
+  entityType   String
+  entityId     String?
+  actorId      String?
+  actorRole    String
+  actorEmail   String
+  targetUserId String?
+  metadata     Json?
+  ipAddress    String?
+  userAgent    String?
+  createdAt    DateTime @default(now())
+
+  actor User? @relation("AuditLogActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([actorId])
+  @@index([entityType])
+  @@index([action])
 }
 
 model Notification {

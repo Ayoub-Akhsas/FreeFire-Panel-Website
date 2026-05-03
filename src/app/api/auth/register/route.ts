@@ -3,7 +3,9 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
+import { logAuditAction } from "@/lib/audit";
 import { signAccessToken } from "@/lib/auth";
+import { normalizeRole } from "@/lib/permissions";
 import { attachAuthCookie } from "@/services/cookies";
 
 const BodySchema = z.object({
@@ -63,6 +65,15 @@ export async function POST(req: Request) {
 
     const res = NextResponse.json({ user });
     attachAuthCookie(res, token);
+
+    void logAuditAction({
+      action: "AUTH_REGISTER",
+      entityType: "AUTH",
+      entityId: user.id,
+      actor: { id: user.id, email: user.email, role: normalizeRole(user.role) },
+      request: req,
+    });
+
     return res;
   } catch (e: unknown) {
     console.error("[POST /api/auth/register]", e);

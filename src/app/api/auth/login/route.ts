@@ -2,7 +2,9 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
+import { logAuditAction } from "@/lib/audit";
 import { signAccessToken } from "@/lib/auth";
+import { normalizeRole } from "@/lib/permissions";
 import { attachAuthCookie } from "@/services/cookies";
 import crypto from "node:crypto";
 
@@ -100,6 +102,15 @@ export async function POST(req: Request) {
     },
   });
   attachAuthCookie(res, token);
+
+  void logAuditAction({
+    action: "AUTH_LOGIN",
+    entityType: "AUTH",
+    entityId: user.id,
+    actor: { id: user.id, email: user.email, role: normalizeRole(user.role) },
+    request: req,
+  });
+
   return res;
 }
 

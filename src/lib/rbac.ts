@@ -18,3 +18,8 @@ export async function requireRole(role: AppRole): Promise<SessionUserRecord | nu
   if (!hasRoleAtLeast(user.role, role)) return null;
   return user;
 }
+
+/** ADMIN and OWNER only — for audit logs and other highly sensitive admin surfaces. */
+export async function requireAdminOrOwner(): Promise<SessionUserRecord | null> {
+  return requireRole("ADMIN");
+}

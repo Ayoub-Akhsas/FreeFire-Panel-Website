@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { logAuditAction } from "@/lib/audit";
 import { requirePermission } from "@/lib/rbac";
 
 const ParamsSchema = z.object({ id: z.string().min(1) });
@@ -89,6 +90,17 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
       downloadCount: true,
       updatedAt: true,
     },
+  });
+
+  const changedKeys = Object.keys(parsed.data).filter((k) => typeof (parsed.data as Record<string, unknown>)[k] !== "undefined");
+
+  void logAuditAction({
+    action: "DOWNLOAD_UPDATE",
+    entityType: "DOWNLOAD",
+    entityId: updated.id,
+    actor: { id: user.id, email: user.email, role: user.role },
+    request: req,
+    metadata: { key: updated.key, changed: changedKeys },
   });
 
   return NextResponse.json({

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
+import { logAuditAction } from "@/lib/audit";
 import { getSessionUser } from "@/lib/sessionUser";
 
 const BodySchema = z.object({
@@ -37,6 +38,15 @@ export async function POST(req: Request) {
   await prisma.user.update({
     where: { id: session.id },
     data: { passwordHash },
+  });
+
+  void logAuditAction({
+    action: "AUTH_PASSWORD_CHANGE",
+    entityType: "USER",
+    entityId: session.id,
+    actor: { id: session.id, email: session.email, role: session.role },
+    targetUserId: session.id,
+    request: req,
   });
 
   return NextResponse.json({ ok: true });

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { logAuditAction } from "@/lib/audit";
 import { getSessionUser } from "@/lib/sessionUser";
 import { hasPermission } from "@/lib/rbacShared";
 import { notifyTicketCreated } from "@/lib/notifications";
@@ -98,6 +99,15 @@ export async function POST(req: Request) {
   } catch {
     // Best-effort: don't break ticket creation if notifications fail.
   }
+
+  void logAuditAction({
+    action: "TICKET_CREATE",
+    entityType: "TICKET",
+    entityId: created.id,
+    actor: { id: user.id, email: user.email, role: user.role },
+    request: req,
+    metadata: { productId: created.productId, productName: created.productName },
+  });
 
   return NextResponse.json({ item: created }, { status: 201 });
 }

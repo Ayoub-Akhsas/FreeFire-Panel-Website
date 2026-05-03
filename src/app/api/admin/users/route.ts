@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
+import { logAuditAction } from "@/lib/audit";
 import { requirePermission } from "@/lib/rbac";
 
 const CreateSchema = z.object({
@@ -124,6 +125,16 @@ export async function POST(req: Request) {
         role: true,
         createdAt: true,
       },
+    });
+
+    void logAuditAction({
+      action: "USER_CREATE",
+      entityType: "USER",
+      entityId: createdUser.id,
+      actor,
+      targetUserId: createdUser.id,
+      request: req,
+      metadata: { email: createdUser.email, username: createdUser.username, role: createdUser.role },
     });
 
     return NextResponse.json({ user: createdUser }, { status: 201 });

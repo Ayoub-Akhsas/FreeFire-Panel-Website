@@ -19,7 +19,8 @@ if (
   g.prisma &&
   (typeof g.prisma.ticket === "undefined" ||
     typeof g.prisma.notification === "undefined" ||
-    typeof g.prisma.downloadItem === "undefined")
+    typeof g.prisma.downloadItem === "undefined" ||
+    typeof g.prisma.auditLog === "undefined")
 ) {
   g.prisma = undefined;
 }

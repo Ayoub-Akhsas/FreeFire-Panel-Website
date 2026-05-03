@@ -2,6 +2,7 @@ import { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { logAuditAction } from "@/lib/audit";
 import { requirePermission } from "@/lib/rbac";
 
 const PatchSchema = z.object({
@@ -45,7 +46,7 @@ export async function PATCH(req: Request, ctx: RouteContext) {
 
     const existing = await prisma.user.findUnique({
       where: { id },
-      select: { role: true },
+      select: { role: true, email: true, username: true },
     });
     if (!existing) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
@@ -98,6 +99,24 @@ export async function PATCH(req: Request, ctx: RouteContext) {
       },
     });
 
+    const meta: Record<string, unknown> = { fields: Object.keys(update) };
+    if (data.role !== undefined) {
+      meta.roleFrom = existing.role;
+      meta.roleTo = data.role;
+    }
+    if (data.email !== undefined) meta.emailFrom = existing.email;
+    if (data.username !== undefined) meta.usernameFrom = existing.username;
+
+    void logAuditAction({
+      action: "USER_UPDATE",
+      entityType: "USER",
+      entityId: id,
+      actor,
+      targetUserId: id,
+      request: req,
+      metadata: meta as Prisma.InputJsonValue,
+    });
+
     return NextResponse.json({ user });
   } catch (e: unknown) {
     console.error("[PATCH /api/admin/users/[id]]", e);
@@ -116,7 +135,7 @@ export async function PATCH(req: Request, ctx: RouteContext) {
   }
 }
 
-export async function DELETE(_req: Request, ctx: RouteContext) {
+export async function DELETE(req: Request, ctx: RouteContext) {
   const actor = await requirePermission("users.delete");
   if (!actor) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
@@ -158,6 +177,17 @@ export async function DELETE(_req: Request, ctx: RouteContext) {
     }
 
     await prisma.user.delete({ where: { id } });
+
+    void logAuditAction({
+      action: "USER_DELETE",
+      entityType: "USER",
+      entityId: id,
+      actor,
+      targetUserId: id,
+      request: req,
+      metadata: { deletedRole: target.role },
+    });
+
     return NextResponse.json({ ok: true });
   } catch (e: unknown) {
     console.error("[DELETE /api/admin/users/[id]]", e);

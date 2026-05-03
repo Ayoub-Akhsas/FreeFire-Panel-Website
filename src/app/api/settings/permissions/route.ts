@@ -8,6 +8,7 @@ import {
   getEffectiveBooleanMatrix,
   persistPermissionMatrixFromUi,
 } from "@/lib/permissionMatrix";
+import { logAuditAction } from "@/lib/audit";
 import { requireRole } from "@/lib/rbac";
 
 function isAppPermission(v: string): v is AppPermission {
@@ -68,6 +69,15 @@ export async function PATCH(req: Request) {
   }
 
   await persistPermissionMatrixFromUi(parsed.data.matrix);
+
+  void logAuditAction({
+    action: "PERMISSIONS_UPDATE",
+    entityType: "PERMISSION",
+    entityId: "role-matrix",
+    actor: { id: owner.id, email: owner.email, role: owner.role },
+    request: req,
+    metadata: { roles: ["ADMIN", "SUPPORT", "MODERATOR", "CLIENT"] },
+  });
 
   const matrix = await getEffectiveBooleanMatrix();
   return NextResponse.json({ ok: true, matrix });

@@ -5,6 +5,7 @@ import { listProducts } from "@/lib/listProducts";
 import { cacheDel } from "@/services/cache";
 import { getSessionUser } from "@/lib/sessionUser";
 import { hasPermission } from "@/lib/rbacShared";
+import { logAuditAction } from "@/lib/audit";
 import { requirePermission } from "@/lib/rbac";
 import { HOME_TRENDING_CACHE_KEY } from "@/lib/listTrendingProducts";
 
@@ -61,6 +62,15 @@ export async function POST(req: Request) {
   await cacheDel(CACHE_KEY_ACTIVE);
   await cacheDel(CACHE_KEY_ALL);
   await cacheDel(HOME_TRENDING_CACHE_KEY);
+
+  void logAuditAction({
+    action: "PRODUCT_CREATE",
+    entityType: "PRODUCT",
+    entityId: created.id,
+    actor: { id: user.id, email: user.email, role: user.role },
+    request: req,
+    metadata: { title: created.title },
+  });
 
   return NextResponse.json({ item: created }, { status: 201 });
 }

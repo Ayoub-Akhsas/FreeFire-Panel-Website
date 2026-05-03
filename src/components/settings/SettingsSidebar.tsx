@@ -102,6 +102,14 @@ function IconDashboard(props: React.SVGProps<SVGSVGElement>) {
   );
 }
 
+function IconActivity(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden {...props}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M22 12h-4l-3 9L9 3l-3 9H2" />
+    </svg>
+  );
+}
+
 function IconSettings(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden {...props}>
@@ -139,6 +147,7 @@ const NAV = [
   { href: "/settings/profile", label: "Profile", Icon: IconProfile },
   { href: "/settings/permissions", label: "Permissions", Icon: IconShield, ownerOnly: true as const },
   { href: "/settings/dashboard", label: "Dashboard", Icon: IconDashboard, permission: "analytics.view" },
+  { href: "/settings/audit-logs", label: "Audit Logs", Icon: IconActivity, adminOnly: true as const },
   { href: "/settings/users", label: "Users", Icon: IconUsers, permission: "users.view" },
   { href: "/settings/products", label: "Products", Icon: IconProducts, permission: "products.view" },
   { href: "/settings/tickets", label: "Tickets", Icon: IconTickets, permission: "tickets.view" },
@@ -152,6 +161,8 @@ type NavItem = {
   Icon: (props: React.SVGProps<SVGSVGElement>) => React.JSX.Element;
   permission?: AppPermission;
   ownerOnly?: boolean;
+  /** ADMIN + OWNER only (sensitive audit trail). */
+  adminOnly?: boolean;
 };
 
 function navActive(pathname: string, href: string) {
@@ -315,6 +326,7 @@ export function SettingsSidebar() {
 
   const visibleNav = (NAV as readonly NavItem[]).filter((item) => {
     if (item.ownerOnly && normalizeRole(user?.role) !== "OWNER") return false;
+    if (item.adminOnly && !["ADMIN", "OWNER"].includes(normalizeRole(user?.role))) return false;
     if (!item.permission) return true;
     return permissionAllowed(user?.role, user?.permissions, item.permission as AppPermission);
   });

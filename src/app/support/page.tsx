@@ -1,5 +1,13 @@
 import { UnifiedPageBackground } from "@/components/home/UnifiedPageBackground";
 import { Button } from "@/components/ui/Button";
+import type { Metadata } from "next";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    title: "Support | Prime Storm",
+    description: "Get in touch with us for support, inquiries, or assistance.",
+  };
+}
 
 function cx(...parts: Array<string | undefined | false>) {
   return parts.filter(Boolean).join(" ");

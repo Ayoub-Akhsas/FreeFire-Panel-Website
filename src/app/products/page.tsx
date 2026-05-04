@@ -1,5 +1,13 @@
 import { ProductCard } from "@/components/products/ProductCard";
 import { listProducts } from "@/lib/listProducts";
+import type { Metadata } from "next";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    title: "Products | Prime Storm",
+    description: "Browse our catalog of premium gaming panels and tools.",
+  };
+}
 
 export const dynamic = "force-dynamic";
 

@@ -13,11 +13,22 @@ import { DownloadCenterProvider } from "@/components/downloads/DownloadCenterPro
 
 export const metadata: Metadata = {
   title: "Prime Storm",
-  description: "Premium gaming panels with fast delivery, secure payments, and 24/7 support.",
+  description: "Premium Free Fire tools with smooth performance, regular updates, and reliable support.",
   icons: {
     icon: "/favicon.png",
     shortcut: "/favicon.png",
     apple: "/favicon.png",
+  },
+  openGraph: {
+    title: "Prime Storm",
+    description: "Premium Free Fire tools with smooth performance, regular updates, and reliable support.",
+    images: ["/logo-v2.png"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Prime Storm",
+    description: "Premium Free Fire tools with smooth performance, regular updates, and reliable support.",
+    images: ["/logo-v2.png"],
   },
 };
 

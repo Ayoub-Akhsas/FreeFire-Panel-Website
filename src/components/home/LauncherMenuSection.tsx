@@ -121,6 +121,8 @@ type AccordionId = (typeof ACCORDION_ITEMS)[number]["id"];
 
 const PANNELMENU_COUNT = 14;
 
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
+
 export function LauncherMenuSection() {
   const images = useMemo(
     () =>
@@ -165,7 +167,7 @@ export function LauncherMenuSection() {
   return (
     <section className="relative text-white">
       <div className="mx-auto w-full max-w-6xl px-4 pb-20 sm:px-6 xl:max-w-7xl">
-        <div className="mx-auto max-w-3xl text-center">
+        <ScrollReveal className="mx-auto max-w-3xl text-center">
           <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
             LAUNCHER <span className="text-white/60">&</span> MENU
           </h2>
@@ -173,11 +175,11 @@ export function LauncherMenuSection() {
             Premium launcher flow and a clean in-game menu — built for speed, control, and a
             polished Prime Storm experience.
           </p>
-        </div>
+        </ScrollReveal>
 
         <div className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.22fr)_minmax(0,0.88fr)] lg:items-start lg:gap-6">
           {/* Left: preview / gallery card — items-start prevents grid stretch matching the tall right column */}
-          <div className={cx("relative h-fit overflow-hidden", glassCard)}>
+          <ScrollReveal delay={0.1} className={cx("relative h-fit overflow-hidden", glassCard)}>
             <div className="absolute inset-0 bg-[radial-gradient(900px_circle_at_18%_18%,rgba(160,32,240,0.22),transparent_55%),radial-gradient(900px_circle_at_80%_60%,rgba(56,189,248,0.18),transparent_55%)]" />
             <div className="relative p-1.5 sm:p-2">
               <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-black ring-1 ring-white/5">
@@ -249,10 +251,10 @@ export function LauncherMenuSection() {
                   </div>
                 </div>
             </div>
-          </div>
+          </ScrollReveal>
 
           {/* Right: menu/features card */}
-          <div className={cx("relative overflow-hidden", glassCard)}>
+          <ScrollReveal delay={0.2} className={cx("relative overflow-hidden", glassCard)}>
             <div className="absolute inset-0 bg-[radial-gradient(900px_circle_at_20%_15%,rgba(56,189,248,0.18),transparent_55%),radial-gradient(900px_circle_at_70%_65%,rgba(160,32,240,0.22),transparent_55%)]" />
             <div className="relative p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -350,7 +352,7 @@ export function LauncherMenuSection() {
                 </div>
               </div>
             </div>
-          </div>
+          </ScrollReveal>
         </div>
       </div>
     </section>

@@ -1,3 +1,5 @@
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
+
 function cx(...parts: Array<string | undefined | false>) {
   return parts.filter(Boolean).join(" ");
 }
@@ -49,7 +51,7 @@ export function FeaturesInfoSection() {
     <section className="relative text-white">
       <div className="relative mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 lg:py-24">
         <div className="grid gap-12 lg:grid-cols-5 lg:gap-14 lg:items-start">
-          <div className="lg:col-span-3">
+          <ScrollReveal className="lg:col-span-3">
             <h2 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
               #1 Premium Undetected FF Panel{" "}
               <span className="text-white">Play Like a Pro</span>
@@ -73,9 +75,9 @@ export function FeaturesInfoSection() {
                 </li>
               ))}
             </ul>
-          </div>
+          </ScrollReveal>
 
-          <div className="lg:col-span-2">
+          <ScrollReveal delay={0.2} className="lg:col-span-2">
             <div
               className={cx(
                 "rounded-2xl border border-white/10 bg-white/[0.04] p-6 sm:p-7",
@@ -98,7 +100,7 @@ export function FeaturesInfoSection() {
                 ))}
               </div>
             </div>
-          </div>
+          </ScrollReveal>
         </div>
       </div>
     </section>

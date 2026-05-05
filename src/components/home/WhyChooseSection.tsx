@@ -60,6 +60,8 @@ const largeFeatureShell = cx(
   "focus-visible:border-[#a020f0]/50 focus-visible:ring-[#a020f0]/35 focus-visible:outline-none",
 );
 
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
+
 export function WhyChooseSection() {
   const paymentLogos = [
     { src: "/Visa.png", alt: "Visa" },
@@ -74,7 +76,7 @@ export function WhyChooseSection() {
   return (
     <section className="relative text-white">
       <div className="relative mx-auto w-full max-w-6xl px-4 pb-24 pt-8 sm:px-6 sm:pb-28 sm:pt-12">
-        <div className="mx-auto max-w-3xl text-center">
+        <ScrollReveal className="mx-auto max-w-3xl text-center">
           <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
             Why choose Prime Storm?
           </h2>
@@ -82,48 +84,50 @@ export function WhyChooseSection() {
             The most trusted name in gaming tools — undetected software, instant delivery, and
             24/7 support you can count on.
           </p>
-        </div>
+        </ScrollReveal>
 
         <div className="mt-12 grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-3 lg:grid-rows-2">
-          <Link
-            href="/products"
-            className={cx(
-              "group relative isolate min-h-[280px] overflow-hidden lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:min-h-0",
-              largeFeatureShell,
-            )}
-          >
-            <Image
-              src="/hero-bg.jpg"
-              alt=""
-              fill
-              className="object-cover opacity-50 transition duration-500 group-hover:scale-[1.03] group-hover:opacity-55"
-              sizes="(max-width: 1024px) 100vw, 33vw"
-              unoptimized
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-black/20" />
-            <div className="relative flex h-full min-h-[280px] flex-col justify-end p-6 sm:p-7 lg:min-h-[420px]">
-              <span className="mb-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-[#a020f0]/25 px-3 py-1 text-xs font-medium text-[#e9d5ff] ring-1 ring-[#a020f0]/45">
-                <span aria-hidden>★</span> Best seller
-              </span>
-              <h3 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-                Prime Storm Panel
-              </h3>
-              <p className="mt-2 max-w-md text-sm leading-7 text-white/75 sm:text-[15px]">
-                Enjoy with a smooth, safe, anti-blacklist experience.
-              </p>
-              <span
-                className={cx(
-                  "mt-5 inline-flex w-fit items-center justify-center rounded-xl px-5 py-2.5 text-sm font-medium",
-                  "bg-gradient-to-r from-[#a020f0] to-[#7c3aed] text-white shadow-lg shadow-[#a020f0]/35",
-                  "ring-1 ring-white/15 transition group-hover:brightness-110",
-                )}
-              >
-                View product
-              </span>
-            </div>
-          </Link>
+          <ScrollReveal delay={0.1} className="lg:col-start-1 lg:row-span-2 lg:row-start-1 h-full">
+            <Link
+              href="/products"
+              className={cx(
+                "group relative isolate min-h-[280px] overflow-hidden block h-full",
+                largeFeatureShell,
+              )}
+            >
+              <Image
+                src="/hero-bg.jpg"
+                alt=""
+                fill
+                className="object-cover opacity-50 transition duration-500 group-hover:scale-[1.03] group-hover:opacity-55"
+                sizes="(max-width: 1024px) 100vw, 33vw"
+                unoptimized
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-black/20" />
+              <div className="relative flex h-full min-h-[280px] flex-col justify-end p-6 sm:p-7 lg:min-h-[420px]">
+                <span className="mb-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-[#a020f0]/25 px-3 py-1 text-xs font-medium text-[#e9d5ff] ring-1 ring-[#a020f0]/45">
+                  <span aria-hidden>★</span> Best seller
+                </span>
+                <h3 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+                  Prime Storm Panel
+                </h3>
+                <p className="mt-2 max-w-md text-sm leading-7 text-white/75 sm:text-[15px]">
+                  Enjoy with a smooth, safe, anti-blacklist experience.
+                </p>
+                <span
+                  className={cx(
+                    "mt-5 inline-flex w-fit items-center justify-center rounded-xl px-5 py-2.5 text-sm font-medium",
+                    "bg-gradient-to-r from-[#a020f0] to-[#7c3aed] text-white shadow-lg shadow-[#a020f0]/35",
+                    "ring-1 ring-white/15 transition group-hover:brightness-110",
+                  )}
+                >
+                  View product
+                </span>
+              </div>
+            </Link>
+          </ScrollReveal>
 
-          <div className={cx("p-6 sm:p-7 lg:col-start-2 lg:row-start-1", glassCardBorder)}>
+          <ScrollReveal delay={0.2} className={cx("p-6 sm:p-7 lg:col-start-2 lg:row-start-1 h-full", glassCardBorder)}>
             <div className="flex flex-col gap-4">
               {smallCardIconWrap(<IconShield className="size-6" />)}
               <div>
@@ -133,9 +137,9 @@ export function WhyChooseSection() {
                 </p>
               </div>
             </div>
-          </div>
+          </ScrollReveal>
 
-          <div className={cx("p-6 sm:p-7 lg:col-start-3 lg:row-start-1", glassCardBorder)}>
+          <ScrollReveal delay={0.3} className={cx("p-6 sm:p-7 lg:col-start-3 lg:row-start-1 h-full", glassCardBorder)}>
             <div className="flex flex-col gap-4">
               {smallCardIconWrap(<IconBolt className="size-6" />)}
               <div>
@@ -145,9 +149,10 @@ export function WhyChooseSection() {
                 </p>
               </div>
             </div>
-          </div>
+          </ScrollReveal>
 
-          <div
+          <ScrollReveal
+            delay={0.4}
             className={cx(
               "relative overflow-hidden p-6 sm:p-7 lg:col-span-2 lg:col-start-2 lg:row-start-2",
               glassCardBorder,
@@ -172,7 +177,7 @@ export function WhyChooseSection() {
                 ))}
               </div>
             </div>
-          </div>
+          </ScrollReveal>
         </div>
       </div>
     </section>

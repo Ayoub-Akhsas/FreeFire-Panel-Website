@@ -13,22 +13,19 @@ export default function Home() {
     <main className="relative isolate min-h-screen overflow-x-hidden text-white">
       <UnifiedPageBackground />
       <Hero
-        title="Undetected Private Panel"
-        highlightPrefix="& "
-        highlightTypewriter="Free Fire Cheat"
-        subtitle="The #1 platform for building premium gaming panels with fast delivery, secure payments, and 24/7 support — trusted worldwide."
+        title="Dominate Every Match with"
+        highlightText="Premium Free Fire Tools"
+        subtitle="Experience unmatched performance, undetected systems, and real-time updates built for serious players."
         trustText="100% UNDETECTED"
         primaryCta={{
-          label: "Shop Now",
+          label: "Get Access",
           href: "https://discord.gg/3CNuaDKK8q",
           target: "_blank",
           rel: "noopener noreferrer",
         }}
         secondaryCta={{
-          label: "Join Community",
-          href: "https://discord.gg/VhgMmv5KTj",
-          target: "_blank",
-          rel: "noopener noreferrer",
+          label: "View Features",
+          href: "#features",
         }}
         backgroundImageSrc="/hero-bg.jpg"
       />

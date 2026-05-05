@@ -65,6 +65,8 @@ function ReviewCard({ review }: { review: Review }) {
   );
 }
 
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
+
 export function ReviewsMarquee() {
   const reviews: Review[] = [
     {
@@ -114,17 +116,17 @@ export function ReviewsMarquee() {
   return (
     <section className="relative py-16 text-white sm:py-20">
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-        <div className="mx-auto max-w-3xl text-center">
+        <ScrollReveal className="mx-auto max-w-3xl text-center">
           <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
             Reviews
           </h2>
           <p className="mt-3 text-sm leading-7 text-white/65 sm:text-base sm:leading-8">
             Real feedback from customers using Prime Storm tools and panels.
           </p>
-        </div>
+        </ScrollReveal>
       </div>
 
-      <div className="group relative mt-10 overflow-hidden">
+      <ScrollReveal delay={0.2} className="group relative mt-10 overflow-hidden">
         <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-20 bg-gradient-to-r from-black/55 to-transparent" />
         <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-20 bg-gradient-to-l from-black/55 to-transparent" />
 
@@ -139,7 +141,7 @@ export function ReviewsMarquee() {
             <ReviewCard key={`${r.name}-${idx}`} review={r} />
           ))}
         </div>
-      </div>
+      </ScrollReveal>
     </section>
   );
 }

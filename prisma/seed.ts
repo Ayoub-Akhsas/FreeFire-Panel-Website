@@ -152,6 +152,15 @@ async function main() {
       description: "The official Prime Storm panel installer/package.",
       type: "INTERNAL_FILE" as const,
       sortOrder: 6,
+      version: "v1.0",
+    },
+    {
+      key: "prime-storm-bypass-uid",
+      title: "Prime Storm Bypass UID",
+      description: "The official Prime Storm Bypass UID package.",
+      type: "INTERNAL_FILE" as const,
+      sortOrder: 7,
+      version: "v1.0",
     },
   ];
 
@@ -166,9 +175,25 @@ async function main() {
         type: item.type,
         sortOrder: item.sortOrder,
         isActive: true,
+        ...("version" in item && item.version ? { version: item.version } : {}),
       },
     });
   }
+
+  // Ensure Prime Storm Bypass UID exists as uploadable internal file (safe if seed ran before this item existed).
+  await prisma.downloadItem.upsert({
+    where: { key: "prime-storm-bypass-uid" },
+    update: { type: "INTERNAL_FILE", isActive: true },
+    create: {
+      key: "prime-storm-bypass-uid",
+      title: "Prime Storm Bypass UID",
+      description: "The official Prime Storm Bypass UID package.",
+      type: "INTERNAL_FILE",
+      sortOrder: 7,
+      isActive: true,
+      version: "v1.0",
+    },
+  });
 }
 
 main()

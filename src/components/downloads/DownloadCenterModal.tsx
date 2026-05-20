@@ -2,6 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  downloadItemAllowsVersion,
+  downloadItemIconSrc,
+  isPrimeStormPackageKey,
+} from "@/lib/downloadItemKeys";
+import { parseApiResponse } from "@/lib/parseApiResponse";
 
 type DownloadItem = {
   id: string;
@@ -79,16 +85,6 @@ function badgeLabel(type: DownloadItem["type"]) {
   return type === "EXTERNAL_LINK" ? "External Link" : "Direct File";
 }
 
-function iconSrcForKey(key: string): string | null {
-  if (key === "drivers-requirements") return "/download-icons/csharp.png";
-  if (key === "free-fire-normal-ob53") return "/download-icons/freefire.png";
-  if (key === "free-fire-india") return "/download-icons/freefire.png";
-  if (key === "free-fire-beta-tela") return "/download-icons/freefire.png";
-  if (key === "bluestacks-522") return "/download-icons/bluestacks.png";
-  if (key === "prime-storm-panel") return "/download-icons/prime-storm.png";
-  return null;
-}
-
 function IconFallback(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden {...props}>
@@ -99,7 +95,7 @@ function IconFallback(props: React.SVGProps<SVGSVGElement>) {
 
 function TitleIcon({ itemKey, title }: { itemKey: string; title: string }) {
   const [failed, setFailed] = useState(false);
-  const src = iconSrcForKey(itemKey);
+  const src = downloadItemIconSrc(itemKey);
 
   return (
     <span
@@ -143,9 +139,9 @@ export function DownloadCenterModal({
     setError(null);
     try {
       const r = await fetch("/api/downloads", { credentials: "same-origin" });
-      const d = (await r.json()) as { items?: DownloadItem[]; error?: string };
-      if (!r.ok) throw new Error(d.error ?? "Failed to load downloads");
-      setItems(d.items ?? []);
+      const parsed = await parseApiResponse<{ items?: DownloadItem[] }>(r);
+      if (!parsed.ok) throw new Error(parsed.message);
+      setItems(parsed.data?.items ?? []);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to load downloads");
       setItems([]);
@@ -184,6 +180,96 @@ export function DownloadCenterModal({
       ),
     [items],
   );
+
+  const { prerequisiteItems, primeStormItems } = useMemo(() => {
+    const primeStormItems = sorted.filter((it) => isPrimeStormPackageKey(it.key));
+    const prerequisiteItems = sorted.filter((it) => !isPrimeStormPackageKey(it.key));
+    return { prerequisiteItems, primeStormItems };
+  }, [sorted]);
+
+  const renderDownloadRow = (it: DownloadItem) => {
+    const available = Boolean(it.url);
+    const typeBadge = badgeLabel(it.type);
+    const size = formatBytes(it.fileSize);
+    const updated = it.lastUpdated ? new Date(it.lastUpdated).toLocaleDateString() : null;
+    const versionAllowed = downloadItemAllowsVersion(it.key);
+
+    const onClickDownload = async () => {
+      if (!available) return;
+      try {
+        await fetch(`/api/downloads/${encodeURIComponent(it.id)}/track`, { method: "POST" });
+      } catch {
+        // ignore tracking failure
+      }
+      window.open(it.url!, "_blank", "noopener,noreferrer");
+    };
+
+    return (
+      <div
+        key={it.id}
+        className={cx(
+          "group rounded-2xl border border-white/10 bg-white/[0.04] p-4",
+          "shadow-[0_20px_60px_-20px_rgba(0,0,0,0.75)] ring-1 ring-white/5",
+          "transition hover:border-white/15 hover:bg-white/[0.06]",
+          isPrimeStormPackageKey(it.key) && "border-[#0e6b36]/25 ring-[#0e6b36]/15",
+        )}
+      >
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <TitleIcon itemKey={it.key} title={it.title} />
+              <p className="text-sm font-semibold text-white">{it.title}</p>
+              <span className="rounded-full border border-white/10 bg-black/25 px-2 py-0.5 text-[11px] font-semibold text-white/70">
+                {typeBadge}
+              </span>
+              {versionAllowed && it.version ? (
+                <span className="rounded-full bg-[#0e6b36]/15 px-2 py-0.5 text-[11px] font-semibold text-[#9dd9b8]">
+                  v{it.version}
+                </span>
+              ) : null}
+            </div>
+            <p className="mt-1 text-xs text-white/55">{it.description}</p>
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-white/45">
+              {updated ? <span>Updated {updated}</span> : null}
+              {it.fileName ? <span className="truncate">File: {it.fileName}</span> : null}
+              {size ? <span>Size: {size}</span> : null}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => void onClickDownload()}
+            disabled={!available}
+            className={cx(
+              "inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition",
+              available
+                ? "bg-[#0e6b36] text-white shadow-[0_10px_30px_-12px_rgba(14,107,54,0.65)] hover:bg-[#14b34d]"
+                : "cursor-not-allowed border border-white/10 bg-white/5 text-white/35",
+            )}
+          >
+            {available ? (
+              it.type === "EXTERNAL_LINK" ? (
+                <>
+                  <IconArrowUpRight className="size-4" />
+                  Open link
+                </>
+              ) : (
+                <>
+                  <IconDownload className="size-4" />
+                  Download
+                </>
+              )
+            ) : (
+              <>
+                <IconLock className="size-4" />
+                Not available
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+    );
+  };
 
   if (!open) return null;
 
@@ -245,92 +331,18 @@ export function DownloadCenterModal({
             </div>
           ) : (
             <div className="mt-2 grid gap-4 pb-4">
-              {sorted.map((it) => {
-                const available = Boolean(it.url);
-                const typeBadge = badgeLabel(it.type);
-                const size = formatBytes(it.fileSize);
-                const updated = it.lastUpdated ? new Date(it.lastUpdated).toLocaleDateString() : null;
-                const versionAllowed = it.key === "prime-storm-panel" || it.key === "bluestacks-522";
-
-                const onClickDownload = async () => {
-                  if (!available) return;
-                  try {
-                    await fetch(`/api/downloads/${encodeURIComponent(it.id)}/track`, { method: "POST" });
-                  } catch {
-                    // ignore tracking failure
-                  }
-                  if (it.type === "EXTERNAL_LINK") {
-                    window.open(it.url!, "_blank", "noopener,noreferrer");
-                  } else {
-                    window.open(it.url!, "_blank", "noopener,noreferrer");
-                  }
-                };
-
-                return (
-                  <div
-                    key={it.id}
-                    className={cx(
-                      "group rounded-2xl border border-white/10 bg-white/[0.04] p-4",
-                      "shadow-[0_20px_60px_-20px_rgba(0,0,0,0.75)] ring-1 ring-white/5",
-                      "transition hover:border-white/15 hover:bg-white/[0.06]",
-                    )}
-                  >
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <TitleIcon itemKey={it.key} title={it.title} />
-                          <p className="text-sm font-semibold text-white">{it.title}</p>
-                          <span className="rounded-full border border-white/10 bg-black/25 px-2 py-0.5 text-[11px] font-semibold text-white/70">
-                            {typeBadge}
-                          </span>
-                          {versionAllowed && it.version ? (
-                            <span className="rounded-full bg-[#0e6b36]/15 px-2 py-0.5 text-[11px] font-semibold text-[#9dd9b8]">
-                              v{it.version}
-                            </span>
-                          ) : null}
-                        </div>
-                        <p className="mt-1 text-xs text-white/55">{it.description}</p>
-                        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-white/45">
-                          {updated ? <span>Updated {updated}</span> : null}
-                          {it.fileName ? <span className="truncate">File: {it.fileName}</span> : null}
-                          {size ? <span>Size: {size}</span> : null}
-                        </div>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => void onClickDownload()}
-                        disabled={!available}
-                        className={cx(
-                          "inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition",
-                          available
-                            ? "bg-[#0e6b36] text-white shadow-[0_10px_30px_-12px_rgba(14,107,54,0.65)] hover:bg-[#14b34d]"
-                            : "cursor-not-allowed border border-white/10 bg-white/5 text-white/35",
-                        )}
-                      >
-                        {available ? (
-                          it.type === "EXTERNAL_LINK" ? (
-                            <>
-                              <IconArrowUpRight className="size-4" />
-                              Open link
-                            </>
-                          ) : (
-                            <>
-                              <IconDownload className="size-4" />
-                              Download
-                            </>
-                          )
-                        ) : (
-                          <>
-                            <IconLock className="size-4" />
-                            Not available
-                          </>
-                        )}
-                      </button>
-                    </div>
+              {prerequisiteItems.map(renderDownloadRow)}
+              {primeStormItems.length > 0 ? (
+                <div className="grid gap-4">
+                  <div className="border-t border-white/10 pt-4">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#9dd9b8]">Prime Storm</p>
+                    <p className="mt-1 text-xs text-white/50">
+                      Panel and Bypass UID — upload both files from Settings → Downloads.
+                    </p>
                   </div>
-                );
-              })}
+                  {primeStormItems.map(renderDownloadRow)}
+                </div>
+              ) : null}
             </div>
           )}
         </div>

@@ -2,6 +2,13 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import {
+  downloadItemAllowsVersion,
+  downloadItemIconSrc,
+  isPrimeStormPackageKey,
+} from "@/lib/downloadItemKeys";
+import { DOWNLOAD_UPLOAD_MAX_BYTES, DOWNLOAD_UPLOAD_MAX_LABEL } from "@/lib/downloadUploadLimits";
+import { parseApiResponse } from "@/lib/parseApiResponse";
 
 type DownloadItem = {
   id: string;
@@ -44,16 +51,6 @@ function formatUpdated(iso: string | null) {
   return d.toLocaleDateString();
 }
 
-function iconSrcForKey(key: string): string | null {
-  if (key === "drivers-requirements") return "/download-icons/csharp.png";
-  if (key === "free-fire-normal-ob53") return "/download-icons/freefire.png";
-  if (key === "free-fire-india") return "/download-icons/freefire.png";
-  if (key === "free-fire-beta-tela") return "/download-icons/freefire.png";
-  if (key === "bluestacks-522") return "/download-icons/bluestacks.png";
-  if (key === "prime-storm-panel") return "/download-icons/prime-storm.png";
-  return null;
-}
-
 function IconFallback(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden {...props}>
@@ -64,7 +61,7 @@ function IconFallback(props: React.SVGProps<SVGSVGElement>) {
 
 function ItemTitleIcon({ itemKey, title }: { itemKey: string; title: string }) {
   const [failed, setFailed] = useState(false);
-  const src = iconSrcForKey(itemKey);
+  const src = downloadItemIconSrc(itemKey);
   return (
     <span
       className={cx(
@@ -109,14 +106,22 @@ export function DownloadsManagement() {
     [items],
   );
 
+  const { prerequisiteItems, primeStormItems } = useMemo(
+    () => ({
+      prerequisiteItems: sorted.filter((it) => !isPrimeStormPackageKey(it.key)),
+      primeStormItems: sorted.filter((it) => isPrimeStormPackageKey(it.key)),
+    }),
+    [sorted],
+  );
+
   const load = async () => {
     setLoading(true);
     setError(null);
     try {
       const r = await fetch("/api/admin/downloads", { credentials: "same-origin" });
-      const d = (await r.json()) as { items?: DownloadItem[]; error?: string };
-      if (!r.ok) throw new Error(d.error ?? "Failed to load downloads");
-      setItems(d.items ?? []);
+      const parsed = await parseApiResponse<{ items?: DownloadItem[] }>(r);
+      if (!parsed.ok) throw new Error(parsed.message);
+      setItems(parsed.data?.items ?? []);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to load downloads");
     } finally {
@@ -142,7 +147,7 @@ export function DownloadsManagement() {
       const body = {
         title: it.title,
         description: it.description,
-        version: it.key === "prime-storm-panel" || it.key === "bluestacks-522" ? it.version : undefined,
+        version: downloadItemAllowsVersion(it.key) ? it.version : undefined,
         icon: it.icon,
         isActive: it.isActive,
         sortOrder: it.sortOrder,
@@ -154,9 +159,9 @@ export function DownloadsManagement() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify(body),
       });
-      const d = (await r.json()) as { item?: DownloadItem; error?: string };
-      if (!r.ok) throw new Error(d.error ?? "Save failed");
-      if (d.item) updateLocal(id, d.item);
+      const parsed = await parseApiResponse<{ item?: DownloadItem }>(r);
+      if (!parsed.ok) throw new Error(parsed.message);
+      if (parsed.data?.item) updateLocal(id, parsed.data.item);
       setSuccess("Saved.");
       router.refresh();
     } catch (e) {
@@ -170,6 +175,11 @@ export function DownloadsManagement() {
     setUploadingId(id);
     setError(null);
     setSuccess(null);
+    if (file.size > DOWNLOAD_UPLOAD_MAX_BYTES) {
+      setError(`File is too large. Please upload a smaller file (max ${DOWNLOAD_UPLOAD_MAX_LABEL}).`);
+      setUploadingId(null);
+      return;
+    }
     try {
       const form = new FormData();
       form.set("file", file);
@@ -178,9 +188,9 @@ export function DownloadsManagement() {
         credentials: "same-origin",
         body: form,
       });
-      const d = (await r.json()) as { item?: Partial<DownloadItem>; error?: string; details?: string };
-      if (!r.ok) throw new Error(d.details ?? d.error ?? "Upload failed");
-      if (d.item) updateLocal(id, d.item as Partial<DownloadItem>);
+      const parsed = await parseApiResponse<{ item?: Partial<DownloadItem> }>(r);
+      if (!parsed.ok) throw new Error(parsed.message);
+      if (parsed.data?.item) updateLocal(id, parsed.data.item);
       setSuccess("File uploaded.");
       router.refresh();
     } catch (e) {
@@ -233,11 +243,12 @@ export function DownloadsManagement() {
           </div>
         ) : (
           <div className="mt-6 grid gap-4">
-            {sorted.map((it) => {
+            {(() => {
+              const renderEditor = (it: DownloadItem) => {
               const badge = it.type === "EXTERNAL_LINK" ? "External Link" : "Direct File";
               const fileSize = formatBytes(it.fileSize);
               const disabled = it.type === "EXTERNAL_LINK" ? !it.url : !it.url;
-              const versionAllowed = it.key === "prime-storm-panel" || it.key === "bluestacks-522";
+              const versionAllowed = downloadItemAllowsVersion(it.key);
 
               return (
                 <div
@@ -245,6 +256,7 @@ export function DownloadsManagement() {
                   className={cx(
                     "rounded-2xl border border-white/10 bg-[#0a0f18]/70 p-4 shadow-[0_20px_60px_-16px_rgba(0,0,0,0.75)]",
                     "ring-1 ring-white/5 backdrop-blur-xl",
+                    isPrimeStormPackageKey(it.key) && "border-[#0e6b36]/30 ring-[#0e6b36]/20",
                   )}
                 >
                   <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
@@ -417,7 +429,25 @@ export function DownloadsManagement() {
                   </div>
                 </div>
               );
-            })}
+              };
+
+              return (
+                <>
+                  {prerequisiteItems.map(renderEditor)}
+                  {primeStormItems.length > 0 ? (
+                    <div className="grid gap-4 border-t border-white/10 pt-4">
+                      <div>
+                        <p className="text-sm font-semibold text-white">Prime Storm downloads</p>
+                        <p className="mt-0.5 text-xs text-white/50">
+                          Prime Storm Panel and Bypass UID — upload each file below (Direct File).
+                        </p>
+                      </div>
+                      {primeStormItems.map(renderEditor)}
+                    </div>
+                  ) : null}
+                </>
+              );
+            })()}
           </div>
         )}
       </div>

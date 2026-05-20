@@ -4,12 +4,23 @@ import { put } from "@vercel/blob";
 import { prisma } from "@/lib/prisma";
 import { logAuditAction } from "@/lib/audit";
 import { requirePermission } from "@/lib/rbac";
+import {
+  DOWNLOAD_UPLOAD_MAX_BYTES,
+  DOWNLOAD_UPLOAD_MAX_LABEL,
+  downloadUploadRouteConfig,
+} from "@/lib/downloadUploadLimits";
 
 export const runtime = "nodejs";
 
+/** Route segment config — long uploads; body limit is set in next.config (proxyClientMaxBodySize). */
+export const maxDuration = 300;
+
+/** Documented limits for this route (also enforced below). */
+export const uploadRouteConfig = downloadUploadRouteConfig;
+
 const ParamsSchema = z.object({ id: z.string().min(1) });
 
-const MAX_FILE_SIZE = 100 * 1024 * 1024; // 100MB
+const MAX_FILE_SIZE = DOWNLOAD_UPLOAD_MAX_BYTES;
 const ALLOWED_EXT = new Set(["zip", "rar", "7z", "exe", "msi", "dll", "pdf", "txt"]);
 
 function safeExt(originalName: string): string | null {
@@ -74,7 +85,12 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
 
     const bytes = Buffer.from(await file.arrayBuffer());
     if (bytes.length > MAX_FILE_SIZE) {
-      return NextResponse.json({ error: "File too large (max 100MB)" }, { status: 413 });
+      return NextResponse.json(
+        {
+          error: `File is too large. Please upload a smaller file (max ${DOWNLOAD_UPLOAD_MAX_LABEL}).`,
+        },
+        { status: 413 },
+      );
     }
 
     const downloadName = safeDownloadFilename(file.name);

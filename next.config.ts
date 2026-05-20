@@ -16,6 +16,13 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_LOGO_VERSION: getLogoVersion(),
   },
   output: "standalone",
+  experimental: {
+    /** Allow large multipart uploads (default is 10MB in Next.js 16). */
+    proxyClientMaxBodySize: "100mb",
+    serverActions: {
+      bodySizeLimit: "100mb",
+    },
+  },
   images: {
     // Catch-all for every file under /public (root + subdirs).
     // Omit `search` so any cache-buster (?v=...) is allowed on all local images.

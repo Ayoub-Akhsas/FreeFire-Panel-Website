@@ -4,8 +4,6 @@ import Image from "next/image";
 import { Button } from "@/components/ui/Button";
 import { motion, useScroll, useTransform, useInView, animate } from "framer-motion";
 import { useRef, useEffect } from "react";
-import YouTube from "react-youtube";
-
 type HeroProps = {
   title: string;
   highlightText?: string;
@@ -311,20 +309,14 @@ export function Hero({
               <div className="absolute -inset-1 rounded-2xl bg-gradient-to-tr from-[#0e6b36]/40 to-blue-500/40 opacity-30 blur-2xl group-hover:opacity-60 transition duration-1000"></div>
 
               <div className="relative aspect-[16/11] sm:aspect-[4/3] overflow-hidden rounded-2xl bg-[#060A14] ring-1 ring-white/10 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.8)]">
-                <YouTube
-                  videoId="RF2Ul0HZBcM"
-                  opts={{
-                    width: '100%',
-                    height: '100%',
-                    playerVars: {
-                      autoplay: 1,
-                      controls: 1,
-                      modestbranding: 1,
-                      rel: 0,
-                    },
-                  }}
-                  className="absolute inset-0 z-20 w-full h-full"
-                  iframeClassName="w-full h-full object-cover"
+                <Image
+                  src="/panneltest.gif"
+                  alt="Prime Storm panel preview"
+                  fill
+                  className="z-20 object-cover"
+                  sizes="(max-width: 1024px) 90vw, 50vw"
+                  unoptimized
+                  priority
                 />
 
                 {/* Overlay gradient for depth */}

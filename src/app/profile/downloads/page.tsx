@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { downloadItemAllowsVersion, downloadItemIconSrc, isPrimeStormPackageKey } from "@/lib/downloadItemKeys";
 import { getSessionUser } from "@/lib/sessionUser";
 import { prisma } from "@/lib/prisma";
 
@@ -14,16 +15,6 @@ function formatBytes(bytes: number | null) {
   return `${v.toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
 }
 
-function iconSrcForKey(key: string): string | null {
-  if (key === "drivers-requirements") return "/download-icons/csharp.png";
-  if (key === "free-fire-normal-ob53") return "/download-icons/freefire.png";
-  if (key === "free-fire-india") return "/download-icons/freefire.png";
-  if (key === "free-fire-beta-tela") return "/download-icons/freefire.png";
-  if (key === "bluestacks-522") return "/download-icons/bluestacks.png";
-  if (key === "prime-storm-panel") return "/download-icons/prime-storm.png";
-  return null;
-}
-
 function IconFallback(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden {...props}>
@@ -33,7 +24,7 @@ function IconFallback(props: React.SVGProps<SVGSVGElement>) {
 }
 
 function ItemIcon({ itemKey, title }: { itemKey: string; title: string }) {
-  const src = iconSrcForKey(itemKey);
+  const src = downloadItemIconSrc(itemKey);
   return (
     <span
       className="inline-flex size-10 items-center justify-center rounded-2xl border border-white/10 bg-white/5 shadow-[0_0_24px_-12px_rgba(14,107,54,0.55)] ring-1 ring-white/5"
@@ -51,6 +42,7 @@ export default async function ProfileDownloadsPage() {
   if (user.role !== "OWNER") redirect("/");
 
   const items = await prisma.downloadItem.findMany({
+    where: { isActive: true },
     orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
     select: {
       id: true,
@@ -76,11 +68,13 @@ export default async function ProfileDownloadsPage() {
         </div>
 
         <div className="mt-6 grid gap-4">
-          {items.map((it) => {
+          {items
+            .filter((it) => !isPrimeStormPackageKey(it.key))
+            .map((it) => {
             const available = Boolean(it.url);
             const updated = it.lastUpdated ? it.lastUpdated.toLocaleDateString() : "—";
             const size = formatBytes(it.fileSize);
-            const versionAllowed = it.key === "prime-storm-panel" || it.key === "bluestacks-522";
+            const versionAllowed = downloadItemAllowsVersion(it.key);
 
             return (
               <div
@@ -132,6 +126,69 @@ export default async function ProfileDownloadsPage() {
               </div>
             );
           })}
+          {items.some((it) => isPrimeStormPackageKey(it.key)) ? (
+            <div className="grid gap-4 border-t border-white/10 pt-4">
+              <div>
+                <p className="text-sm font-semibold text-white">Prime Storm</p>
+                <p className="mt-0.5 text-xs text-white/50">Panel and Bypass UID packages.</p>
+              </div>
+              {items
+                .filter((it) => isPrimeStormPackageKey(it.key))
+                .map((it) => {
+                  const available = Boolean(it.url);
+                  const updated = it.lastUpdated ? it.lastUpdated.toLocaleDateString() : "—";
+                  const size = formatBytes(it.fileSize);
+                  const versionAllowed = downloadItemAllowsVersion(it.key);
+
+                  return (
+                    <div
+                      key={it.id}
+                      className="rounded-2xl border border-[#0e6b36]/30 bg-[#0a0f18]/70 p-4 shadow-[0_20px_60px_-16px_rgba(0,0,0,0.75)] ring-1 ring-[#0e6b36]/20 backdrop-blur-xl"
+                    >
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <ItemIcon itemKey={it.key} title={it.title} />
+                            <p className="text-sm font-semibold text-white">{it.title}</p>
+                            <span className="rounded-full border border-white/10 bg-black/25 px-2 py-0.5 text-[11px] font-semibold text-white/70">
+                              Direct File
+                            </span>
+                            {versionAllowed && it.version ? (
+                              <span className="rounded-full bg-[#0e6b36]/15 px-2 py-0.5 text-[11px] font-semibold text-[#9dd9b8]">
+                                v{it.version}
+                              </span>
+                            ) : null}
+                          </div>
+                          <p className="mt-1 text-xs text-white/55">{it.description}</p>
+                          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-white/45">
+                            <span>Updated {updated}</span>
+                            {it.fileName ? <span className="truncate">File: {it.fileName}</span> : null}
+                            {size ? <span>Size: {size}</span> : null}
+                          </div>
+                        </div>
+
+                        <a
+                          href={it.url ?? "#"}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-disabled={!available}
+                          className={
+                            available
+                              ? "inline-flex items-center justify-center gap-2 rounded-xl bg-[#0e6b36] px-4 py-2 text-sm font-semibold text-white shadow-[0_10px_30px_-12px_rgba(14,107,54,0.65)] transition hover:bg-[#14b34d]"
+                              : "inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-white/35"
+                          }
+                          onClick={(e) => {
+                            if (!available) e.preventDefault();
+                          }}
+                        >
+                          {available ? "Download" : "Not available"}
+                        </a>
+                      </div>
+                    </div>
+                  );
+                })}
+            </div>
+          ) : null}
         </div>
       </div>
     </div>

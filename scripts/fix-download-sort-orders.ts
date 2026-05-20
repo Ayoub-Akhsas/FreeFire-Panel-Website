@@ -13,6 +13,7 @@ const CANONICAL_SORT_BY_KEY: Record<string, number> = {
   "free-fire-beta-tela": 4,
   "bluestacks-522": 5,
   "prime-storm-panel": 6,
+  "prime-storm-bypass-uid": 7,
 };
 
 async function main() {

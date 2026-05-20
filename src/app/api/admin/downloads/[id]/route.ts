@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { logAuditAction } from "@/lib/audit";
+import { downloadItemAllowsVersion } from "@/lib/downloadItemKeys";
 import { requirePermission } from "@/lib/rbac";
 
 const ParamsSchema = z.object({ id: z.string().min(1) });
@@ -47,9 +48,11 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
 
   // Version is only supported for specific items.
   if (typeof parsed.data.version !== "undefined") {
-    const versionAllowed = existing.key === "prime-storm-panel" || existing.key === "bluestacks-522";
-    if (!versionAllowed) {
-      return NextResponse.json({ error: "Version is only editable for Prime Storm Panel and BlueStacks 5.22" }, { status: 400 });
+    if (!downloadItemAllowsVersion(existing.key)) {
+      return NextResponse.json(
+        { error: "Version is only editable for Prime Storm Panel, Prime Storm Bypass UID, and BlueStacks 5.22" },
+        { status: 400 },
+      );
     }
   }
 

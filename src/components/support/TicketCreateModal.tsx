@@ -195,8 +195,8 @@ export function TicketCreateModal({ open, onClose }: TicketCreateModalProps) {
       >
         <div className="flex items-center justify-between gap-4 border-b border-white/10 px-6 py-5 sm:px-8">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="inline-flex size-11 items-center justify-center rounded-2xl bg-[#a020f0]/20 ring-1 ring-[#a020f0]/35">
-              <IconTicket className="size-5 text-[#e9d5ff]" />
+            <span className="inline-flex size-11 items-center justify-center rounded-2xl bg-[#0e6b36]/20 ring-1 ring-[#0e6b36]/35">
+              <IconTicket className="size-5 text-[#b8f0d0]" />
             </span>
             <div className="min-w-0">
               <h2 id={titleId} className="truncate text-xl font-semibold tracking-tight text-white sm:text-2xl">
@@ -240,7 +240,7 @@ export function TicketCreateModal({ open, onClose }: TicketCreateModalProps) {
                   onChange={(e) => setSelectedProductId(e.target.value)}
                   className={cx(
                     "w-full appearance-none rounded-2xl border border-white/10 bg-black/25 px-4 py-3.5 text-sm text-white",
-                    "outline-none transition focus:border-[#a855f7]/50 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#a020f0]/30",
+                    "outline-none transition focus:border-[#1a8f4a]/50 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#0e6b36]/30",
                     "disabled:opacity-60",
                     "[color-scheme:dark]",
                   )}
@@ -273,7 +273,7 @@ export function TicketCreateModal({ open, onClose }: TicketCreateModalProps) {
                 className={cx(
                   "min-h-[160px] w-full resize-none rounded-3xl border border-white/10 bg-white/5 px-4 py-3.5 text-sm text-white",
                   "placeholder:text-white/35 outline-none transition",
-                  "focus:border-[#a855f7]/50 focus:bg-white/[0.07] focus:ring-2 focus:ring-[#a020f0]/30",
+                  "focus:border-[#1a8f4a]/50 focus:bg-white/[0.07] focus:ring-2 focus:ring-[#0e6b36]/30",
                   "disabled:opacity-60",
                 )}
               />
@@ -296,7 +296,7 @@ export function TicketCreateModal({ open, onClose }: TicketCreateModalProps) {
                 disabled={!canSubmit}
                 className={cx(
                   "inline-flex items-center justify-center rounded-full px-7 py-3 text-sm font-semibold text-white transition",
-                  "bg-[#a020f0] shadow-[0_10px_30px_-12px_rgba(160,32,240,0.75)] hover:bg-[#b04cff]",
+                  "bg-[#0e6b36] shadow-[0_10px_30px_-12px_rgba(14,107,54,0.75)] hover:bg-[#14b34d]",
                   "disabled:cursor-not-allowed disabled:opacity-60",
                 )}
               >
@@ -335,7 +335,7 @@ export function TicketCreateModal({ open, onClose }: TicketCreateModalProps) {
                         {selectedProduct.description ?? "No description provided."}
                       </p>
                     </div>
-                    <div className="shrink-0 rounded-2xl bg-[#a020f0]/15 px-3 py-2 text-sm font-semibold text-[#e9d5ff] ring-1 ring-[#a020f0]/30">
+                    <div className="shrink-0 rounded-2xl bg-[#0e6b36]/15 px-3 py-2 text-sm font-semibold text-[#b8f0d0] ring-1 ring-[#0e6b36]/30">
                       {formatMoney(selectedProduct.priceCents, selectedProduct.currency)}
                     </div>
                   </div>

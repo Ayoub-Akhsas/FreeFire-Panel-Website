@@ -10,25 +10,26 @@ import { hasPermission } from "@/lib/rbacShared";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { DownloadCenterProvider } from "@/components/downloads/DownloadCenterProvider";
+import { brandFaviconSrc, brandLogoSrc } from "@/lib/brand";
 
 export const metadata: Metadata = {
   title: "Prime Storm",
   description: "Premium Free Fire tools with smooth performance, regular updates, and reliable support.",
   icons: {
-    icon: "/favicon.png",
-    shortcut: "/favicon.png",
-    apple: "/favicon.png",
+    icon: brandFaviconSrc,
+    shortcut: brandFaviconSrc,
+    apple: brandFaviconSrc,
   },
   openGraph: {
     title: "Prime Storm",
     description: "Premium Free Fire tools with smooth performance, regular updates, and reliable support.",
-    images: ["/logo-v2.png"],
+    images: [brandLogoSrc],
   },
   twitter: {
     card: "summary_large_image",
     title: "Prime Storm",
     description: "Premium Free Fire tools with smooth performance, regular updates, and reliable support.",
-    images: ["/logo-v2.png"],
+    images: [brandLogoSrc],
   },
 };
 

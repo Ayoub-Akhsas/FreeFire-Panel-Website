@@ -167,7 +167,7 @@ export function LiveSupportFab({}: LiveSupportFabProps) {
             "bg-[#070b16]/85 ring-1 ring-white/10 backdrop-blur " +
             "shadow-[0_16px_50px_-28px_rgba(0,0,0,0.9)] " +
             "transition hover:ring-white/20 hover:bg-white/[0.06] " +
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a020f0]/65"
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e6b36]/65"
           }
           onClick={() => {
             setOpen(false);
@@ -177,8 +177,8 @@ export function LiveSupportFab({}: LiveSupportFabProps) {
           <span
             className={
               "inline-flex size-9 items-center justify-center rounded-xl sm:size-10 " +
-              "bg-[radial-gradient(circle_at_30%_20%,rgba(160,32,240,0.45),rgba(56,189,248,0.22),rgba(0,0,0,0)_70%)] " +
-              "ring-1 ring-white/10 shadow-[0_0_22px_rgba(160,32,240,0.25)]"
+              "bg-[radial-gradient(circle_at_30%_20%,rgba(14,107,54,0.45),rgba(56,189,248,0.22),rgba(0,0,0,0)_70%)] " +
+              "ring-1 ring-white/10 shadow-[0_0_22px_rgba(14,107,54,0.25)]"
             }
             aria-hidden="true"
           >
@@ -197,15 +197,15 @@ export function LiveSupportFab({}: LiveSupportFabProps) {
             "bg-[#070b16]/85 ring-1 ring-white/10 backdrop-blur " +
             "shadow-[0_16px_50px_-28px_rgba(0,0,0,0.9)] " +
             "transition hover:ring-white/20 hover:bg-white/[0.06] " +
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a020f0]/65"
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e6b36]/65"
           }
           onClick={() => setOpen(false)}
         >
           <span
             className={
               "inline-flex size-9 items-center justify-center rounded-xl sm:size-10 " +
-              "bg-[radial-gradient(circle_at_30%_20%,rgba(160,32,240,0.45),rgba(56,189,248,0.22),rgba(0,0,0,0)_70%)] " +
-              "ring-1 ring-white/10 shadow-[0_0_22px_rgba(160,32,240,0.25)]"
+              "bg-[radial-gradient(circle_at_30%_20%,rgba(14,107,54,0.45),rgba(56,189,248,0.22),rgba(0,0,0,0)_70%)] " +
+              "ring-1 ring-white/10 shadow-[0_0_22px_rgba(14,107,54,0.25)]"
             }
             aria-hidden="true"
           >
@@ -227,13 +227,13 @@ export function LiveSupportFab({}: LiveSupportFabProps) {
           "shadow-[0_18px_55px_-28px_rgba(0,0,0,0.95)]",
           "transition duration-200 ease-out motion-reduce:transition-none",
           "hover:bg-[#0d1326] hover:ring-white/20",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a020f0]/65",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e6b36]/65",
         )}
       >
         <span
           className={cx(
             "inline-flex size-9 items-center justify-center rounded-full sm:size-11",
-            "bg-[#a020f0] shadow-[0_12px_34px_-16px_rgba(160,32,240,0.9)] ring-1 ring-white/10",
+            "bg-[#0e6b36] shadow-[0_12px_34px_-16px_rgba(14,107,54,0.9)] ring-1 ring-white/10",
             "transition group-hover:brightness-110",
           )}
           aria-hidden="true"

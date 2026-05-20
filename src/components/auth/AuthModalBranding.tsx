@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { BRAND_LOGO_ALT, brandLogoSrc } from "@/lib/brand";
 import { useState } from "react";
 
 function cx(...parts: Array<string | undefined | false>) {
@@ -26,8 +27,8 @@ export function AuthModalBranding({
         "bg-[#050913]",
       )}
     >
-      <div className="absolute inset-0 bg-gradient-to-br from-[#1a0528] via-[#050913] to-[#0a1628]" />
-      <div className="absolute inset-0 bg-[radial-gradient(520px_circle_at_40%_35%,rgba(160,32,240,0.45),transparent_65%),radial-gradient(420px_circle_at_80%_75%,rgba(217,70,239,0.2),transparent_60%)]" />
+      <div className="absolute inset-0 bg-gradient-to-br from-[#0a1f12] via-[#050913] to-[#061810]" />
+      <div className="absolute inset-0 bg-[radial-gradient(520px_circle_at_40%_35%,rgba(14,107,54,0.45),transparent_65%),radial-gradient(420px_circle_at_80%_75%,rgba(26,143,74,0.2),transparent_60%)]" />
       <div
         className="absolute inset-0 opacity-[0.12] [background-image:linear-gradient(to_right,rgba(255,255,255,0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.07)_1px,transparent_1px)] [background-size:48px_48px]"
         aria-hidden
@@ -55,7 +56,7 @@ export function AuthModalBranding({
           onClick={onClose}
         >
           <span className="relative block size-12 md:size-14">
-            <Image src="/logo-v2.png" alt="Prime Storm" fill className="object-contain" sizes="56px" />
+            <Image src={brandLogoSrc} alt={BRAND_LOGO_ALT} fill className="object-contain" sizes="56px" />
           </span>
         </Link>
         <p className="mt-8 max-w-[260px] text-sm leading-relaxed text-white/85 md:mt-auto">{footerText}</p>

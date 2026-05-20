@@ -70,8 +70,8 @@ function statusPill(status: TicketStatus) {
   }
   return {
     label: "Pending",
-    className: "bg-purple-500/10 text-purple-300 ring-purple-400/20",
-    dot: "bg-purple-400",
+    className: "bg-teal-500/10 text-teal-300 ring-teal-400/20",
+    dot: "bg-teal-400",
   };
 }
 
@@ -197,7 +197,7 @@ export function TicketsTableClient() {
     <div className="p-6 sm:p-8">
       {!ready && (
         <div className="flex items-center gap-3 py-8">
-          <div className="size-5 animate-spin rounded-full border-2 border-white/20 border-t-purple-400" />
+          <div className="size-5 animate-spin rounded-full border-2 border-white/20 border-t-teal-400" />
           <p className="text-sm text-white/50">Loading…</p>
         </div>
       )}
@@ -226,8 +226,8 @@ export function TicketsTableClient() {
             {/* Table header bar */}
             <div className="flex items-center justify-between gap-4 border-b border-white/[0.07] px-6 py-4">
               <div className="flex items-center gap-3">
-                <div className="flex size-8 items-center justify-center rounded-lg bg-purple-500/10 ring-1 ring-purple-400/20">
-                  <svg className="size-4 text-purple-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <div className="flex size-8 items-center justify-center rounded-lg bg-teal-500/10 ring-1 ring-teal-400/20">
+                  <svg className="size-4 text-teal-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.75 4.5h16.5a.75.75 0 01.75.75v13.5a.75.75 0 01-.75.75H3.75a.75.75 0 01-.75-.75V5.25a.75.75 0 01.75-.75z" />
                   </svg>
                 </div>
@@ -341,7 +341,7 @@ export function TicketsTableClient() {
                                 href={`/settings/tickets/${encodeURIComponent(t.id)}`}
                                 className={cx(
                                   actionBtnBase,
-                                  "bg-purple-500/10 text-purple-200 ring-purple-400/20 hover:bg-purple-500/20 hover:ring-purple-400/30",
+                                  "bg-teal-500/10 text-teal-200 ring-teal-400/20 hover:bg-teal-500/20 hover:ring-teal-400/30",
                                 )}
                               >
                                 Chat

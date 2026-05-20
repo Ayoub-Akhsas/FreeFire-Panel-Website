@@ -33,7 +33,7 @@ function CheckIcon() {
 }
 
 const inputClass =
-  "w-full rounded-full border border-white/12 bg-white/5 px-4 py-3 text-sm text-white/90 placeholder:text-white/40 ring-1 ring-transparent outline-none transition focus:border-[#a020f0]/50 focus:ring-[#a020f0]/25";
+  "w-full rounded-full border border-white/12 bg-white/5 px-4 py-3 text-sm text-white/90 placeholder:text-white/40 ring-1 ring-transparent outline-none transition focus:border-[#0e6b36]/50 focus:ring-[#0e6b36]/25";
 
 const labelClass = "text-[11px] font-semibold uppercase tracking-wider text-white/45";
 
@@ -65,7 +65,7 @@ export default function SupportPage() {
                 "Seamless Integration",
               ].map((t) => (
                 <li key={t} className="flex items-center gap-3">
-                  <span className="inline-flex size-8 items-center justify-center rounded-full bg-[#a020f0] shadow-[0_10px_30px_-18px_rgba(160,32,240,0.75)] ring-1 ring-white/10">
+                  <span className="inline-flex size-8 items-center justify-center rounded-full bg-[#0e6b36] shadow-[0_10px_30px_-18px_rgba(14,107,54,0.75)] ring-1 ring-white/10">
                     <CheckIcon />
                   </span>
                   <span className="font-medium">{t}</span>
@@ -161,7 +161,7 @@ export default function SupportPage() {
                 <span className={labelClass}>Message</span>
                 <textarea
                   className={cx(
-                    "mt-2 w-full rounded-3xl border border-white/12 bg-white/5 px-4 py-3 text-sm text-white/90 placeholder:text-white/40 outline-none transition focus:border-[#a020f0]/50 focus:ring-2 focus:ring-[#a020f0]/25",
+                    "mt-2 w-full rounded-3xl border border-white/12 bg-white/5 px-4 py-3 text-sm text-white/90 placeholder:text-white/40 outline-none transition focus:border-[#0e6b36]/50 focus:ring-2 focus:ring-[#0e6b36]/25",
                     "min-h-[140px] resize-none",
                   )}
                   placeholder="Write your message..."
@@ -171,7 +171,7 @@ export default function SupportPage() {
               <label className="flex items-start gap-3 text-sm text-white/70">
                 <input
                   type="checkbox"
-                  className="mt-1 size-4 rounded border-white/20 bg-black/60 accent-[#a020f0]"
+                  className="mt-1 size-4 rounded border-white/20 bg-black/60 accent-[#0e6b36]"
                 />
                 <span>
                   I agree to Prime Storm{" "}
@@ -189,7 +189,7 @@ export default function SupportPage() {
               <div className="mt-1 flex items-center justify-end">
                 <button
                   type="button"
-                  className="inline-flex items-center justify-center rounded-full bg-[#a020f0] px-6 py-2.5 text-sm font-semibold text-white shadow-[0_10px_30px_-12px_rgba(160,32,240,0.65)] transition hover:bg-[#b04cff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a020f0]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                  className="inline-flex items-center justify-center rounded-full bg-[#0e6b36] px-6 py-2.5 text-sm font-semibold text-white shadow-[0_10px_30px_-12px_rgba(14,107,54,0.65)] transition hover:bg-[#14b34d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e6b36]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                 >
                   Submit
                 </button>

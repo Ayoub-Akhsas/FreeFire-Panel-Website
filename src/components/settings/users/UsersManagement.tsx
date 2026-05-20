@@ -140,10 +140,10 @@ function IconChevronRight(props: React.SVGProps<SVGSVGElement>) {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/30 py-2.5 px-3 text-sm text-white placeholder:text-white/35 focus:border-[#a020f0]/50 focus:outline-none focus:ring-2 focus:ring-[#a020f0]/30";
+  "w-full rounded-xl border border-white/10 bg-black/30 py-2.5 px-3 text-sm text-white placeholder:text-white/35 focus:border-[#0e6b36]/50 focus:outline-none focus:ring-2 focus:ring-[#0e6b36]/30";
 
 const selectRoleClass =
-  "min-w-[7.75rem] cursor-pointer rounded-lg border border-white/10 bg-black/40 py-2 pl-3 pr-2 text-sm text-white focus:border-[#a020f0]/50 focus:outline-none focus:ring-2 focus:ring-[#a020f0]/30 disabled:cursor-wait disabled:opacity-55 [&>option]:bg-[#111827] [&>option]:text-white";
+  "min-w-[7.75rem] cursor-pointer rounded-lg border border-white/10 bg-black/40 py-2 pl-3 pr-2 text-sm text-white focus:border-[#0e6b36]/50 focus:outline-none focus:ring-2 focus:ring-[#0e6b36]/30 disabled:cursor-wait disabled:opacity-55 [&>option]:bg-[#111827] [&>option]:text-white";
 
 export function UsersManagement() {
   const [meChecked, setMeChecked] = useState(false);
@@ -355,7 +355,7 @@ export function UsersManagement() {
             <button
               type="button"
               onClick={() => setAddOpen(true)}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#a020f0] px-4 py-2.5 text-sm font-medium text-white shadow-lg shadow-[#a020f0]/25 transition hover:bg-[#8b1bd4]"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0e6b36] px-4 py-2.5 text-sm font-medium text-white shadow-lg shadow-[#0e6b36]/25 transition hover:bg-[#0a5529]"
             >
               <IconPlus className="size-4" />
               Add user
@@ -464,7 +464,7 @@ export function UsersManagement() {
                           className={cx(
                             "inline-flex size-9 items-center justify-center rounded-lg",
                             "bg-emerald-500/15 text-emerald-200 ring-1 ring-emerald-500/30",
-                            "shadow-[0_0_0_1px_rgba(160,32,240,0.10),0_10px_25px_-18px_rgba(16,185,129,0.55)]",
+                            "shadow-[0_0_0_1px_rgba(14,107,54,0.10),0_10px_25px_-18px_rgba(16,185,129,0.55)]",
                             "transition hover:bg-emerald-500/25 hover:ring-emerald-400/45",
                             "focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050913]",
                           )}
@@ -481,7 +481,7 @@ export function UsersManagement() {
                           className={cx(
                             "inline-flex size-9 items-center justify-center rounded-lg",
                             "bg-sky-500/15 text-white ring-1 ring-sky-500/30",
-                            "shadow-[0_0_0_1px_rgba(160,32,240,0.10),0_10px_25px_-18px_rgba(14,165,233,0.55)]",
+                            "shadow-[0_0_0_1px_rgba(14,107,54,0.10),0_10px_25px_-18px_rgba(14,165,233,0.55)]",
                             "transition hover:bg-sky-500/25 hover:ring-sky-400/45",
                             "focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050913]",
                           )}
@@ -498,7 +498,7 @@ export function UsersManagement() {
                           className={cx(
                             "inline-flex size-9 items-center justify-center rounded-lg",
                             "bg-rose-500/15 text-rose-200 ring-1 ring-rose-500/30",
-                            "shadow-[0_0_0_1px_rgba(160,32,240,0.10),0_10px_25px_-18px_rgba(244,63,94,0.55)]",
+                            "shadow-[0_0_0_1px_rgba(14,107,54,0.10),0_10px_25px_-18px_rgba(244,63,94,0.55)]",
                             "transition hover:bg-rose-500/25 hover:ring-rose-400/45",
                             "focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050913]",
                           )}
@@ -522,7 +522,7 @@ export function UsersManagement() {
               type="button"
               disabled={safePage <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="inline-flex size-9 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-white/80 transition hover:border-[#a020f0]/35 hover:bg-[#a020f0]/15 disabled:cursor-not-allowed disabled:opacity-35"
+              className="inline-flex size-9 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-white/80 transition hover:border-[#0e6b36]/35 hover:bg-[#0e6b36]/15 disabled:cursor-not-allowed disabled:opacity-35"
               aria-label="Previous page"
             >
               <IconChevronLeft className="size-4" />
@@ -537,8 +537,8 @@ export function UsersManagement() {
                     className={cx(
                       "min-w-[2.25rem] rounded-lg px-2 py-1.5 text-sm font-medium transition",
                       n === safePage
-                        ? "bg-[#a020f0]/30 text-white ring-1 ring-[#a020f0]/45"
-                        : "text-white/55 hover:bg-[#a020f0]/10 hover:text-white/90",
+                        ? "bg-[#0e6b36]/30 text-white ring-1 ring-[#0e6b36]/45"
+                        : "text-white/55 hover:bg-[#0e6b36]/10 hover:text-white/90",
                     )}
                   >
                     {n}
@@ -554,7 +554,7 @@ export function UsersManagement() {
               type="button"
               disabled={safePage >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="inline-flex size-9 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-white/80 transition hover:border-[#a020f0]/35 hover:bg-[#a020f0]/15 disabled:cursor-not-allowed disabled:opacity-35"
+              className="inline-flex size-9 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-white/80 transition hover:border-[#0e6b36]/35 hover:bg-[#0e6b36]/15 disabled:cursor-not-allowed disabled:opacity-35"
               aria-label="Next page"
             >
               <IconChevronRight className="size-4" />
@@ -694,7 +694,7 @@ function EditModal({
             <button
               type="submit"
               disabled={saving}
-              className="rounded-xl bg-[#a020f0] px-4 py-2 text-sm font-medium text-white shadow-lg shadow-[#a020f0]/20 transition hover:bg-[#8b1bd4] disabled:opacity-50"
+              className="rounded-xl bg-[#0e6b36] px-4 py-2 text-sm font-medium text-white shadow-lg shadow-[#0e6b36]/20 transition hover:bg-[#0a5529] disabled:opacity-50"
             >
               {saving ? "Saving…" : <><svg className="size-4 mr-1.5 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>Save</>}
             </button>
@@ -800,7 +800,7 @@ function PasswordModal({
             <button
               type="submit"
               disabled={saving}
-              className="rounded-xl bg-[#a020f0] px-4 py-2 text-sm font-medium text-white shadow-lg shadow-[#a020f0]/20 transition hover:bg-[#8b1bd4] disabled:opacity-50"
+              className="rounded-xl bg-[#0e6b36] px-4 py-2 text-sm font-medium text-white shadow-lg shadow-[#0e6b36]/20 transition hover:bg-[#0a5529] disabled:opacity-50"
             >
               {saving ? "Saving…" : <><svg className="size-4 mr-1.5 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" /></svg>Update password</>}
             </button>
@@ -977,7 +977,7 @@ function AddUserModal({
             <button
               type="submit"
               disabled={saving}
-              className="rounded-xl bg-[#a020f0] px-4 py-2 text-sm font-medium text-white shadow-lg shadow-[#a020f0]/20 transition hover:bg-[#8b1bd4] disabled:opacity-50"
+              className="rounded-xl bg-[#0e6b36] px-4 py-2 text-sm font-medium text-white shadow-lg shadow-[#0e6b36]/20 transition hover:bg-[#0a5529] disabled:opacity-50"
             >
               {saving ? "Creating…" : <><svg className="size-4 mr-1.5 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>Create user</>}
             </button>

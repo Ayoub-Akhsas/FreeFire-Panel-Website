@@ -69,7 +69,7 @@ function ItemTitleIcon({ itemKey, title }: { itemKey: string; title: string }) {
     <span
       className={cx(
         "inline-flex size-9 items-center justify-center rounded-2xl border border-white/10",
-        "bg-white/5 shadow-[0_0_24px_-12px_rgba(160,32,240,0.55)]",
+        "bg-white/5 shadow-[0_0_24px_-12px_rgba(14,107,54,0.55)]",
         "ring-1 ring-white/5",
       )}
       aria-hidden
@@ -255,7 +255,7 @@ export function DownloadsManagement() {
                         <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] font-medium text-white/70">
                           {badge}
                         </span>
-                        <span className={cx("rounded-full px-2 py-0.5 text-[11px] font-semibold", it.isActive ? "bg-[#a020f0]/15 text-[#d7a6ff]" : "bg-white/5 text-white/50")}>
+                        <span className={cx("rounded-full px-2 py-0.5 text-[11px] font-semibold", it.isActive ? "bg-[#0e6b36]/15 text-[#9dd9b8]" : "bg-white/5 text-white/50")}>
                           {it.isActive ? "Active" : "Hidden"}
                         </span>
                       </div>
@@ -277,7 +277,7 @@ export function DownloadsManagement() {
                         type="button"
                         onClick={() => void saveItem(it.id)}
                         disabled={savingId === it.id}
-                        className="rounded-xl bg-[#a020f0] px-3 py-2 text-xs font-semibold text-white shadow-[0_10px_30px_-12px_rgba(160,32,240,0.55)] transition hover:bg-[#b04cff] disabled:opacity-60"
+                        className="rounded-xl bg-[#0e6b36] px-3 py-2 text-xs font-semibold text-white shadow-[0_10px_30px_-12px_rgba(14,107,54,0.55)] transition hover:bg-[#14b34d] disabled:opacity-60"
                       >
                         {savingId === it.id ? "Saving..." : "Save"}
                       </button>
@@ -290,7 +290,7 @@ export function DownloadsManagement() {
                       <input
                         value={it.title}
                         onChange={(e) => updateLocal(it.id, { title: e.target.value })}
-                        className="mt-1 w-full rounded-xl border border-white/10 bg-black/25 px-3 py-2 text-sm text-white placeholder:text-white/40 focus:border-[#a020f0]/50 focus:outline-none focus:ring-2 focus:ring-[#a020f0]/25"
+                        className="mt-1 w-full rounded-xl border border-white/10 bg-black/25 px-3 py-2 text-sm text-white placeholder:text-white/40 focus:border-[#0e6b36]/50 focus:outline-none focus:ring-2 focus:ring-[#0e6b36]/25"
                       />
                     </label>
                     {versionAllowed ? (
@@ -300,7 +300,7 @@ export function DownloadsManagement() {
                           value={it.version ?? ""}
                           onChange={(e) => updateLocal(it.id, { version: e.target.value || null })}
                           placeholder={it.key === "bluestacks-522" ? "e.g. 5.22" : "e.g. 1.0.0"}
-                          className="mt-1 w-full rounded-xl border border-white/10 bg-black/25 px-3 py-2 text-sm text-white placeholder:text-white/40 focus:border-[#a020f0]/50 focus:outline-none focus:ring-2 focus:ring-[#a020f0]/25"
+                          className="mt-1 w-full rounded-xl border border-white/10 bg-black/25 px-3 py-2 text-sm text-white placeholder:text-white/40 focus:border-[#0e6b36]/50 focus:outline-none focus:ring-2 focus:ring-[#0e6b36]/25"
                         />
                       </label>
                     ) : (
@@ -312,7 +312,7 @@ export function DownloadsManagement() {
                         value={it.description}
                         onChange={(e) => updateLocal(it.id, { description: e.target.value })}
                         rows={3}
-                        className="mt-1 w-full resize-none rounded-xl border border-white/10 bg-black/25 px-3 py-2 text-sm text-white placeholder:text-white/40 focus:border-[#a020f0]/50 focus:outline-none focus:ring-2 focus:ring-[#a020f0]/25"
+                        className="mt-1 w-full resize-none rounded-xl border border-white/10 bg-black/25 px-3 py-2 text-sm text-white placeholder:text-white/40 focus:border-[#0e6b36]/50 focus:outline-none focus:ring-2 focus:ring-[#0e6b36]/25"
                       />
                     </label>
 
@@ -323,7 +323,7 @@ export function DownloadsManagement() {
                           value={it.url ?? ""}
                           onChange={(e) => updateLocal(it.id, { url: e.target.value || null })}
                           placeholder="https://..."
-                          className="mt-1 w-full rounded-xl border border-white/10 bg-black/25 px-3 py-2 text-sm text-white placeholder:text-white/40 focus:border-[#a020f0]/50 focus:outline-none focus:ring-2 focus:ring-[#a020f0]/25"
+                          className="mt-1 w-full rounded-xl border border-white/10 bg-black/25 px-3 py-2 text-sm text-white placeholder:text-white/40 focus:border-[#0e6b36]/50 focus:outline-none focus:ring-2 focus:ring-[#0e6b36]/25"
                         />
                       </label>
                     ) : (
@@ -380,7 +380,7 @@ export function DownloadsManagement() {
                         type="number"
                         value={it.sortOrder}
                         onChange={(e) => updateLocal(it.id, { sortOrder: Number(e.target.value) || 0 })}
-                        className="mt-1 w-full rounded-xl border border-white/10 bg-black/25 px-3 py-2 text-sm text-white focus:border-[#a020f0]/50 focus:outline-none focus:ring-2 focus:ring-[#a020f0]/25"
+                        className="mt-1 w-full rounded-xl border border-white/10 bg-black/25 px-3 py-2 text-sm text-white focus:border-[#0e6b36]/50 focus:outline-none focus:ring-2 focus:ring-[#0e6b36]/25"
                       />
                     </label>
 

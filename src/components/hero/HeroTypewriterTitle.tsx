@@ -9,7 +9,7 @@ function cx(...parts: Array<string | undefined | false>) {
 const HIGHLIGHT_GRADIENT_CLASSES = cx(
   "inline-block bg-clip-text font-bold text-transparent",
   "bg-[length:200%_100%]",
-  "bg-[linear-gradient(90deg,#a855f7_0%,#c084fc_18%,#e9d5ff_36%,#a020f0_54%,#d8b4fe_72%,#f5f3ff_88%,#a855f7_100%)]",
+  "bg-[linear-gradient(90deg,#1a8f4a_0%,#2dd474_18%,#b8f0d0_36%,#0e6b36_54%,#8fd4a8_72%,#e8f8ee_88%,#1a8f4a_100%)]",
   "[animation:hero-highlight-shimmer_7s_linear_infinite]",
 );
 

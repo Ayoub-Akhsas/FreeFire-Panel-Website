@@ -67,8 +67,8 @@ function statusPill(status: TicketStatus) {
   }
   return {
     label: "Pending",
-    className: "bg-purple-500/10 text-purple-300 ring-purple-400/20",
-    dot: "bg-purple-400",
+    className: "bg-teal-500/10 text-teal-300 ring-teal-400/20",
+    dot: "bg-teal-400",
   };
 }
 
@@ -122,8 +122,8 @@ export function ProfileTicketsTableClient() {
         {/* Table header bar */}
         <div className="flex items-center justify-between gap-4 border-b border-white/[0.07] px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-purple-500/10 ring-1 ring-purple-400/20">
-              <svg className="size-4 text-purple-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <div className="flex size-8 items-center justify-center rounded-lg bg-teal-500/10 ring-1 ring-teal-400/20">
+              <svg className="size-4 text-teal-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.75 4.5h16.5a.75.75 0 01.75.75v13.5a.75.75 0 01-.75.75H3.75a.75.75 0 01-.75-.75V5.25a.75.75 0 01.75-.75z" />
               </svg>
             </div>
@@ -219,7 +219,7 @@ export function ProfileTicketsTableClient() {
                       <td className="px-5 py-4">
                         <Link
                           href={`/profile/tickets/${encodeURIComponent(t.id)}`}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-purple-500/10 px-3.5 py-1.5 text-xs font-semibold text-purple-200 ring-1 ring-purple-400/20 transition-all duration-200 hover:bg-purple-500/20 hover:ring-purple-400/30 active:scale-[0.97]"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-teal-500/10 px-3.5 py-1.5 text-xs font-semibold text-teal-200 ring-1 ring-teal-400/20 transition-all duration-200 hover:bg-teal-500/20 hover:ring-teal-400/30 active:scale-[0.97]"
                         >
                           <svg className="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                             <path strokeLinecap="round" strokeLinejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z" />

@@ -212,7 +212,7 @@ function SidebarContent({
         <input
           type="search"
           placeholder="Search"
-          className="w-full rounded-full border border-white/10 bg-black/25 py-2.5 pl-9 pr-3 text-sm text-white placeholder:text-white/40 focus:border-[#a020f0]/50 focus:outline-none focus:ring-2 focus:ring-[#a020f0]/30"
+          className="w-full rounded-full border border-white/10 bg-black/25 py-2.5 pl-9 pr-3 text-sm text-white placeholder:text-white/40 focus:border-[#0e6b36]/50 focus:outline-none focus:ring-2 focus:ring-[#0e6b36]/30"
           aria-label="Search settings"
         />
       </div>
@@ -228,7 +228,7 @@ function SidebarContent({
               className={cx(
                 "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition",
                 active
-                  ? "border border-white/10 bg-black/25 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ring-1 ring-[#a020f0]/25"
+                  ? "border border-white/10 bg-black/25 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ring-1 ring-[#0e6b36]/25"
                   : "border border-transparent text-white/75 hover:border-white/5 hover:bg-white/[0.04] hover:text-white",
               )}
               aria-current={active ? "page" : undefined}

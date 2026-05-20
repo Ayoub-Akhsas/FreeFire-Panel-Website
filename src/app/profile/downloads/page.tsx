@@ -36,7 +36,7 @@ function ItemIcon({ itemKey, title }: { itemKey: string; title: string }) {
   const src = iconSrcForKey(itemKey);
   return (
     <span
-      className="inline-flex size-10 items-center justify-center rounded-2xl border border-white/10 bg-white/5 shadow-[0_0_24px_-12px_rgba(160,32,240,0.55)] ring-1 ring-white/5"
+      className="inline-flex size-10 items-center justify-center rounded-2xl border border-white/10 bg-white/5 shadow-[0_0_24px_-12px_rgba(14,107,54,0.55)] ring-1 ring-white/5"
       aria-hidden
       title={title}
     >
@@ -96,11 +96,11 @@ export default async function ProfileDownloadsPage() {
                         {it.type === "EXTERNAL_LINK" ? "External Link" : "Direct File"}
                       </span>
                       {versionAllowed && it.version ? (
-                        <span className="rounded-full bg-[#a020f0]/15 px-2 py-0.5 text-[11px] font-semibold text-[#d7a6ff]">
+                        <span className="rounded-full bg-[#0e6b36]/15 px-2 py-0.5 text-[11px] font-semibold text-[#9dd9b8]">
                           v{it.version}
                         </span>
                       ) : null}
-                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${it.isActive ? "bg-[#a020f0]/15 text-[#d7a6ff]" : "bg-white/5 text-white/50"}`}>
+                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${it.isActive ? "bg-[#0e6b36]/15 text-[#9dd9b8]" : "bg-white/5 text-white/50"}`}>
                         {it.isActive ? "Active" : "Hidden"}
                       </span>
                     </div>
@@ -119,7 +119,7 @@ export default async function ProfileDownloadsPage() {
                     aria-disabled={!available}
                     className={
                       available
-                        ? "inline-flex items-center justify-center gap-2 rounded-xl bg-[#a020f0] px-4 py-2 text-sm font-semibold text-white shadow-[0_10px_30px_-12px_rgba(160,32,240,0.65)] transition hover:bg-[#b04cff]"
+                        ? "inline-flex items-center justify-center gap-2 rounded-xl bg-[#0e6b36] px-4 py-2 text-sm font-semibold text-white shadow-[0_10px_30px_-12px_rgba(14,107,54,0.65)] transition hover:bg-[#14b34d]"
                         : "inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-white/35"
                     }
                     onClick={(e) => {

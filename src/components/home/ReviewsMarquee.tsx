@@ -36,8 +36,8 @@ function ReviewCard({ review }: { review: Review }) {
         "border border-white/10 bg-white/[0.05] backdrop-blur-xl",
         "shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]",
         "transition duration-300",
-        "hover:-translate-y-1 hover:border-[#a020f0]/40 hover:bg-white/[0.07]",
-        "hover:shadow-[0_18px_55px_-35px_rgba(160,32,240,0.6),inset_0_1px_0_rgba(255,255,255,0.08)]",
+        "hover:-translate-y-1 hover:border-[#0e6b36]/40 hover:bg-white/[0.07]",
+        "hover:shadow-[0_18px_55px_-35px_rgba(14,107,54,0.6),inset_0_1px_0_rgba(255,255,255,0.08)]",
       )}
     >
       <Stars />

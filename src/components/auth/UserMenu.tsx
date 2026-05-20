@@ -149,7 +149,7 @@ export function UserMenu({ onOpenLogin, onAuthenticated }: UserMenuProps) {
         className={cx(
           "inline-flex h-9 items-center justify-center rounded-full border-0 px-4 py-0 text-sm font-medium leading-none transition",
           "bg-transparent text-white/80 hover:bg-white/5 hover:text-white",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a020f0]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050913]",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e6b36]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050913]",
         )}
       >
         Sign in
@@ -164,13 +164,13 @@ export function UserMenu({ onOpenLogin, onAuthenticated }: UserMenuProps) {
         onClick={() => setMenuOpen((v) => !v)}
         className={cx(
           "inline-flex h-9 items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 py-0 text-white transition",
-          "hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a020f0]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050913]",
+          "hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e6b36]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050913]",
         )}
         aria-expanded={menuOpen}
         aria-haspopup="menu"
         aria-label="Account menu"
       >
-        <span className="relative inline-flex size-7 shrink-0 overflow-hidden rounded-full bg-[#a020f0]/25 text-white">
+        <span className="relative inline-flex size-7 shrink-0 overflow-hidden rounded-full bg-[#0e6b36]/25 text-white">
           {user.avatarUrl ? (
             <Image src={user.avatarUrl} alt="" width={28} height={28} className="size-full object-cover" unoptimized />
           ) : (

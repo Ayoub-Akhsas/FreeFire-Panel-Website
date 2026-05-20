@@ -91,7 +91,7 @@ function statusPill(status: TicketStatus) {
   if (status === "CLOSED") return { label: "Closed", className: "bg-emerald-500/10 text-emerald-300 ring-emerald-400/20", dot: "bg-emerald-400" };
   if (status === "ANSWERED") return { label: "Answered", className: "bg-sky-500/10 text-sky-300 ring-sky-400/20", dot: "bg-sky-400" };
   if (status === "OPEN") return { label: "Open", className: "bg-indigo-500/10 text-indigo-300 ring-indigo-400/20", dot: "bg-indigo-400" };
-  return { label: "Pending", className: "bg-purple-500/10 text-purple-300 ring-purple-400/20", dot: "bg-purple-400" };
+  return { label: "Pending", className: "bg-teal-500/10 text-teal-300 ring-teal-400/20", dot: "bg-teal-400" };
 }
 
 function initials(nameOrEmail: string) {
@@ -114,7 +114,7 @@ function AttachmentDisplay({ att }: { att: AttachmentInfo }) {
         <img
           src={att.url}
           alt={att.fileName}
-          className="max-h-48 max-w-full rounded-lg ring-1 ring-white/[0.08] transition group-hover/att:ring-purple-400/30"
+          className="max-h-48 max-w-full rounded-lg ring-1 ring-white/[0.08] transition group-hover/att:ring-teal-400/30"
           loading="lazy"
         />
         <p className="mt-1 text-[10px] text-white/35 group-hover/att:text-white/50 transition">{att.fileName}</p>
@@ -128,8 +128,8 @@ function AttachmentDisplay({ att }: { att: AttachmentInfo }) {
       rel="noopener noreferrer"
       className="group/att inline-flex items-center gap-2.5 rounded-lg bg-white/[0.04] px-3 py-2 ring-1 ring-white/[0.07] transition hover:bg-white/[0.07] hover:ring-white/[0.12]"
     >
-      <div className="flex size-8 items-center justify-center rounded-lg bg-purple-500/10 ring-1 ring-purple-400/20">
-        <svg className="size-4 text-purple-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+      <div className="flex size-8 items-center justify-center rounded-lg bg-teal-500/10 ring-1 ring-teal-400/20">
+        <svg className="size-4 text-teal-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
         </svg>
       </div>
@@ -382,7 +382,7 @@ export function ProfileTicketChatClient(props: {
                         ) : (
                           <div className={cx(
                             "flex size-8 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ring-1 ring-white/[0.08] sm:size-9",
-                            mine ? "bg-purple-500/15 text-purple-300" : "bg-white/[0.06] text-white/70",
+                            mine ? "bg-teal-500/15 text-teal-300" : "bg-white/[0.06] text-white/70",
                           )}>
                             {initials(displayName)}
                           </div>
@@ -391,7 +391,7 @@ export function ProfileTicketChatClient(props: {
                           className={cx(
                             "rounded-2xl px-4 py-3 shadow-sm ring-1",
                             mine
-                              ? "rounded-tr-md bg-purple-500/[0.12] text-white ring-purple-400/20"
+                              ? "rounded-tr-md bg-teal-500/[0.12] text-white ring-teal-400/20"
                               : "rounded-tl-md bg-white/[0.04] text-white/90 ring-white/[0.07]",
                           )}
                         >
@@ -449,7 +449,7 @@ export function ProfileTicketChatClient(props: {
                     )}
                     {u.status === "uploading" && (
                       <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-black/50">
-                        <div className="size-5 animate-spin rounded-full border-2 border-white/20 border-t-purple-400" />
+                        <div className="size-5 animate-spin rounded-full border-2 border-white/20 border-t-teal-400" />
                       </div>
                     )}
                     {u.status === "error" && (
@@ -484,7 +484,7 @@ export function ProfileTicketChatClient(props: {
                   onChange={(e) => setDraft(e.target.value)}
                   disabled={!canReply || sending}
                   rows={3}
-                  className="w-full resize-none rounded-xl bg-black/25 px-4 py-3 text-sm leading-relaxed text-white placeholder:text-white/30 ring-1 ring-white/[0.07] transition-all duration-200 focus:outline-none focus:ring-purple-400/30 focus:bg-black/30 disabled:opacity-50"
+                  className="w-full resize-none rounded-xl bg-black/25 px-4 py-3 text-sm leading-relaxed text-white placeholder:text-white/30 ring-1 ring-white/[0.07] transition-all duration-200 focus:outline-none focus:ring-teal-400/30 focus:bg-black/30 disabled:opacity-50"
                   placeholder={canReply ? "Write your message…" : "Ticket is closed"}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && canReply && !sending && (draft.trim() || readyAttachments.length > 0)) {
@@ -521,11 +521,11 @@ export function ProfileTicketChatClient(props: {
                   type="button"
                   onClick={() => void send()}
                   disabled={!canReply || sending || uploadsInProgress || (!draft.trim() && readyAttachments.length === 0)}
-                  className="group inline-flex items-center justify-center gap-2 rounded-xl bg-purple-500/20 px-5 py-2.5 text-sm font-semibold text-purple-100 ring-1 ring-purple-400/25 transition-all duration-200 hover:bg-purple-500/30 hover:ring-purple-400/35 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40"
+                  className="group inline-flex items-center justify-center gap-2 rounded-xl bg-teal-500/20 px-5 py-2.5 text-sm font-semibold text-teal-100 ring-1 ring-teal-400/25 transition-all duration-200 hover:bg-teal-500/30 hover:ring-teal-400/35 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40"
                 >
                   {sending ? (
                     <>
-                      <div className="size-3.5 animate-spin rounded-full border-2 border-purple-300/30 border-t-purple-300" />
+                      <div className="size-3.5 animate-spin rounded-full border-2 border-teal-300/30 border-t-teal-300" />
                       Sending…
                     </>
                   ) : (

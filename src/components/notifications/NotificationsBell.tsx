@@ -206,7 +206,7 @@ export function NotificationsBell() {
         onClick={() => setOpen((v) => !v)}
         className={cx(
           "relative inline-flex size-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white transition",
-          "hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a020f0]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050913]",
+          "hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e6b36]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050913]",
         )}
         aria-label="Notifications"
         aria-haspopup="menu"
@@ -279,7 +279,7 @@ export function NotificationsBell() {
                         className={cx(
                           "flex size-9 shrink-0 items-center justify-center rounded-xl border",
                           unread
-                            ? "border-[#a020f0]/35 bg-[#a020f0]/12 text-[#d7a6ff]"
+                            ? "border-[#0e6b36]/35 bg-[#0e6b36]/12 text-[#9dd9b8]"
                             : "border-white/10 bg-white/5 text-white/70",
                         )}
                       >
@@ -298,7 +298,7 @@ export function NotificationsBell() {
                         </p>
                       </div>
 
-                      {unread ? <span className="mt-1.5 size-2 shrink-0 rounded-full bg-[#a020f0]" /> : null}
+                      {unread ? <span className="mt-1.5 size-2 shrink-0 rounded-full bg-[#0e6b36]" /> : null}
                     </div>
                   );
 

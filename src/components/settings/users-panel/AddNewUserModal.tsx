@@ -9,7 +9,7 @@ function cx(...parts: Array<string | undefined | false>) {
 const labelClass = "mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-white/50";
 const subtextClass = "mt-0.5 text-[11px] leading-snug text-white/45";
 const fieldClass =
-  "w-full rounded-lg border border-white/15 bg-black/30 py-2 px-3 text-sm text-white placeholder:text-white/30 backdrop-blur-sm focus:border-[#a020f0]/50 focus:outline-none focus:ring-2 focus:ring-[#a020f0]/25";
+  "w-full rounded-lg border border-white/15 bg-black/30 py-2 px-3 text-sm text-white placeholder:text-white/30 backdrop-blur-sm focus:border-[#0e6b36]/50 focus:outline-none focus:ring-2 focus:ring-[#0e6b36]/25";
 const checkboxClass =
   "size-4 shrink-0 rounded border-white/20 bg-black/40 text-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/40";
 
@@ -126,7 +126,7 @@ function AddNewUserModalInner({ onClose, onAdd }: Omit<Props, "open">) {
         aria-modal
         aria-labelledby={`${formId}-title`}
         className={cx(
-          "my-4 flex max-h-[min(82vh,640px)] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-white/12 bg-[#0a0f18]/80 shadow-[0_24px_80px_-24px_rgba(0,0,0,0.75),0_0_60px_-20px_rgba(160,32,240,0.25)] backdrop-blur-2xl sm:my-6 sm:rounded-3xl",
+          "my-4 flex max-h-[min(82vh,640px)] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-white/12 bg-[#0a0f18]/80 shadow-[0_24px_80px_-24px_rgba(0,0,0,0.75),0_0_60px_-20px_rgba(14,107,54,0.25)] backdrop-blur-2xl sm:my-6 sm:rounded-3xl",
         )}
         onMouseDown={(e) => e.stopPropagation()}
       >
@@ -288,7 +288,7 @@ function AddNewUserModalInner({ onClose, onAdd }: Omit<Props, "open">) {
 
               <button
                 type="submit"
-                className="w-full rounded-lg bg-[#a020f0] py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#a020f0]/25 transition hover:bg-[#8b1bd4] disabled:cursor-not-allowed disabled:opacity-60"
+                className="w-full rounded-lg bg-[#0e6b36] py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#0e6b36]/25 transition hover:bg-[#0a5529] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <svg className="mr-1.5 inline size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
                 Add User

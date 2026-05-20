@@ -310,7 +310,7 @@ export function ProfilePage({ embedded = false }: ProfilePageProps) {
             href="/login"
             className={cx(
               "mt-6 inline-flex items-center justify-center rounded-xl px-5 py-2.5 text-sm font-medium",
-              "bg-[#a020f0] text-white shadow-lg shadow-[#a020f0]/25 transition hover:bg-[#8b1bd4]",
+              "bg-[#0e6b36] text-white shadow-lg shadow-[#0e6b36]/25 transition hover:bg-[#0a5529]",
             )}
           >
             Sign in
@@ -361,7 +361,7 @@ export function ProfilePage({ embedded = false }: ProfilePageProps) {
             <div className="-mt-14 flex flex-col gap-6 sm:-mt-16 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:gap-6">
                 <div
-                  className="relative inline-flex size-28 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-[#0a0f18] bg-gradient-to-br from-[#a020f0]/40 to-[#050913] text-white shadow-xl ring-1 ring-white/10 sm:size-32"
+                  className="relative inline-flex size-28 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-[#0a0f18] bg-gradient-to-br from-[#0e6b36]/40 to-[#050913] text-white shadow-xl ring-1 ring-white/10 sm:size-32"
                   aria-hidden
                 >
                   {avatarSrc ? (
@@ -380,7 +380,7 @@ export function ProfilePage({ embedded = false }: ProfilePageProps) {
                 <div className="min-w-0 pb-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{displayName}</h1>
-                    <span className="rounded-full bg-[#a020f0]/25 px-2 py-0.5 text-xs font-medium text-[#e9d5ff] ring-1 ring-[#a020f0]/35">
+                    <span className="rounded-full bg-[#0e6b36]/25 px-2 py-0.5 text-xs font-medium text-[#b8f0d0] ring-1 ring-[#0e6b36]/35">
                       {roleLabel(user.role)}
                     </span>
                   </div>
@@ -398,7 +398,7 @@ export function ProfilePage({ embedded = false }: ProfilePageProps) {
                 <button
                   type="button"
                   onClick={() => router.push("/panel")}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#a020f0] px-4 py-2 text-sm font-medium text-white shadow-lg shadow-[#a020f0]/20 transition hover:bg-[#8b1bd4]"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0e6b36] px-4 py-2 text-sm font-medium text-white shadow-lg shadow-[#0e6b36]/20 transition hover:bg-[#0a5529]"
                 >
                   Customer panel
                   <IconArrowRight className="size-4" />
@@ -425,7 +425,7 @@ export function ProfilePage({ embedded = false }: ProfilePageProps) {
                   type="text"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-black/25 py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-white/30 focus:border-[#a020f0]/50 focus:outline-none focus:ring-2 focus:ring-[#a020f0]/30"
+                  className="w-full rounded-xl border border-white/10 bg-black/25 py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-white/30 focus:border-[#0e6b36]/50 focus:outline-none focus:ring-2 focus:ring-[#0e6b36]/30"
                   placeholder="Your name"
                   autoComplete="name"
                 />
@@ -479,7 +479,7 @@ export function ProfilePage({ embedded = false }: ProfilePageProps) {
                 }}
                 className={cx(
                   "flex min-h-[120px] flex-1 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-white/20 bg-black/20 px-4 py-6 text-center transition",
-                  avatarUploading ? "pointer-events-none opacity-60" : "hover:border-[#a020f0]/40 hover:bg-white/[0.04]",
+                  avatarUploading ? "pointer-events-none opacity-60" : "hover:border-[#0e6b36]/40 hover:bg-white/[0.04]",
                 )}
               >
                 <IconUpload className="size-8 text-white/40" />
@@ -528,7 +528,7 @@ export function ProfilePage({ embedded = false }: ProfilePageProps) {
                   type="password"
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-black/25 py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-white/30 focus:border-[#a020f0]/50 focus:outline-none focus:ring-2 focus:ring-[#a020f0]/30"
+                  className="w-full rounded-xl border border-white/10 bg-black/25 py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-white/30 focus:border-[#0e6b36]/50 focus:outline-none focus:ring-2 focus:ring-[#0e6b36]/30"
                   autoComplete="current-password"
                   required
                 />
@@ -544,7 +544,7 @@ export function ProfilePage({ embedded = false }: ProfilePageProps) {
                   type="password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-black/25 py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-white/30 focus:border-[#a020f0]/50 focus:outline-none focus:ring-2 focus:ring-[#a020f0]/30"
+                  className="w-full rounded-xl border border-white/10 bg-black/25 py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-white/30 focus:border-[#0e6b36]/50 focus:outline-none focus:ring-2 focus:ring-[#0e6b36]/30"
                   autoComplete="new-password"
                   minLength={8}
                   required
@@ -561,7 +561,7 @@ export function ProfilePage({ embedded = false }: ProfilePageProps) {
                   type="password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-black/25 py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-white/30 focus:border-[#a020f0]/50 focus:outline-none focus:ring-2 focus:ring-[#a020f0]/30"
+                  className="w-full rounded-xl border border-white/10 bg-black/25 py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-white/30 focus:border-[#0e6b36]/50 focus:outline-none focus:ring-2 focus:ring-[#0e6b36]/30"
                   autoComplete="new-password"
                   minLength={8}
                   required
@@ -577,7 +577,7 @@ export function ProfilePage({ embedded = false }: ProfilePageProps) {
               <button
                 type="submit"
                 disabled={passwordSaving}
-                className="rounded-xl bg-[#a020f0] px-5 py-2.5 text-sm font-medium text-white shadow-lg shadow-[#a020f0]/20 transition hover:bg-[#8b1bd4] disabled:opacity-50"
+                className="rounded-xl bg-[#0e6b36] px-5 py-2.5 text-sm font-medium text-white shadow-lg shadow-[#0e6b36]/20 transition hover:bg-[#0a5529] disabled:opacity-50"
               >
                 {passwordSaving ? "Updating…" : <><svg className="size-4 mr-1.5 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" /></svg>Update password</>}
               </button>

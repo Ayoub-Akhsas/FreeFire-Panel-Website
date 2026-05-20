@@ -27,7 +27,7 @@ function cx(...parts: Array<string | undefined | false>) {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/30 py-2.5 px-3 text-sm text-white placeholder:text-white/35 focus:border-[#a020f0]/50 focus:outline-none focus:ring-2 focus:ring-[#a020f0]/30";
+  "w-full rounded-xl border border-white/10 bg-black/30 py-2.5 px-3 text-sm text-white placeholder:text-white/35 focus:border-[#0e6b36]/50 focus:outline-none focus:ring-2 focus:ring-[#0e6b36]/30";
 
 function IconPlus(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -272,7 +272,7 @@ function ProductModal({
                 checked={active}
                 onChange={(e) => setActive(e.target.checked)}
                 disabled={saving}
-                className="size-5 accent-[#a020f0]"
+                className="size-5 accent-[#0e6b36]"
                 aria-label="Active product"
               />
             </label>
@@ -370,7 +370,7 @@ function ProductModal({
                 type="button"
                 onClick={() => void save()}
                 disabled={saving || uploading}
-                className="rounded-xl bg-[#a020f0] px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#a020f0]/20 hover:bg-[#8b1bd4] disabled:opacity-55"
+                className="rounded-xl bg-[#0e6b36] px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#0e6b36]/20 hover:bg-[#0a5529] disabled:opacity-55"
               >
                 {saving ? "Saving…" : mode === "create" ? <><svg className="size-4 mr-1.5 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>Create</> : <><svg className="size-4 mr-1.5 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>Save</>}
               </button>
@@ -534,7 +534,7 @@ export function ProductsManagement() {
               <button
                 type="button"
                 onClick={() => setCreateOpen(true)}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#a020f0] px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#a020f0]/20 transition hover:bg-[#8b1bd4]"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#0e6b36] px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#0e6b36]/20 transition hover:bg-[#0a5529]"
               >
                 <IconPlus className="size-4" />
                 Create product

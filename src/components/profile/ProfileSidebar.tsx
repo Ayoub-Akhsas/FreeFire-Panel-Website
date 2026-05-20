@@ -99,7 +99,7 @@ export function ProfileSidebar() {
               className={cx(
                 "flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition",
                 active
-                  ? "bg-black/25 text-white ring-1 ring-[#a020f0]/25"
+                  ? "bg-black/25 text-white ring-1 ring-[#0e6b36]/25"
                   : "text-white/65 hover:bg-white/[0.04] hover:text-white",
               )}
               aria-current={active ? "page" : undefined}
@@ -135,7 +135,7 @@ export function ProfileSidebar() {
                   className={cx(
                     "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition",
                     active
-                      ? "border border-white/10 bg-black/25 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ring-1 ring-[#a020f0]/25"
+                      ? "border border-white/10 bg-black/25 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ring-1 ring-[#0e6b36]/25"
                       : "border border-transparent text-white/75 hover:border-white/5 hover:bg-white/[0.04] hover:text-white",
                   )}
                   aria-current={active ? "page" : undefined}

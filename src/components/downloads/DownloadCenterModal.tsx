@@ -105,7 +105,7 @@ function TitleIcon({ itemKey, title }: { itemKey: string; title: string }) {
     <span
       className={cx(
         "inline-flex size-9 items-center justify-center rounded-2xl border border-white/10",
-        "bg-white/5 shadow-[0_0_24px_-12px_rgba(160,32,240,0.55)]",
+        "bg-white/5 shadow-[0_0_24px_-12px_rgba(14,107,54,0.55)]",
         "ring-1 ring-white/5",
       )}
       aria-hidden
@@ -188,21 +188,25 @@ export function DownloadCenterModal({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-start justify-center px-3 py-6 sm:px-6">
+    <div className="fixed inset-0 z-[80] flex items-center justify-center px-3 py-10 sm:px-6 sm:py-14">
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" aria-hidden />
 
       <div
         ref={wrapRef}
         role="dialog"
         aria-modal="true"
+        aria-labelledby="download-center-title"
         className={cx(
-          "relative w-full max-w-3xl overflow-hidden rounded-3xl border border-white/10",
+          "download-center-in relative flex w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-white/10",
+          "mt-6 max-h-[min(calc(100vh-5rem),720px)] sm:mt-8",
           "bg-[#070c15]/95 shadow-[0_30px_80px_-18px_rgba(0,0,0,0.9)] ring-1 ring-white/5 backdrop-blur-xl",
         )}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-white/10 px-5 py-4">
+        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-white/10 px-5 py-4">
           <div className="min-w-0">
-            <p className="text-lg font-semibold text-white">Download Center</p>
+            <p id="download-center-title" className="text-lg font-semibold text-white">
+              Download Center
+            </p>
             <p className="mt-0.5 text-sm text-white/55">Download all required files before using Prime Storm.</p>
           </div>
           <button
@@ -215,8 +219,8 @@ export function DownloadCenterModal({
           </button>
         </div>
 
-        <div className="px-5 py-4">
-          <div className="rounded-2xl border border-[#a020f0]/20 bg-[#a020f0]/10 px-4 py-3 text-sm text-[#efd9ff]">
+        <div className="shrink-0 px-5 pt-4">
+          <div className="rounded-2xl border border-[#0e6b36]/20 bg-[#0e6b36]/10 px-4 py-3 text-sm text-[#d4f5e0]">
             Install drivers and requirements before launching the panel.
           </div>
 
@@ -225,20 +229,22 @@ export function DownloadCenterModal({
               {error}
             </div>
           ) : null}
+        </div>
 
+        <div className="modal-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-2">
           {loading ? (
-            <div className="mt-5 grid gap-4">
+            <div className="mt-2 grid gap-4 pb-4">
               {Array.from({ length: 5 }).map((_, i) => (
                 <div key={i} className="h-28 animate-pulse rounded-2xl border border-white/10 bg-white/5" />
               ))}
             </div>
           ) : sorted.length === 0 ? (
-            <div className="mt-6 rounded-2xl border border-white/10 bg-white/5 px-5 py-10 text-center">
+            <div className="mt-2 rounded-2xl border border-white/10 bg-white/5 px-5 py-10 text-center">
               <p className="text-sm font-medium text-white/80">No downloads available</p>
               <p className="mt-1 text-xs text-white/50">Please check back later.</p>
             </div>
           ) : (
-            <div className="mt-5 grid gap-4">
+            <div className="mt-2 grid gap-4 pb-4">
               {sorted.map((it) => {
                 const available = Boolean(it.url);
                 const typeBadge = badgeLabel(it.type);
@@ -278,7 +284,7 @@ export function DownloadCenterModal({
                             {typeBadge}
                           </span>
                           {versionAllowed && it.version ? (
-                            <span className="rounded-full bg-[#a020f0]/15 px-2 py-0.5 text-[11px] font-semibold text-[#d7a6ff]">
+                            <span className="rounded-full bg-[#0e6b36]/15 px-2 py-0.5 text-[11px] font-semibold text-[#9dd9b8]">
                               v{it.version}
                             </span>
                           ) : null}
@@ -298,7 +304,7 @@ export function DownloadCenterModal({
                         className={cx(
                           "inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition",
                           available
-                            ? "bg-[#a020f0] text-white shadow-[0_10px_30px_-12px_rgba(160,32,240,0.65)] hover:bg-[#b04cff]"
+                            ? "bg-[#0e6b36] text-white shadow-[0_10px_30px_-12px_rgba(14,107,54,0.65)] hover:bg-[#14b34d]"
                             : "cursor-not-allowed border border-white/10 bg-white/5 text-white/35",
                         )}
                       >
@@ -327,14 +333,14 @@ export function DownloadCenterModal({
               })}
             </div>
           )}
+        </div>
 
-          <div className="mt-6 border-t border-white/10 pt-4 text-xs text-white/45">
-            Need help? Visit{" "}
-            <Link href="/support" className="text-white/70 underline-offset-4 hover:underline">
-              Support
-            </Link>
-            .
-          </div>
+        <div className="shrink-0 border-t border-white/10 px-5 py-4 text-xs text-white/45">
+          Need help? Visit{" "}
+          <Link href="/support" className="text-white/70 underline-offset-4 hover:underline">
+            Support
+          </Link>
+          .
         </div>
       </div>
     </div>

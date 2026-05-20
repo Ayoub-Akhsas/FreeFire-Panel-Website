@@ -79,7 +79,7 @@ function normalizePanelRow(raw: Partial<PanelDirectoryUser> & Pick<PanelDirector
 }
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/30 py-2.5 px-3 text-sm text-white placeholder:text-white/35 focus:border-[#a020f0]/50 focus:outline-none focus:ring-2 focus:ring-[#a020f0]/30";
+  "w-full rounded-xl border border-white/10 bg-black/30 py-2.5 px-3 text-sm text-white placeholder:text-white/35 focus:border-[#0e6b36]/50 focus:outline-none focus:ring-2 focus:ring-[#0e6b36]/30";
 
 const STORAGE_PANEL_ROWS = "ffp-users-panel-directory-v1";
 
@@ -398,12 +398,12 @@ export function UsersPanelForm() {
             </span>
           </div>
           <p className="mt-1 text-sm text-white/70">
-            Managing users for <span className="font-medium text-[#e9d5ff]">{managerName}</span>
+            Managing users for <span className="font-medium text-[#b8f0d0]">{managerName}</span>
           </p>
           <p className="mt-2 max-w-2xl text-xs text-white/45">
             This view mirrors your external Windows panel. Data below is stored in this browser until you connect an
             API. Website accounts live in{" "}
-            <Link href="/settings/users" className="text-[#e9d5ff] underline-offset-4 hover:underline">
+            <Link href="/settings/users" className="text-[#b8f0d0] underline-offset-4 hover:underline">
               Settings → Users
             </Link>
             .
@@ -420,7 +420,7 @@ export function UsersPanelForm() {
           <button
             type="button"
             onClick={() => setAddModalOpen(true)}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#a020f0] px-4 py-2.5 text-sm font-medium text-white shadow-lg shadow-[#a020f0]/25 transition hover:bg-[#8b1bd4]"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#0e6b36] px-4 py-2.5 text-sm font-medium text-white shadow-lg shadow-[#0e6b36]/25 transition hover:bg-[#0a5529]"
           >
             <IconPlus className="size-4" />
             Add User
@@ -431,7 +431,7 @@ export function UsersPanelForm() {
       <div className={cx("mt-8 overflow-hidden rounded-2xl", settingsPanelSurfaceClass)}>
         <div className="border-b border-white/10 p-4 sm:p-5">
           <label className="relative block">
-            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#a020f0]/45">
+            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#0e6b36]/45">
               <IconSearch className="size-4" />
             </span>
             <input
@@ -486,7 +486,7 @@ export function UsersPanelForm() {
                     type="checkbox"
                     checked={allSelected}
                     onChange={toggleAll}
-                    className="size-4 rounded border-white/25 bg-black/40 text-[#a020f0] focus:ring-[#a020f0]/50"
+                    className="size-4 rounded border-white/25 bg-black/40 text-[#0e6b36] focus:ring-[#0e6b36]/50"
                     aria-label="Select all"
                   />
                 </th>
@@ -533,7 +533,7 @@ export function UsersPanelForm() {
                           type="checkbox"
                           checked={selected.has(r.id)}
                           onChange={() => toggleOne(r.id)}
-                          className="size-4 rounded border-white/25 bg-black/40 text-[#a020f0] focus:ring-[#a020f0]/50"
+                          className="size-4 rounded border-white/25 bg-black/40 text-[#0e6b36] focus:ring-[#0e6b36]/50"
                           aria-label={`Select ${r.username}`}
                         />
                       </td>
@@ -546,7 +546,7 @@ export function UsersPanelForm() {
                           className={cx(
                             "rounded-full px-2 py-0.5 text-xs font-medium ring-1",
                             r.role === "ADMIN"
-                              ? "bg-[#a020f0]/20 text-[#e9d5ff] ring-[#a020f0]/40"
+                              ? "bg-[#0e6b36]/20 text-[#b8f0d0] ring-[#0e6b36]/40"
                               : "bg-white/10 text-white/80 ring-white/15",
                           )}
                         >
@@ -646,7 +646,7 @@ export function UsersPanelForm() {
           <div className="sm:col-span-2 flex flex-wrap items-center gap-3">
             <button
               type="submit"
-              className="inline-flex items-center rounded-xl bg-[#a020f0] px-4 py-2 text-sm font-medium text-white shadow-lg shadow-[#a020f0]/20 hover:bg-[#8b1bd4]"
+              className="inline-flex items-center rounded-xl bg-[#0e6b36] px-4 py-2 text-sm font-medium text-white shadow-lg shadow-[#0e6b36]/20 hover:bg-[#0a5529]"
             >
               <svg className="size-4 mr-1.5 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
               Save website prefs

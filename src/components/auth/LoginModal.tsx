@@ -179,7 +179,7 @@ export function LoginModal({ open, onClose, onOpenRegister }: LoginModalProps) {
                 className={cx(
                   "w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white",
                   "placeholder:text-white/35 outline-none ring-0 transition",
-                  "focus:border-[#a855f7]/50 focus:bg-white/[0.07] focus:ring-2 focus:ring-[#a020f0]/35",
+                  "focus:border-[#1a8f4a]/50 focus:bg-white/[0.07] focus:ring-2 focus:ring-[#0e6b36]/35",
                 )}
                 placeholder="you@example.com"
               />
@@ -202,7 +202,7 @@ export function LoginModal({ open, onClose, onOpenRegister }: LoginModalProps) {
                   className={cx(
                     "w-full rounded-xl border border-white/10 bg-white/5 py-3 pl-4 pr-12 text-sm text-white",
                     "placeholder:text-white/35 outline-none transition",
-                    "focus:border-[#a855f7]/50 focus:bg-white/[0.07] focus:ring-2 focus:ring-[#a020f0]/35",
+                    "focus:border-[#1a8f4a]/50 focus:bg-white/[0.07] focus:ring-2 focus:ring-[#0e6b36]/35",
                   )}
                   placeholder="••••••••"
                 />
@@ -223,13 +223,13 @@ export function LoginModal({ open, onClose, onOpenRegister }: LoginModalProps) {
                   type="checkbox"
                   checked={remember}
                   onChange={(e) => setRemember(e.target.checked)}
-                  className="size-4 rounded border-white/20 bg-white/5 text-[#a020f0] focus:ring-[#a020f0]/50"
+                  className="size-4 rounded border-white/20 bg-white/5 text-[#0e6b36] focus:ring-[#0e6b36]/50"
                 />
                 Remember me
               </label>
               <Link
                 href="/support"
-                className="text-[#d8b4fe] underline-offset-2 hover:underline"
+                className="text-[#8fd4a8] underline-offset-2 hover:underline"
                 onClick={onClose}
               >
                 Forgot password?
@@ -241,7 +241,7 @@ export function LoginModal({ open, onClose, onOpenRegister }: LoginModalProps) {
                 Don&apos;t have an account?{" "}
                 <button
                   type="button"
-                  className="font-medium text-[#e9d5ff] transition hover:text-white"
+                  className="font-medium text-[#b8f0d0] transition hover:text-white"
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
@@ -260,7 +260,7 @@ export function LoginModal({ open, onClose, onOpenRegister }: LoginModalProps) {
                 disabled={loading}
                 className={cx(
                   "inline-flex w-full items-center justify-center rounded-full px-8 py-3.5 text-sm font-semibold text-white transition sm:w-auto",
-                  "bg-[#a020f0] shadow-[0_10px_30px_-12px_rgba(160,32,240,0.75)] hover:bg-[#b04cff]",
+                  "bg-[#0e6b36] shadow-[0_10px_30px_-12px_rgba(14,107,54,0.75)] hover:bg-[#14b34d]",
                   "disabled:cursor-not-allowed disabled:opacity-60",
                 )}
               >

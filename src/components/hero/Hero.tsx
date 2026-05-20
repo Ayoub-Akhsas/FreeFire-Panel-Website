@@ -63,7 +63,7 @@ function IconFeatures(props: React.SVGProps<SVGSVGElement>) {
 const HIGHLIGHT_GRADIENT_CLASSES = cx(
   "inline-block bg-clip-text font-bold text-transparent",
   "bg-[length:200%_100%]",
-  "bg-[linear-gradient(90deg,#a855f7_0%,#c084fc_18%,#e9d5ff_36%,#a020f0_54%,#d8b4fe_72%,#f5f3ff_88%,#a855f7_100%)]",
+  "bg-[linear-gradient(90deg,#1a8f4a_0%,#2dd474_18%,#b8f0d0_36%,#0e6b36_54%,#8fd4a8_72%,#e8f8ee_88%,#1a8f4a_100%)]",
   "[animation:hero-highlight-shimmer_7s_linear_infinite]"
 );
 
@@ -197,7 +197,7 @@ export function Hero({
         <div
           className={cx(
             "pointer-events-none absolute left-[15%] top-[10%] h-[50rem] w-[50rem] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[180px] opacity-20",
-            "bg-[#a020f0]"
+            "bg-[#0e6b36]"
           )}
           aria-hidden="true"
         />
@@ -308,7 +308,7 @@ export function Hero({
               transition={{ type: "spring", stiffness: 300, damping: 30 }}
             >
               {/* Refined Premium Glow effect behind image */}
-              <div className="absolute -inset-1 rounded-2xl bg-gradient-to-tr from-[#a020f0]/40 to-blue-500/40 opacity-30 blur-2xl group-hover:opacity-60 transition duration-1000"></div>
+              <div className="absolute -inset-1 rounded-2xl bg-gradient-to-tr from-[#0e6b36]/40 to-blue-500/40 opacity-30 blur-2xl group-hover:opacity-60 transition duration-1000"></div>
 
               <div className="relative aspect-[16/11] sm:aspect-[4/3] overflow-hidden rounded-2xl bg-[#060A14] ring-1 ring-white/10 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.8)]">
                 <YouTube
@@ -342,7 +342,7 @@ export function Hero({
 
                 <motion.div variants={floatElementsVariants} animate="animate" className="absolute bottom-5 left-5 flex gap-4">
                   <div className="h-10 w-10 rounded-xl bg-black/40 backdrop-blur-md ring-1 ring-white/10 flex items-center justify-center shadow-lg">
-                    <div className="size-4 rounded-full bg-[#a020f0]/60 ring-2 ring-[#a020f0]"></div>
+                    <div className="size-4 rounded-full bg-[#0e6b36]/60 ring-2 ring-[#0e6b36]"></div>
                   </div>
                   <div className="h-10 w-36 rounded-xl bg-black/40 backdrop-blur-md ring-1 ring-white/10 overflow-hidden relative shadow-lg">
                     <div className="absolute left-0 top-0 bottom-0 w-1/2 bg-white/5 border-r border-white/5"></div>
@@ -369,7 +369,7 @@ export function Hero({
                 prefix: "", value: 10, suffix: "K+", decimals: 0, 
                 label: "Active Users", 
                 icon: "👥", 
-                color: "from-purple-500/20 to-fuchsia-500/20",
+                color: "from-teal-500/20 to-emerald-500/20",
                 glowColor: "shadow-[0_0_20px_rgba(168,85,247,0.3)]"
               },
               { 

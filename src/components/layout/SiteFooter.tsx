@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { BRAND_LOGO_ALT, brandLogoSrc } from "@/lib/brand";
 
 function cx(...parts: Array<string | undefined | false>) {
   return parts.filter(Boolean).join(" ");
@@ -67,8 +68,8 @@ export function SiteFooter() {
             <Link href="/" className="inline-flex items-center gap-2" aria-label="Prime Storm home">
               <span className="relative block size-14">
                 <Image
-                  src="/logo-v2.png"
-                  alt=""
+                  src={brandLogoSrc}
+                  alt={BRAND_LOGO_ALT}
                   fill
                   className="object-contain"
                   sizes="56px"
@@ -84,8 +85,8 @@ export function SiteFooter() {
               target="_blank"
               rel="noopener noreferrer"
               className={cx(
-                "mt-6 flex w-full max-w-sm items-center gap-4 rounded-2xl bg-[#a020f0] px-4 py-3.5",
-                "text-white shadow-lg shadow-[#a020f0]/35 transition hover:brightness-110",
+                "mt-6 flex w-full max-w-sm items-center gap-4 rounded-2xl bg-[#0e6b36] px-4 py-3.5",
+                "text-white shadow-lg shadow-[#0e6b36]/35 transition hover:brightness-110",
               )}
             >
               <IconDiscordMark className="size-8 shrink-0 text-white" />
@@ -112,7 +113,7 @@ export function SiteFooter() {
                 aria-label="YouTube"
                 title="YouTube"
               >
-                <IconYouTube className="size-5 text-[#d8b4fe]" />
+                <IconYouTube className="size-5 text-[#8fd4a8]" />
               </a>
             </div>
           </div>

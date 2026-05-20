@@ -63,7 +63,7 @@ export default async function ProductPage({ params }: Props) {
           <div className="flex flex-col justify-center">
             <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{product.title}</h1>
             <div className="mt-5 flex items-center gap-4">
-              <span className="text-2xl font-semibold text-[#a020f0]">
+              <span className="text-2xl font-semibold text-[#0e6b36]">
                 {product.currency === "USD" ? "$" : ""}
                 {(product.priceCents / 100).toFixed(2)}
               </span>

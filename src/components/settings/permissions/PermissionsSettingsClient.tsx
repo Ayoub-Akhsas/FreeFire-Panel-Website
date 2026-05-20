@@ -58,7 +58,7 @@ function Toggle({
         className={cx(
           "relative h-7 w-12 shrink-0 rounded-full border transition",
           on
-            ? "border-[#a020f0]/50 bg-[#a020f0]/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
+            ? "border-[#0e6b36]/50 bg-[#0e6b36]/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
             : "border-white/15 bg-black/35",
           disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer hover:border-white/25",
         )}
@@ -202,7 +202,7 @@ export function PermissionsSettingsClient() {
     () => (
       <div
         className={cx(
-          "rounded-xl border border-[#a020f0]/25 bg-[#a020f0]/10 px-4 py-3 text-sm text-[#e9d5ff]",
+          "rounded-xl border border-[#0e6b36]/25 bg-[#0e6b36]/10 px-4 py-3 text-sm text-[#b8f0d0]",
           settingsPanelSurfaceClass,
         )}
       >
@@ -287,7 +287,7 @@ export function PermissionsSettingsClient() {
               type="button"
               onClick={() => void handleSave()}
               disabled={saving || !dirty}
-              className="rounded-xl bg-[#a020f0] px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#a020f0]/20 transition hover:bg-[#8b1bd4] disabled:opacity-45"
+              className="rounded-xl bg-[#0e6b36] px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#0e6b36]/20 transition hover:bg-[#0a5529] disabled:opacity-45"
             >
               {saving ? "Saving…" : <><svg className="size-4 mr-1.5 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>Save changes</>}
             </button>
@@ -305,7 +305,7 @@ export function PermissionsSettingsClient() {
                 className={cx(
                   "shrink-0 rounded-xl border px-4 py-2 text-sm font-medium transition",
                   active
-                    ? "border-[#a020f0]/45 bg-[#a020f0]/15 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+                    ? "border-[#0e6b36]/45 bg-[#0e6b36]/15 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
                     : "border-white/10 bg-black/25 text-white/75 hover:border-white/20 hover:text-white",
                 )}
               >

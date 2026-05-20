@@ -52,7 +52,7 @@ function formatDateTime(iso: string) {
 
 function actionBadgeClass(action: string) {
   if (action.startsWith("AUTH_")) {
-    return "bg-violet-500/15 text-violet-200 ring-violet-400/25";
+    return "bg-emerald-500/15 text-emerald-200 ring-emerald-400/25";
   }
   if (action.includes("DELETE")) {
     return "bg-rose-500/15 text-rose-200 ring-rose-400/25";
@@ -179,7 +179,7 @@ export function AuditLogsTable() {
     () =>
       cx(
         "inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ring-1",
-        "bg-[#a020f0]/15 text-violet-100 ring-[#a020f0]/35",
+        "bg-[#0e6b36]/15 text-emerald-100 ring-[#0e6b36]/35",
       ),
     [],
   );
@@ -213,7 +213,7 @@ export function AuditLogsTable() {
               onChange={(e) => setSearchDraft(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && applySearchAndFilters()}
               placeholder="Action, email, entity id…"
-              className="rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-white/35 focus:border-[#a020f0]/45 focus:outline-none focus:ring-2 focus:ring-[#a020f0]/25"
+              className="rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-white/35 focus:border-[#0e6b36]/45 focus:outline-none focus:ring-2 focus:ring-[#0e6b36]/25"
             />
           </label>
           <label className="flex flex-col gap-1.5 text-xs font-medium text-white/55">
@@ -221,7 +221,7 @@ export function AuditLogsTable() {
             <select
               value={actionFilter}
               onChange={(e) => setActionFilter(e.target.value)}
-              className="rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-sm text-white focus:border-[#a020f0]/45 focus:outline-none focus:ring-2 focus:ring-[#a020f0]/25"
+              className="rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-sm text-white focus:border-[#0e6b36]/45 focus:outline-none focus:ring-2 focus:ring-[#0e6b36]/25"
             >
               <option value="">All</option>
               {AUDIT_ACTIONS.map((a) => (
@@ -236,7 +236,7 @@ export function AuditLogsTable() {
             <select
               value={entityTypeFilter}
               onChange={(e) => setEntityTypeFilter(e.target.value)}
-              className="rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-sm text-white focus:border-[#a020f0]/45 focus:outline-none focus:ring-2 focus:ring-[#a020f0]/25"
+              className="rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-sm text-white focus:border-[#0e6b36]/45 focus:outline-none focus:ring-2 focus:ring-[#0e6b36]/25"
             >
               <option value="">All</option>
               {AUDIT_ENTITY_TYPES.map((t) => (
@@ -252,7 +252,7 @@ export function AuditLogsTable() {
               value={actorIdFilter}
               onChange={(e) => setActorIdFilter(e.target.value)}
               placeholder="cuid…"
-              className="rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-white/35 focus:border-[#a020f0]/45 focus:outline-none focus:ring-2 focus:ring-[#a020f0]/25"
+              className="rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-white/35 focus:border-[#0e6b36]/45 focus:outline-none focus:ring-2 focus:ring-[#0e6b36]/25"
             />
           </label>
           <div className="flex flex-col gap-1.5 text-xs font-medium text-white/55">
@@ -262,13 +262,13 @@ export function AuditLogsTable() {
                 type="date"
                 value={from}
                 onChange={(e) => setFrom(e.target.value)}
-                className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black/30 px-2 py-2 text-sm text-white focus:border-[#a020f0]/45 focus:outline-none focus:ring-2 focus:ring-[#a020f0]/25"
+                className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black/30 px-2 py-2 text-sm text-white focus:border-[#0e6b36]/45 focus:outline-none focus:ring-2 focus:ring-[#0e6b36]/25"
               />
               <input
                 type="date"
                 value={to}
                 onChange={(e) => setTo(e.target.value)}
-                className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black/30 px-2 py-2 text-sm text-white focus:border-[#a020f0]/45 focus:outline-none focus:ring-2 focus:ring-[#a020f0]/25"
+                className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black/30 px-2 py-2 text-sm text-white focus:border-[#0e6b36]/45 focus:outline-none focus:ring-2 focus:ring-[#0e6b36]/25"
               />
             </div>
           </div>
@@ -277,7 +277,7 @@ export function AuditLogsTable() {
           <button
             type="button"
             onClick={() => applySearchAndFilters()}
-            className="rounded-xl bg-[#a020f0] px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-[#a020f0]/20 transition hover:bg-[#8b1bd4]"
+            className="rounded-xl bg-[#0e6b36] px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-[#0e6b36]/20 transition hover:bg-[#0a5529]"
           >
             Apply filters
           </button>
@@ -386,7 +386,7 @@ export function AuditLogsTable() {
                             onClick={() => setExpandedId(open ? null : row.id)}
                             className={cx(
                               "inline-flex size-9 items-center justify-center rounded-lg border border-white/10 text-white/65 transition hover:bg-white/10 hover:text-white",
-                              open && "border-[#a020f0]/40 bg-[#a020f0]/10 text-white",
+                              open && "border-[#0e6b36]/40 bg-[#0e6b36]/10 text-white",
                             )}
                             aria-expanded={open}
                             aria-label={open ? "Collapse details" : "Expand details"}

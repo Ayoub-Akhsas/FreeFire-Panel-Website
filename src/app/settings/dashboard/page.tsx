@@ -165,7 +165,7 @@ export default async function SettingsDashboardPage() {
           title="Products added per month"
           subtitle="Last 12 months"
           series={productsSeries}
-          colorClass="bg-[#a020f0]"
+          colorClass="bg-[#0e6b36]"
         />
         <BarChart
           title="Clients who purchased per month"

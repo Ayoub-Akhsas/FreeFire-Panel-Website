@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { BRAND_LOGO_ALT, brandLogoSrc } from "@/lib/brand";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { LoginModal } from "@/components/auth/LoginModal";
@@ -93,7 +94,7 @@ export function TopNav() {
             "rounded-2xl px-4 py-3 sm:px-6 sm:py-3.5",
             "bg-[#050913]/60 ring-1 ring-white/[0.08]",
             "backdrop-blur-xl supports-[backdrop-filter]:bg-[#050913]/50",
-            "shadow-[0_8px_40px_-12px_rgba(0,0,0,0.7),0_0_80px_-30px_rgba(160,32,240,0.12)]",
+            "shadow-[0_8px_40px_-12px_rgba(0,0,0,0.7),0_0_80px_-30px_rgba(14,107,54,0.12)]",
             "transition-colors duration-300",
           )}
         >
@@ -106,8 +107,8 @@ export function TopNav() {
           >
             <span className="relative block size-10 sm:size-12">
               <Image
-                src="/logo-v2.png"
-                alt="Prime Storm"
+                src={brandLogoSrc}
+                alt={BRAND_LOGO_ALT}
                 fill
                 priority
                 className="object-contain"
@@ -139,7 +140,7 @@ export function TopNav() {
                     className={cx(
                       "absolute inset-x-2 -bottom-1.5 h-[2px] rounded-full transition-all duration-300",
                       active
-                        ? "bg-[#a020f0] shadow-[0_0_8px_rgba(160,32,240,0.6)]"
+                        ? "bg-[#0e6b36] shadow-[0_0_8px_rgba(14,107,54,0.6)]"
                         : "scale-x-0 bg-white/40 group-hover:scale-x-100",
                     )}
                   />
@@ -157,7 +158,7 @@ export function TopNav() {
             <button
               type="button"
               onClick={() => downloads.open()}
-              className="hidden sm:inline-flex h-9 items-center justify-center gap-2 rounded-full bg-[#a020f0] px-4 text-sm font-medium text-white shadow-[0_10px_30px_-12px_rgba(160,32,240,0.65)] transition hover:bg-[#b04cff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a020f0]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+              className="hidden sm:inline-flex h-9 items-center justify-center gap-2 rounded-full bg-[#0e6b36] px-4 text-sm font-medium text-white shadow-[0_10px_30px_-12px_rgba(14,107,54,0.65)] transition hover:bg-[#14b34d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e6b36]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
             >
               <IconDownload className="size-4" />
               Download
@@ -170,7 +171,7 @@ export function TopNav() {
               className={cx(
                 "inline-flex size-10 items-center justify-center rounded-xl md:hidden",
                 "text-white/70 transition hover:bg-white/10 hover:text-white",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a020f0]/60",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e6b36]/60",
               )}
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileOpen}
@@ -209,7 +210,7 @@ export function TopNav() {
             "absolute inset-x-3 top-[76px] sm:inset-x-5 sm:top-[84px]",
             "flex flex-col overflow-hidden rounded-2xl",
             "bg-[#0a0f18]/95 ring-1 ring-white/[0.08] backdrop-blur-xl",
-            "shadow-[0_20px_60px_-16px_rgba(0,0,0,0.9),0_0_80px_-30px_rgba(160,32,240,0.15)]",
+            "shadow-[0_20px_60px_-16px_rgba(0,0,0,0.9),0_0_80px_-30px_rgba(14,107,54,0.15)]",
             "transition-all duration-300 ease-out",
             mobileOpen ? "translate-y-0 opacity-100" : "-translate-y-4 opacity-0",
           )}
@@ -225,13 +226,13 @@ export function TopNav() {
                   className={cx(
                     "relative flex items-center gap-3 rounded-xl px-4 py-3.5 text-[15px] font-medium transition-colors",
                     active
-                      ? "bg-[#a020f0]/10 text-white"
+                      ? "bg-[#0e6b36]/10 text-white"
                       : "text-white/65 hover:bg-white/[0.04] hover:text-white",
                   )}
                   aria-current={active ? "page" : undefined}
                 >
                   {active ? (
-                    <span className="absolute left-1.5 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-full bg-[#a020f0] shadow-[0_0_8px_rgba(160,32,240,0.5)]" />
+                    <span className="absolute left-1.5 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-full bg-[#0e6b36] shadow-[0_0_8px_rgba(14,107,54,0.5)]" />
                   ) : null}
                   {item.label}
                 </Link>
@@ -243,7 +244,7 @@ export function TopNav() {
             <button
               type="button"
               onClick={() => downloads.open()}
-              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#a020f0] px-6 text-sm font-medium text-white shadow-[0_10px_30px_-12px_rgba(160,32,240,0.65)] transition hover:bg-[#b04cff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a020f0]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#0e6b36] px-6 text-sm font-medium text-white shadow-[0_10px_30px_-12px_rgba(14,107,54,0.65)] transition hover:bg-[#14b34d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e6b36]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
             >
               <IconDownload className="size-4" />
               Download

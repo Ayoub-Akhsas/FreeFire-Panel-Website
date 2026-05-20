@@ -12,7 +12,7 @@ function CheckIcon(props: React.SVGProps<SVGSVGElement>) {
       aria-hidden="true"
       {...props}
     >
-      <circle cx="12" cy="12" r="10" className="fill-[#a020f0]" />
+      <circle cx="12" cy="12" r="10" className="fill-[#0e6b36]" />
       <path
         d="M8 12.5l2.5 2.5 5-5"
         className="stroke-white"

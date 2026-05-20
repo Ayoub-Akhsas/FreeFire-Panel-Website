@@ -10,13 +10,13 @@ function IconShield(props: React.SVGProps<SVGSVGElement>) {
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
       <path
         d="M12 3l7 3v6c0 4.5-3.2 8.7-7 10-3.8-1.3-7-5.5-7-10V6l7-3Z"
-        className="stroke-[#c084fc]"
+        className="stroke-[#2dd474]"
         strokeWidth="1.75"
         strokeLinejoin="round"
       />
       <path
         d="M9.5 12.5l1.5 1.5 3.5-4"
-        className="stroke-[#c084fc]"
+        className="stroke-[#2dd474]"
         strokeWidth="1.75"
         strokeLinecap="round"
       />
@@ -28,7 +28,7 @@ function IconBolt(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
       <path
-        className="fill-[#c084fc]"
+        className="fill-[#2dd474]"
         d="M14 2 4 14h6l-2 8 12-12h-6l2-8Z"
       />
     </svg>
@@ -56,8 +56,8 @@ const largeFeatureShell = cx(
   "rounded-2xl border border-transparent ring-1 ring-transparent",
   "shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)]",
   "transition duration-300",
-  "hover:border-[#a020f0]/50 hover:ring-[#a020f0]/35",
-  "focus-visible:border-[#a020f0]/50 focus-visible:ring-[#a020f0]/35 focus-visible:outline-none",
+  "hover:border-[#0e6b36]/50 hover:ring-[#0e6b36]/35",
+  "focus-visible:border-[#0e6b36]/50 focus-visible:ring-[#0e6b36]/35 focus-visible:outline-none",
 );
 
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
@@ -70,7 +70,6 @@ export function WhyChooseSection() {
     { src: "/Cihbank.png", alt: "CIH Bank" },
     { src: "/Bmce.png", alt: "BMCE" },
     { src: "/Barid.png", alt: "Barid" },
-    { src: "/Orange.png", alt: "Orange" },
   ] as const;
 
   return (
@@ -105,7 +104,7 @@ export function WhyChooseSection() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-black/20" />
               <div className="relative flex h-full min-h-[280px] flex-col justify-end p-6 sm:p-7 lg:min-h-[420px]">
-                <span className="mb-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-[#a020f0]/25 px-3 py-1 text-xs font-medium text-[#e9d5ff] ring-1 ring-[#a020f0]/45">
+                <span className="mb-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-[#0e6b36]/25 px-3 py-1 text-xs font-medium text-[#b8f0d0] ring-1 ring-[#0e6b36]/45">
                   <span aria-hidden>★</span> Best seller
                 </span>
                 <h3 className="text-2xl font-semibold tracking-tight sm:text-3xl">
@@ -117,7 +116,7 @@ export function WhyChooseSection() {
                 <span
                   className={cx(
                     "mt-5 inline-flex w-fit items-center justify-center rounded-xl px-5 py-2.5 text-sm font-medium",
-                    "bg-gradient-to-r from-[#a020f0] to-[#7c3aed] text-white shadow-lg shadow-[#a020f0]/35",
+                    "bg-gradient-to-r from-[#0a5529] via-[#0e6b36] to-[#14b34d] text-white shadow-lg shadow-[#0e6b36]/35",
                     "ring-1 ring-white/15 transition group-hover:brightness-110",
                   )}
                 >

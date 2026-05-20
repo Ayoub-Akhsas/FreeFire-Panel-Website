@@ -13,7 +13,7 @@ export default function TermsPage() {
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center justify-center rounded-full bg-[#a020f0] px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#a020f0]/20 ring-1 ring-white/10 transition hover:bg-[#8b1bd4] hover:ring-white/20"
+              className="inline-flex items-center justify-center rounded-full bg-[#0e6b36] px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#0e6b36]/20 ring-1 ring-white/10 transition hover:bg-[#0a5529] hover:ring-white/20"
             >
               Export to PDF
             </button>
@@ -50,7 +50,7 @@ export default function TermsPage() {
           </aside>
 
           <article className="min-w-0 rounded-2xl border border-white/12 bg-white/5 p-6 backdrop-blur sm:p-8">
-            <div className="prose prose-invert max-w-none prose-p:text-white/75 prose-li:text-white/75 prose-strong:text-white prose-headings:text-white prose-a:text-[#c084fc]">
+            <div className="prose prose-invert max-w-none prose-p:text-white/75 prose-li:text-white/75 prose-strong:text-white prose-headings:text-white prose-a:text-[#2dd474]">
               <section id="introduction" className="scroll-mt-28">
                 <h2 className="terms-neon text-[1.35em] sm:text-[1.45em]">1. Introduction</h2>
                 <p>

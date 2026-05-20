@@ -18,7 +18,7 @@ function FeatureItem({ children }: { children: React.ReactNode }) {
   return (
     <li className="flex items-start gap-2 text-sm text-white/75">
       <span
-        className="mt-2 inline-block size-1.5 shrink-0 rounded-full bg-[#c084fc] shadow-[0_0_12px_rgba(160,32,240,0.6)]"
+        className="mt-2 inline-block size-1.5 shrink-0 rounded-full bg-[#2dd474] shadow-[0_0_12px_rgba(14,107,54,0.6)]"
         aria-hidden="true"
       />
       <span>{children}</span>
@@ -180,7 +180,7 @@ export function LauncherMenuSection() {
         <div className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.22fr)_minmax(0,0.88fr)] lg:items-start lg:gap-6">
           {/* Left: preview / gallery card — items-start prevents grid stretch matching the tall right column */}
           <ScrollReveal delay={0.1} className={cx("relative h-fit overflow-hidden", glassCard)}>
-            <div className="absolute inset-0 bg-[radial-gradient(900px_circle_at_18%_18%,rgba(160,32,240,0.22),transparent_55%),radial-gradient(900px_circle_at_80%_60%,rgba(56,189,248,0.18),transparent_55%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(900px_circle_at_18%_18%,rgba(14,107,54,0.22),transparent_55%),radial-gradient(900px_circle_at_80%_60%,rgba(56,189,248,0.18),transparent_55%)]" />
             <div className="relative p-1.5 sm:p-2">
               <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-black ring-1 ring-white/5">
                   <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-white/[0.05] via-transparent to-transparent" />
@@ -223,7 +223,7 @@ export function LauncherMenuSection() {
                         "inline-flex size-10 items-center justify-center rounded-full",
                         "bg-black/55 text-white ring-1 ring-white/15 backdrop-blur",
                         "transition hover:bg-black/70 hover:ring-white/25",
-                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a020f0]/60",
+                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e6b36]/60",
                       )}
                       aria-label="Previous screenshot"
                     >
@@ -238,7 +238,7 @@ export function LauncherMenuSection() {
                         "inline-flex size-10 items-center justify-center rounded-full",
                         "bg-black/55 text-white ring-1 ring-white/15 backdrop-blur",
                         "transition hover:bg-black/70 hover:ring-white/25",
-                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a020f0]/60",
+                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e6b36]/60",
                       )}
                       aria-label="Next screenshot"
                     >
@@ -255,7 +255,7 @@ export function LauncherMenuSection() {
 
           {/* Right: menu/features card */}
           <ScrollReveal delay={0.2} className={cx("relative overflow-hidden", glassCard)}>
-            <div className="absolute inset-0 bg-[radial-gradient(900px_circle_at_20%_15%,rgba(56,189,248,0.18),transparent_55%),radial-gradient(900px_circle_at_70%_65%,rgba(160,32,240,0.22),transparent_55%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(900px_circle_at_20%_15%,rgba(56,189,248,0.18),transparent_55%),radial-gradient(900px_circle_at_70%_65%,rgba(14,107,54,0.22),transparent_55%)]" />
             <div className="relative p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
@@ -293,7 +293,7 @@ export function LauncherMenuSection() {
                         onClick={() => toggleAccordion(section.id)}
                         className={cx(
                           "flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left",
-                          "transition-colors hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a020f0]/50 focus-visible:ring-inset",
+                          "transition-colors hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e6b36]/50 focus-visible:ring-inset",
                         )}
                         aria-expanded={isOpen}
                         aria-controls={panelId}
@@ -304,7 +304,7 @@ export function LauncherMenuSection() {
                         </span>
                         <IconChevronDown
                           className={cx(
-                            "size-5 shrink-0 text-[#c084fc] transition-transform duration-300 ease-out",
+                            "size-5 shrink-0 text-[#2dd474] transition-transform duration-300 ease-out",
                             isOpen && "-rotate-180",
                           )}
                         />

@@ -64,12 +64,8 @@ import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
 export function WhyChooseSection() {
   const paymentLogos = [
-    { src: "/Visa.png", alt: "Visa" },
-    { src: "/Mastercard.png", alt: "Mastercard" },
-    { src: "/Crypto.png", alt: "Crypto" },
+    { src: "/Cash_Plus.png", alt: "Cash Plus" },
     { src: "/Cihbank.png", alt: "CIH Bank" },
-    { src: "/Bmce.png", alt: "BMCE" },
-    { src: "/Barid.png", alt: "Barid" },
   ] as const;
 
   return (
@@ -162,15 +158,15 @@ export function WhyChooseSection() {
               <p className="mt-2 max-w-2xl text-sm leading-7 text-white/65">
               You can complete your payment easily and securely using your preferred method, whether national or international.
               </p>
-              <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-4 sm:gap-x-8">
+              <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-4 sm:gap-x-10">
                 {paymentLogos.map((logo) => (
                   <span key={logo.src} className="inline-flex items-center" title={logo.alt}>
                     <Image
                       src={logo.src}
                       alt={logo.alt}
-                      width={160}
+                      width={180}
                       height={56}
-                      className="h-9 w-auto object-contain opacity-100 sm:h-10"
+                      className="h-9 w-auto object-contain sm:h-10"
                     />
                   </span>
                 ))}

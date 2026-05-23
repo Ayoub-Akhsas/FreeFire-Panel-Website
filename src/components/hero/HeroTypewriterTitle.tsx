@@ -1,17 +1,11 @@
 "use client";
 
+import { HERO_HIGHLIGHT_GRADIENT_CLASSES } from "@/lib/heroHighlight";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 function cx(...parts: Array<string | undefined | false>) {
   return parts.filter(Boolean).join(" ");
 }
-
-const HIGHLIGHT_GRADIENT_CLASSES = cx(
-  "inline-block bg-clip-text font-bold text-transparent",
-  "bg-[length:200%_100%]",
-  "bg-[linear-gradient(90deg,#1a8f4a_0%,#2dd474_18%,#b8f0d0_36%,#0e6b36_54%,#8fd4a8_72%,#e8f8ee_88%,#1a8f4a_100%)]",
-  "[animation:hero-highlight-shimmer_7s_linear_infinite]",
-);
 
 type HeroTypewriterTitleProps = {
   title: string;
@@ -103,7 +97,7 @@ export function HeroTypewriterTitle({
     <h1 className={className} aria-label={fullHeadline}>
       <span className="text-white/90">{staticWhite}</span>
       {gradPart ? (
-        <span className={HIGHLIGHT_GRADIENT_CLASSES}>{gradPart}</span>
+        <span className={HERO_HIGHLIGHT_GRADIENT_CLASSES}>{gradPart}</span>
       ) : null}
       {showCaret ? (
         <span

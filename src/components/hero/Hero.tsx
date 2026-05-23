@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import { Button } from "@/components/ui/Button";
-import { motion, useScroll, useTransform, useInView, animate } from "framer-motion";
-import { useRef, useEffect } from "react";
+import { HERO_HIGHLIGHT_GRADIENT_CLASSES } from "@/lib/heroHighlight";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useRef } from "react";
 type HeroProps = {
   title: string;
   highlightText?: string;
@@ -11,7 +12,6 @@ type HeroProps = {
   trustText?: string;
   primaryCta?: { label: string; href: string; target?: string; rel?: string };
   secondaryCta?: { label: string; href: string; target?: string; rel?: string };
-  backgroundImageSrc?: string;
 };
 
 function cx(...parts: Array<string | undefined | false>) {
@@ -57,13 +57,6 @@ function IconFeatures(props: React.SVGProps<SVGSVGElement>) {
   );
 }
 
-
-const HIGHLIGHT_GRADIENT_CLASSES = cx(
-  "inline-block bg-clip-text font-bold text-transparent",
-  "bg-[length:200%_100%]",
-  "bg-[linear-gradient(90deg,#1a8f4a_0%,#2dd474_18%,#b8f0d0_36%,#0e6b36_54%,#8fd4a8_72%,#e8f8ee_88%,#1a8f4a_100%)]",
-  "[animation:hero-highlight-shimmer_7s_linear_infinite]"
-);
 
 // Smoother, more elegant spring transition
 const containerVariants: any = {
@@ -112,38 +105,6 @@ const floatElementsVariants: any = {
   },
 };
 
-function AnimatedCounter({ 
-  value, 
-  suffix = "", 
-  prefix = "", 
-  decimals = 0 
-}: { 
-  value: number; 
-  suffix?: string; 
-  prefix?: string; 
-  decimals?: number; 
-}) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-50px" });
-
-  useEffect(() => {
-    if (inView && ref.current) {
-      const controls = animate(0, value, {
-        duration: 2.5,
-        ease: [0.16, 1, 0.3, 1],
-        onUpdate: (v) => {
-          if (ref.current) {
-            ref.current.textContent = prefix + (decimals > 0 ? v.toFixed(decimals) : Math.round(v)) + suffix;
-          }
-        },
-      });
-      return () => controls.stop();
-    }
-  }, [inView, value, prefix, suffix, decimals]);
-
-  return <span ref={ref}>{prefix}0{suffix}</span>;
-}
-
 export function Hero({
   title,
   highlightText = "",
@@ -159,7 +120,6 @@ export function Hero({
     label: "View Features",
     href: "#features",
   },
-  backgroundImageSrc,
 }: HeroProps) {
   const containerRef = useRef(null);
   const { scrollYProgress } = useScroll({
@@ -169,85 +129,57 @@ export function Hero({
 
   // Subtle parallax mapping
   const imageY = useTransform(scrollYProgress, [0, 1], [0, 80]);
-  const statsY = useTransform(scrollYProgress, [0, 1], [0, -40]);
 
   return (
     <section
       ref={containerRef}
-      className="relative isolate min-h-[90vh] overflow-hidden text-white flex flex-col justify-center pt-24 pb-16 lg:pt-32 lg:pb-24"
+      className="relative flex shrink-0 flex-col overflow-hidden bg-transparent text-white"
     >
-      {/* Background */}
-      <div className="absolute inset-0 -z-10 bg-[#02050a]">
-        {backgroundImageSrc ? (
-          <Image
-            src={backgroundImageSrc}
-            alt=""
-            fill
-            priority
-            unoptimized
-            className="object-cover object-[62%_22%] opacity-[0.15] mix-blend-screen"
-          />
-        ) : null}
-
-        <div className="absolute inset-0 bg-gradient-to-b from-[#050914]/80 via-[#02050a]/95 to-[#02050a]" />
-
-        {/* Subtle blurred background glow - Refined */}
-        <div
-          className={cx(
-            "pointer-events-none absolute left-[15%] top-[10%] h-[50rem] w-[50rem] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[180px] opacity-20",
-            "bg-[#0e6b36]"
-          )}
-          aria-hidden="true"
-        />
-        <div
-          className={cx(
-            "pointer-events-none absolute right-[10%] bottom-[10%] h-[40rem] w-[40rem] translate-x-1/2 translate-y-1/2 rounded-full blur-[160px] opacity-15",
-            "bg-blue-600/50"
-          )}
-          aria-hidden="true"
-        />
-      </div>
-
-      {/* Main Content Grid */}
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="lg:grid lg:grid-cols-12 lg:gap-16 items-center">
+      {/* Hero two-column layout (text + GIF only) */}
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pt-20 sm:px-6 sm:pt-[5.25rem] lg:px-8 lg:pt-24">
+        <div className="lg:grid lg:grid-cols-12 lg:items-center lg:gap-12 xl:gap-16">
 
           {/* Left Column (Text & Buttons) */}
           <motion.div
-            className="lg:col-span-6 flex flex-col items-center text-center lg:items-start lg:text-left pt-6 lg:pt-0"
+            className="flex flex-col items-center space-y-6 text-center sm:space-y-7 lg:col-span-6 lg:items-start lg:text-left lg:space-y-8"
             variants={containerVariants}
             initial="hidden"
             animate="visible"
           >
-            <motion.div variants={itemVariants} className="inline-flex items-center gap-3 rounded-full bg-white/5 px-4 py-2 ring-1 ring-white/10 backdrop-blur-md mb-8 sm:mb-10">
-              <span className="inline-flex size-5 items-center justify-center rounded-full bg-emerald-400/15 ring-1 ring-emerald-300/30">
-                <span className="size-2 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,1)]" />
-              </span>
-              <span className="text-[11px] sm:text-xs font-semibold tracking-[0.2em] text-white/90 uppercase">
-                {trustText}
-              </span>
-            </motion.div>
+            <div className="mt-1 flex w-full flex-col items-center gap-4 text-center sm:mt-2 lg:items-start lg:text-left">
+              <motion.div
+                variants={itemVariants}
+                className="inline-flex w-fit items-center gap-3 rounded-full bg-white/5 px-4 py-2 ring-1 ring-white/10 backdrop-blur-md"
+              >
+                <span className="inline-flex size-5 items-center justify-center rounded-full bg-emerald-400/15 ring-1 ring-emerald-300/30">
+                  <span className="size-2 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,1)]" />
+                </span>
+                <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/90 sm:text-xs">
+                  {trustText}
+                </span>
+              </motion.div>
 
-            <motion.h1
-              variants={itemVariants}
-              className="text-balance text-[2.5rem] font-bold leading-[1.15] tracking-tight sm:text-[3.5rem] lg:text-[4.25rem]"
-            >
-              <span className="text-white">{title}</span>{" "}
-              {highlightText ? (
-                <span className={HIGHLIGHT_GRADIENT_CLASSES}>{highlightText}</span>
-              ) : null}
-            </motion.h1>
+              <motion.h1
+                variants={itemVariants}
+                className="text-balance text-[2.5rem] font-bold leading-[1.15] tracking-tight sm:text-[3.5rem] lg:text-[4.25rem]"
+              >
+                <span className="text-white">{title}</span>{" "}
+                {highlightText ? (
+                  <span className={HERO_HIGHLIGHT_GRADIENT_CLASSES}>{highlightText}</span>
+                ) : null}
+              </motion.h1>
+            </div>
 
             <motion.p
               variants={itemVariants}
-              className="mt-8 max-w-xl text-pretty text-[17px] leading-relaxed text-white/60 sm:text-lg sm:leading-[1.8] font-medium"
+              className="max-w-xl text-pretty text-[17px] font-medium leading-relaxed text-white/60 sm:text-lg sm:leading-[1.8]"
             >
               {subtitle}
             </motion.p>
 
             <motion.div
               variants={itemVariants}
-              className="mt-12 flex w-full flex-col sm:flex-row gap-5 justify-center lg:justify-start"
+              className="flex w-full flex-col justify-center gap-4 sm:flex-row sm:gap-5 lg:justify-start"
             >
               <Button
                 href={primaryCta.href}
@@ -277,22 +209,11 @@ export function Hero({
                 </span>
               </Button>
             </motion.div>
-
-            <motion.div variants={itemVariants} className="mt-10 flex items-center justify-center lg:justify-start gap-8 text-sm text-white/40 font-medium">
-              <div className="flex items-center gap-2">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="size-[14px] text-emerald-400"><path d="M20 6L9 17l-5-5" /></svg>
-                Safe & Secure
-              </div>
-              <div className="flex items-center gap-2">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="size-[14px] text-emerald-400"><path d="M20 6L9 17l-5-5" /></svg>
-                Fast Delivery
-              </div>
-            </motion.div>
           </motion.div>
 
           {/* Right Column (Visual Container) */}
           <motion.div
-            className="lg:col-span-6 mt-20 lg:mt-0 relative w-full max-w-[90%] mx-auto lg:max-w-none perspective-[1200px]"
+            className="relative mx-auto mt-10 w-full max-w-[90%] perspective-[1200px] sm:mt-12 lg:col-span-6 lg:mt-0 lg:max-w-none"
             initial={{ opacity: 0, x: 30 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 1.2, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
@@ -344,88 +265,6 @@ export function Hero({
             </motion.div>
           </motion.div>
         </div>
-
-        {/* Stats Section under Hero */}
-        <motion.div
-          className="mt-24 lg:mt-32 w-full relative z-10"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-50px" }}
-          variants={containerVariants}
-          style={{ y: statsY }}
-        >
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              { 
-                id: "users", 
-                prefix: "", value: 10, suffix: "K+", decimals: 0, 
-                label: "Active Users", 
-                icon: "👥", 
-                color: "from-teal-500/20 to-emerald-500/20",
-                glowColor: "shadow-[0_0_20px_rgba(168,85,247,0.3)]"
-              },
-              { 
-                id: "uptime", 
-                prefix: "", value: 99.9, suffix: "%", decimals: 1, 
-                label: "Uptime", 
-                icon: "⚡", 
-                color: "from-amber-500/20 to-yellow-500/20",
-                glowColor: "shadow-[0_0_20px_rgba(245,158,11,0.3)]"
-              },
-              { 
-                id: "performance", 
-                prefix: "<", value: 5, suffix: "ms", decimals: 0, 
-                label: "Performance", 
-                icon: "🚀", 
-                color: "from-blue-500/20 to-cyan-500/20",
-                glowColor: "shadow-[0_0_20px_rgba(59,130,246,0.3)]"
-              },
-              { 
-                id: "experience", 
-                prefix: "", value: 5, suffix: "+", decimals: 0, 
-                label: "Years Experience", 
-                icon: "🏆", 
-                color: "from-emerald-500/20 to-green-500/20",
-                glowColor: "shadow-[0_0_20px_rgba(16,185,129,0.3)]"
-              },
-            ].map((s, index) => (
-              <motion.div
-                key={s.id}
-                variants={itemVariants}
-                whileHover="hover"
-                className="relative group flex flex-col items-center justify-center p-8 text-center rounded-3xl bg-[#02050a]/40 backdrop-blur-xl border border-white/5 transition-all duration-500 hover:-translate-y-1 hover:scale-[1.03] hover:border-white/20 hover:bg-white/[0.03] hover:shadow-[0_8px_30px_rgb(255,255,255,0.04)] overflow-hidden"
-              >
-                {/* Inner Glow on Hover */}
-                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-gradient-to-b from-white/[0.08] to-transparent pointer-events-none" />
-                
-                <motion.div 
-                  variants={{ hover: { scale: 1.1, y: -2 } }}
-                  className={cx(
-                    "mb-5 flex size-14 items-center justify-center rounded-2xl bg-gradient-to-br ring-1 ring-white/10 shadow-inner transition-all duration-500 group-hover:ring-white/20",
-                    s.color,
-                    "group-hover:" + s.glowColor
-                  )}
-                >
-                  <motion.span 
-                    animate={{ y: [0, -3, 0] }} 
-                    transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", delay: index * 0.4 }}
-                    className="text-2xl drop-shadow-md"
-                  >
-                    {s.icon}
-                  </motion.span>
-                </motion.div>
-                
-                <div className="text-3xl sm:text-4xl font-bold tracking-tight text-white drop-shadow-sm">
-                  <AnimatedCounter value={s.value} prefix={s.prefix} suffix={s.suffix} decimals={s.decimals} />
-                </div>
-                
-                <div className="mt-3 text-sm sm:text-base font-medium text-white/50 group-hover:text-white/70 transition-colors">
-                  {s.label}
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </motion.div>
       </div>
     </section>
   );

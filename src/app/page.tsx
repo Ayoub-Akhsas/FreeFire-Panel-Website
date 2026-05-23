@@ -1,16 +1,37 @@
+import { preload } from "react-dom";
+import dynamic from "next/dynamic";
 import { Hero } from "@/components/hero/Hero";
 import { HeroViewport } from "@/components/hero/HeroViewport";
 import { StatsCounterSection } from "@/components/home/StatsCounterSection";
-import { FeaturesInfoSection } from "@/components/home/FeaturesInfoSection";
-import { PanelPreviewSection } from "@/components/home/PanelPreviewSection";
-import { TrendingProducts } from "@/components/home/TrendingProducts";
-import { WhyChooseSection } from "@/components/home/WhyChooseSection";
-import { ReviewsMarquee } from "@/components/home/ReviewsMarquee";
 import { UnifiedPageBackground } from "@/components/home/UnifiedPageBackground";
+import { HERO_LCP_POSTER_SRC } from "@/lib/performance";
 
-export const dynamic = "force-dynamic";
+const TrendingProducts = dynamic(() =>
+  import("@/components/home/TrendingProducts").then((mod) => mod.TrendingProducts),
+);
+
+const PanelPreviewSection = dynamic(() =>
+  import("@/components/home/PanelPreviewSection").then((mod) => mod.PanelPreviewSection),
+);
+
+const FeaturesInfoSection = dynamic(() =>
+  import("@/components/home/FeaturesInfoSection").then((mod) => mod.FeaturesInfoSection),
+);
+
+const WhyChooseSection = dynamic(() =>
+  import("@/components/home/WhyChooseSection").then((mod) => mod.WhyChooseSection),
+);
+
+const ReviewsMarquee = dynamic(() =>
+  import("@/components/home/ReviewsMarquee").then((mod) => mod.ReviewsMarquee),
+);
 
 export default function Home() {
+  preload(HERO_LCP_POSTER_SRC, {
+    as: "image",
+    fetchPriority: "high",
+  });
+
   return (
     <main className="relative isolate overflow-x-hidden text-white">
       <UnifiedPageBackground />

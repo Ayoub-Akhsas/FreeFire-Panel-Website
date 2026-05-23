@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { Button } from "@/components/ui/Button";
+import { HeroPanelMedia } from "@/components/hero/HeroPanelMedia";
 import { HERO_HIGHLIGHT_GRADIENT_CLASSES } from "@/lib/heroHighlight";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
@@ -143,7 +143,7 @@ export function Hero({
           <motion.div
             className="flex flex-col items-center space-y-6 text-center sm:space-y-7 lg:col-span-6 lg:items-start lg:text-left lg:space-y-8"
             variants={containerVariants}
-            initial="hidden"
+            initial={false}
             animate="visible"
           >
             <div className="mt-1 flex w-full flex-col items-center gap-4 text-center sm:mt-2 lg:items-start lg:text-left">
@@ -214,7 +214,7 @@ export function Hero({
           {/* Right Column (Visual Container) */}
           <motion.div
             className="relative mx-auto mt-10 w-full max-w-[90%] perspective-[1200px] sm:mt-12 lg:col-span-6 lg:mt-0 lg:max-w-none"
-            initial={{ opacity: 0, x: 30 }}
+            initial={false}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 1.2, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
             style={{ y: imageY }}
@@ -226,39 +226,36 @@ export function Hero({
               whileHover={{ rotateY: -5, rotateX: 2, scale: 1.02 }}
               transition={{ type: "spring", stiffness: 300, damping: 30 }}
             >
-              {/* Refined Premium Glow effect behind image */}
-              <div className="absolute -inset-1 rounded-2xl bg-gradient-to-tr from-[#0e6b36]/40 to-blue-500/40 opacity-30 blur-2xl group-hover:opacity-60 transition duration-1000"></div>
+              <div className="relative">
+                <div className="absolute -inset-1 rounded-2xl bg-gradient-to-tr from-[#0e6b36]/40 to-blue-500/40 opacity-30 blur-2xl transition duration-1000 group-hover:opacity-60" />
 
-              <div className="relative aspect-[16/11] sm:aspect-[4/3] overflow-hidden rounded-2xl bg-[#060A14] ring-1 ring-white/10 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.8)]">
-                <Image
-                  src="/panneltest.gif"
-                  alt="Prime Storm panel preview"
-                  fill
-                  className="z-20 object-cover"
-                  sizes="(max-width: 1024px) 90vw, 50vw"
-                  unoptimized
-                  priority
-                />
+                <HeroPanelMedia />
 
-                {/* Overlay gradient for depth */}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#02050a]/90 via-black/20 to-transparent pointer-events-none z-10" />
+                <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-[#02050a]/90 via-black/20 to-transparent" />
 
-                {/* Parallax UI elements */}
-                <motion.div variants={floatElementsVariants} animate="animate" className="absolute top-4 left-4 right-4 flex items-center justify-between pointer-events-none z-30">
-                  <div className="flex gap-2 p-2 rounded-full bg-black/40 backdrop-blur-md ring-1 ring-white/10">
-                    <div className="size-2.5 rounded-full bg-[#FF5F56] shadow-[0_0_8px_rgba(255,95,86,0.6)]"></div>
-                    <div className="size-2.5 rounded-full bg-[#FFBD2E] shadow-[0_0_8px_rgba(255,189,46,0.6)]"></div>
-                    <div className="size-2.5 rounded-full bg-[#27C93F] shadow-[0_0_8px_rgba(39,201,63,0.6)]"></div>
+                <motion.div
+                  variants={floatElementsVariants}
+                  animate="animate"
+                  className="pointer-events-none absolute top-4 right-4 left-4 z-30 flex items-center justify-between"
+                >
+                  <div className="flex gap-2 rounded-full bg-black/40 p-2 ring-1 ring-white/10 backdrop-blur-md">
+                    <div className="size-2.5 rounded-full bg-[#FF5F56] shadow-[0_0_8px_rgba(255,95,86,0.6)]" />
+                    <div className="size-2.5 rounded-full bg-[#FFBD2E] shadow-[0_0_8px_rgba(255,189,46,0.6)]" />
+                    <div className="size-2.5 rounded-full bg-[#27C93F] shadow-[0_0_8px_rgba(39,201,63,0.6)]" />
                   </div>
-                  <div className="h-2 w-20 rounded-full bg-white/20 backdrop-blur-md ring-1 ring-white/10"></div>
+                  <div className="h-2 w-20 rounded-full bg-white/20 ring-1 ring-white/10 backdrop-blur-md" />
                 </motion.div>
 
-                <motion.div variants={floatElementsVariants} animate="animate" className="absolute bottom-5 left-5 flex gap-4">
-                  <div className="h-10 w-10 rounded-xl bg-black/40 backdrop-blur-md ring-1 ring-white/10 flex items-center justify-center shadow-lg">
-                    <div className="size-4 rounded-full bg-[#0e6b36]/60 ring-2 ring-[#0e6b36]"></div>
+                <motion.div
+                  variants={floatElementsVariants}
+                  animate="animate"
+                  className="pointer-events-none absolute bottom-5 left-5 z-30 flex gap-4"
+                >
+                  <div className="flex size-10 items-center justify-center rounded-xl bg-black/40 shadow-lg ring-1 ring-white/10 backdrop-blur-md">
+                    <div className="size-4 rounded-full bg-[#0e6b36]/60 ring-2 ring-[#0e6b36]" />
                   </div>
-                  <div className="h-10 w-36 rounded-xl bg-black/40 backdrop-blur-md ring-1 ring-white/10 overflow-hidden relative shadow-lg">
-                    <div className="absolute left-0 top-0 bottom-0 w-1/2 bg-white/5 border-r border-white/5"></div>
+                  <div className="relative h-10 w-36 overflow-hidden rounded-xl bg-black/40 shadow-lg ring-1 ring-white/10 backdrop-blur-md">
+                    <div className="absolute top-0 bottom-0 left-0 w-1/2 border-r border-white/5 bg-white/5" />
                   </div>
                 </motion.div>
               </div>

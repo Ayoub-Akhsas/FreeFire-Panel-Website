@@ -4,11 +4,10 @@ import { TopNav } from "@/components/hero/TopNav";
 import { ConditionalSiteFooter } from "@/components/layout/ConditionalSiteFooter";
 import fs from "node:fs";
 import path from "node:path";
-import { LiveSupportFab } from "@/components/support/LiveSupportFab";
+import { DeferredAnalytics } from "@/components/layout/DeferredAnalytics";
+import { DeferredLiveSupportFab } from "@/components/layout/DeferredLiveSupportFab";
 import { getSessionUser } from "@/lib/sessionUser";
 import { hasPermission } from "@/lib/rbacShared";
-import { Analytics } from "@vercel/analytics/react";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 import { DownloadCenterProvider } from "@/components/downloads/DownloadCenterProvider";
 import { brandFaviconSrc, brandLogoSrc } from "@/lib/brand";
 
@@ -56,9 +55,8 @@ export default async function RootLayout({
           <TopNav />
           <div className="flex min-h-0 flex-1 flex-col">{children}</div>
           <ConditionalSiteFooter />
-          {hideSupportFab ? null : <LiveSupportFab openTicketHref={openTicketHref} />}
-          <Analytics />
-          <SpeedInsights />
+          {hideSupportFab ? null : <DeferredLiveSupportFab openTicketHref={openTicketHref} />}
+          <DeferredAnalytics />
         </DownloadCenterProvider>
       </body>
     </html>

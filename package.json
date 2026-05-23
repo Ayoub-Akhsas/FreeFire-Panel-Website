@@ -12,7 +12,8 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:studio": "prisma studio",
     "db:seed": "prisma db seed",
-    "sync:logo": "node scripts/sync-logo.mjs"
+    "sync:logo": "node scripts/sync-logo.mjs",
+    "optimize:hero": "node scripts/optimize-hero-assets.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.19.2",
@@ -41,6 +42,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.1",
+    "sharp": "^0.34.5",
     "tailwindcss": "^4",
     "tsx": "^4.21.0",
     "typescript": "^5"

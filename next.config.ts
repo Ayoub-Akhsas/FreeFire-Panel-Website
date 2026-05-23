@@ -24,6 +24,7 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
+    formats: ["image/avif", "image/webp"],
     // Catch-all for every file under /public (root + subdirs).
     // Omit `search` so any cache-buster (?v=...) is allowed on all local images.
     localPatterns: [{ pathname: "/**" }],

@@ -22,8 +22,7 @@ export function HeroViewport({ backgroundImageSrc, children }: HeroViewportProps
             src={backgroundImageSrc}
             alt=""
             fill
-            priority
-            unoptimized
+            sizes="100vw"
             className="object-cover object-[62%_22%] opacity-[0.15] mix-blend-screen"
           />
         ) : null}

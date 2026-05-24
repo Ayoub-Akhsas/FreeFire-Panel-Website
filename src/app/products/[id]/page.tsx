@@ -2,7 +2,11 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import type { Metadata } from "next";
 import { Button } from "@/components/ui/Button";
-import Image from "next/image";
+import { PageAmbientShell, glassCard } from "@/components/layout/PageAmbientShell";
+
+function cx(...parts: Array<string | undefined | false>) {
+  return parts.filter(Boolean).join(" ");
+}
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -41,11 +45,10 @@ export default async function ProductPage({ params }: Props) {
   }
 
   return (
-    <main className="min-h-screen bg-[#050913] text-white">
+    <PageAmbientShell>
       <div className="mx-auto w-full max-w-6xl px-4 pb-16 pt-24 sm:px-6 sm:pt-28">
-        <div className="grid grid-cols-1 gap-12 md:grid-cols-2">
-          {/* Image Section */}
-          <div className="flex min-h-[300px] items-center justify-center rounded-2xl border border-white/10 bg-white/5 p-8 backdrop-blur">
+        <div className="grid grid-cols-1 gap-12 bg-transparent md:grid-cols-2">
+          <div className={cx(glassCard, "flex min-h-[300px] items-center justify-center p-8")}>
             {product.imageUrl ? (
               <img
                 src={product.imageUrl}
@@ -59,8 +62,7 @@ export default async function ProductPage({ params }: Props) {
             )}
           </div>
 
-          {/* Details Section */}
-          <div className="flex flex-col justify-center">
+          <div className="flex flex-col justify-center bg-transparent">
             <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{product.title}</h1>
             <div className="mt-5 flex items-center gap-4">
               <span className="text-2xl font-semibold text-[#0e6b36]">
@@ -102,6 +104,6 @@ export default async function ProductPage({ params }: Props) {
           </div>
         </div>
       </div>
-    </main>
+    </PageAmbientShell>
   );
 }

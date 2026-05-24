@@ -55,7 +55,7 @@ export async function TrendingProducts() {
   });
 
   return (
-    <section className="relative text-white border-y border-white/5 bg-[#02050a] py-20 sm:py-28 overflow-hidden">
+    <section className="relative z-10 bg-transparent py-20 text-white sm:py-28">
       <div className="mx-auto w-full max-w-[1400px]">
         <ScrollReveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 px-4 sm:px-6 lg:px-8 mb-12 sm:mb-16">
           <div className="flex flex-col text-left">

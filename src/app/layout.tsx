@@ -48,12 +48,12 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className="h-full antialiased"
+      className="min-h-dvh bg-[#050505] antialiased"
     >
-      <body className="flex min-h-full flex-col bg-[#050913]">
+      <body className="flex min-h-dvh flex-col bg-[#050505] text-white">
         <DownloadCenterProvider>
           <TopNav />
-          <div className="flex min-h-0 flex-1 flex-col">{children}</div>
+          <div className="flex min-h-0 w-full flex-1 flex-col">{children}</div>
           <ConditionalSiteFooter />
           {hideSupportFab ? null : <DeferredLiveSupportFab openTicketHref={openTicketHref} />}
           <DeferredAnalytics />

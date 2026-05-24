@@ -306,9 +306,12 @@ export function PanelPreviewSection() {
   };
 
   return (
-    <section className="relative text-white" aria-label="Panel preview demo">
+    <section
+      className="relative z-10 overflow-hidden bg-transparent pt-16 text-white sm:pt-20"
+      aria-label="Panel preview demo"
+    >
       <div className="mx-auto w-full max-w-6xl px-4 pb-20 sm:px-6">
-        <ScrollReveal className="mx-auto max-w-3xl text-center">
+        <ScrollReveal className="mx-auto max-w-3xl px-2 py-8 text-center sm:py-10">
           <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
             PANEL <span className="text-white/60">PREVIEW</span>
           </h2>
@@ -317,7 +320,7 @@ export function PanelPreviewSection() {
           </p>
         </ScrollReveal>
 
-        <ScrollReveal delay={0.15} className="mt-10 flex justify-center">
+        <ScrollReveal delay={0.15} className="mt-12 flex justify-center sm:mt-14">
           <div
             className={cx(
               "w-full max-w-[920px] overflow-hidden rounded-xl",

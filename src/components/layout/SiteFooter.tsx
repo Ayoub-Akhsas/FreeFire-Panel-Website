@@ -61,8 +61,8 @@ const legal = [
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-white/10 bg-[#020308] text-white">
-      <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 lg:py-16">
+    <footer className="relative z-10 mt-auto w-full bg-transparent text-white">
+      <div className="mx-auto w-full max-w-6xl px-4 pb-12 pt-10 sm:px-6 sm:pt-12 sm:pb-14 lg:pb-16">
         <div className="flex flex-col gap-12 lg:flex-row lg:gap-16">
           <div className="max-w-md shrink-0">
             <Link href="/" className="inline-flex items-center gap-2" aria-label="Prime Storm home">
@@ -192,7 +192,7 @@ export function SiteFooter() {
         </div>
       </div>
 
-      <div className="border-t border-white/10">
+      <div className="relative w-full border-t border-white/[0.06] bg-transparent pb-[env(safe-area-inset-bottom,0px)]">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="flex items-center gap-2 text-sm text-white/70">
             <span className="size-2 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]" />

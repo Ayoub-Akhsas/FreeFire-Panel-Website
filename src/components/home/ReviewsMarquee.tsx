@@ -114,8 +114,8 @@ export function ReviewsMarquee() {
   const duplicated = [...reviews, ...reviews];
 
   return (
-    <section className="relative py-16 text-white sm:py-20">
-      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+    <section className="relative z-10 overflow-hidden bg-transparent pt-16 text-white sm:pt-20">
+      <div className="relative z-10 mx-auto w-full max-w-6xl px-4 sm:px-6">
         <ScrollReveal className="mx-auto max-w-3xl text-center">
           <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
             Reviews
@@ -126,9 +126,9 @@ export function ReviewsMarquee() {
         </ScrollReveal>
       </div>
 
-      <ScrollReveal delay={0.2} className="group relative mt-10 overflow-hidden">
-        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-20 bg-gradient-to-r from-black/55 to-transparent" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-20 bg-gradient-to-l from-black/55 to-transparent" />
+      <ScrollReveal delay={0.2} className="group relative mt-10 overflow-hidden pb-8 sm:pb-10">
+        <div className="pointer-events-none absolute inset-y-0 left-0 z-20 w-20 bg-gradient-to-r from-[#050505] to-transparent" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 z-20 w-20 bg-gradient-to-l from-[#050505] to-transparent" />
 
         <div
           className={cx(

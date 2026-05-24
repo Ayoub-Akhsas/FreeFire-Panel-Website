@@ -92,8 +92,8 @@ export function TopNav() {
           className={cx(
             "pointer-events-auto mx-auto flex w-full max-w-6xl items-center justify-between",
             "rounded-2xl px-4 py-3 sm:px-6 sm:py-3.5",
-            "bg-[#050913]/60 ring-1 ring-white/[0.08]",
-            "backdrop-blur-xl supports-[backdrop-filter]:bg-[#050913]/50",
+            "bg-[#050505]/40 ring-1 ring-white/[0.08]",
+            "backdrop-blur-md supports-[backdrop-filter]:bg-[#050505]/30",
             "shadow-[0_8px_40px_-12px_rgba(0,0,0,0.7),0_0_80px_-30px_rgba(14,107,54,0.12)]",
             "transition-colors duration-300",
           )}

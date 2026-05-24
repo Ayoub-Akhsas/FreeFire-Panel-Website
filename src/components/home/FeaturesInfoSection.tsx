@@ -48,8 +48,8 @@ const whyItems = [
 
 export function FeaturesInfoSection() {
   return (
-    <section className="relative text-white">
-      <div className="relative mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 lg:py-24">
+    <section id="features" className="relative z-10 bg-transparent text-white">
+      <div className="relative z-10 mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 lg:py-24">
         <div className="grid gap-12 lg:grid-cols-5 lg:gap-14 lg:items-start">
           <ScrollReveal className="lg:col-span-3">
             <h2 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">

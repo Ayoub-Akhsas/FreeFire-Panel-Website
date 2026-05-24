@@ -1,4 +1,9 @@
 import Image from "next/image";
+import { glassCard } from "@/components/layout/PageAmbientShell";
+
+function cx(...parts: Array<string | undefined | false>) {
+  return parts.filter(Boolean).join(" ");
+}
 
 export type ProductCardModel = {
   id: string;
@@ -27,7 +32,14 @@ function formatPrice(cents: number, currency: string) {
 export function ProductCard({ product }: { product: ProductCardModel }) {
   const inStock = product.stockQty > 0 && product.stockStatus === "IN_STOCK";
   return (
-    <article className="group relative overflow-hidden rounded-2xl bg-white/5 ring-1 ring-white/10 backdrop-blur transition hover:ring-white/20">
+    <article
+      className={cx(
+        glassCard,
+        "group relative overflow-hidden transition duration-300",
+        "hover:border-emerald-400/20 hover:bg-white/[0.05]",
+        "hover:shadow-[0_24px_60px_-30px_rgba(14,107,54,0.35),inset_0_1px_0_rgba(255,255,255,0.08)]",
+      )}
+    >
       <div className="relative aspect-[16/10] overflow-hidden">
         <Image
           src={

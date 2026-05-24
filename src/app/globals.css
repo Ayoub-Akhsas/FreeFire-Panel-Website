@@ -41,13 +41,15 @@
 }
 
 body {
-  background: var(--background);
+  background-color: #050505;
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
   overflow-x: hidden;
 }
 
 html {
+  background-color: #050505;
+  min-height: 100%;
   overflow-x: hidden;
 }
 

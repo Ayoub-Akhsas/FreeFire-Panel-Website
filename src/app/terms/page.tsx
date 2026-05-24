@@ -1,10 +1,16 @@
 "use client";
 
+import { PageAmbientShell, glassCard } from "@/components/layout/PageAmbientShell";
+
+function cx(...parts: Array<string | undefined | false>) {
+  return parts.filter(Boolean).join(" ");
+}
+
 export default function TermsPage() {
   return (
-    <main className="min-h-screen bg-[#050913] text-white">
+    <PageAmbientShell>
       <div className="mx-auto w-full max-w-6xl px-4 pb-16 pt-24 sm:px-6 sm:pt-28">
-        <div className="mx-auto max-w-3xl text-center">
+        <section className="mx-auto max-w-3xl bg-transparent text-center">
           <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Terms and Conditions</h1>
           <p className="mt-3 text-sm leading-7 text-white/65 sm:text-base sm:leading-8">
             Please read these terms carefully before using Prime Storm.
@@ -18,11 +24,11 @@ export default function TermsPage() {
               Export to PDF
             </button>
           </div>
-        </div>
+        </section>
 
-        <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[280px_1fr] lg:gap-10">
+        <div className="mt-10 grid grid-cols-1 gap-6 bg-transparent lg:grid-cols-[280px_1fr] lg:gap-10">
           <aside className="terms-print-hidden lg:sticky lg:top-24">
-            <div className="rounded-2xl border border-white/12 bg-white/5 p-4 backdrop-blur">
+            <div className={cx(glassCard, "p-4")}>
               <p className="text-[11px] font-semibold uppercase tracking-wider text-white/45">Sections</p>
               <nav className="mt-3 grid gap-1" aria-label="Terms sections">
                 {[
@@ -49,7 +55,7 @@ export default function TermsPage() {
             </div>
           </aside>
 
-          <article className="min-w-0 rounded-2xl border border-white/12 bg-white/5 p-6 backdrop-blur sm:p-8">
+          <article className={cx(glassCard, "min-w-0 p-6 sm:p-8")}>
             <div className="prose prose-invert max-w-none prose-p:text-white/75 prose-li:text-white/75 prose-strong:text-white prose-headings:text-white prose-a:text-[#2dd474]">
               <section id="introduction" className="scroll-mt-28">
                 <h2 className="terms-neon text-[1.35em] sm:text-[1.45em]">1. Introduction</h2>
@@ -243,7 +249,7 @@ export default function TermsPage() {
           }
         }
       `}</style>
-    </main>
+    </PageAmbientShell>
   );
 }
 

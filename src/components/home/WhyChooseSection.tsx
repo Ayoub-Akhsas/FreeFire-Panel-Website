@@ -69,8 +69,8 @@ export function WhyChooseSection() {
   ] as const;
 
   return (
-    <section className="relative text-white">
-      <div className="relative mx-auto w-full max-w-6xl px-4 pb-24 pt-8 sm:px-6 sm:pb-28 sm:pt-12">
+    <section className="relative z-10 bg-transparent text-white">
+      <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-24 pt-8 sm:px-6 sm:pb-28 sm:pt-12">
         <ScrollReveal className="mx-auto max-w-3xl text-center">
           <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
             Why choose Prime Storm?

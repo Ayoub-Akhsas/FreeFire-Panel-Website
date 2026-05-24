@@ -1,4 +1,4 @@
-import { UnifiedPageBackground } from "@/components/home/UnifiedPageBackground";
+import { PageAmbientShell, glassCard } from "@/components/layout/PageAmbientShell";
 import { Button } from "@/components/ui/Button";
 import type { Metadata } from "next";
 
@@ -32,19 +32,20 @@ function CheckIcon() {
   );
 }
 
-const inputClass =
-  "w-full rounded-full border border-white/12 bg-white/5 px-4 py-3 text-sm text-white/90 placeholder:text-white/40 ring-1 ring-transparent outline-none transition focus:border-[#0e6b36]/50 focus:ring-[#0e6b36]/25";
+const inputClass = cx(
+  "w-full rounded-full border border-white/[0.08] bg-white/[0.04] px-4 py-3 text-sm text-white/90",
+  "placeholder:text-white/40 backdrop-blur-md",
+  "outline-none transition focus:border-emerald-400/30 focus:ring-2 focus:ring-emerald-500/20",
+);
 
 const labelClass = "text-[11px] font-semibold uppercase tracking-wider text-white/45";
 
 export default function SupportPage() {
   return (
-    <main className="relative min-h-screen bg-[#050913] text-white">
-      <UnifiedPageBackground />
-
+    <PageAmbientShell>
       <div className="mx-auto w-full max-w-6xl px-4 pb-20 pt-24 sm:px-6 sm:pt-28">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-12">
-          <section>
+          <section className="bg-transparent">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-white/55">
               Contact us
             </p>
@@ -52,8 +53,8 @@ export default function SupportPage() {
               Get in Touch with Us
             </h1>
             <p className="mt-4 max-w-xl text-sm leading-7 text-white/70 sm:text-base sm:leading-8">
-              We&apos;re here to help. Whether you&apos;re interested in learning more about our services or need support,
-              we&apos;re happy to assist you.
+              We&apos;re here to help. Whether you&apos;re interested in learning more about our
+              services or need support, we&apos;re happy to assist you.
             </p>
 
             <ul className="mt-7 grid gap-3 text-sm text-white/85">
@@ -73,13 +74,13 @@ export default function SupportPage() {
               ))}
             </ul>
 
-            <div className="mt-10 rounded-3xl border border-white/12 bg-white/5 p-6 backdrop-blur sm:p-7">
+            <div className={cx(glassCard, "mt-10 p-6 sm:p-7")}>
               <h2 className="text-sm font-semibold tracking-tight text-white/90">
                 General Contact Info
               </h2>
               <p className="mt-2 text-sm leading-7 text-white/70">
-                We&apos;re here to help. Whether you&apos;re interested in learning more about our services or need support,
-                we&apos;re happy to assist you.
+                We&apos;re here to help. Whether you&apos;re interested in learning more about our
+                services or need support, we&apos;re happy to assist you.
               </p>
 
               <div className="mt-5 grid gap-3 text-sm text-white/75">
@@ -89,7 +90,9 @@ export default function SupportPage() {
                 </div>
                 <div className="flex items-start justify-between gap-4">
                   <span className="text-white/55">Email</span>
-                  <span className="text-right font-medium text-white/85">support@prime.storm.com</span>
+                  <span className="text-right font-medium text-white/85">
+                    support@prime.storm.com
+                  </span>
                 </div>
                 <div className="flex items-start justify-between gap-4">
                   <span className="text-white/55">Location</span>
@@ -110,7 +113,7 @@ export default function SupportPage() {
             </div>
           </section>
 
-          <section className="rounded-3xl border border-white/12 bg-white/5 p-6 backdrop-blur sm:p-7">
+          <section className={cx(glassCard, "p-6 sm:p-7")}>
             <form className="grid gap-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <label className="block">
@@ -138,20 +141,20 @@ export default function SupportPage() {
                 <select
                   className={cx(
                     inputClass,
-                    "mt-2 appearance-none bg-[#0b0f1b] text-white/90",
+                    "mt-2 appearance-none bg-[#050505]/80 text-white/90",
                     "[color-scheme:dark]",
                   )}
                 >
-                  <option value="" className="bg-[#0b0f1b] text-white">
+                  <option value="" className="bg-[#050505] text-white">
                     Select one
                   </option>
-                  <option value="client" className="bg-[#0b0f1b] text-white">
+                  <option value="client" className="bg-[#050505] text-white">
                     Client
                   </option>
-                  <option value="partner" className="bg-[#0b0f1b] text-white">
+                  <option value="partner" className="bg-[#050505] text-white">
                     Partner
                   </option>
-                  <option value="reseller" className="bg-[#0b0f1b] text-white">
+                  <option value="reseller" className="bg-[#050505] text-white">
                     Reseller
                   </option>
                 </select>
@@ -161,7 +164,9 @@ export default function SupportPage() {
                 <span className={labelClass}>Message</span>
                 <textarea
                   className={cx(
-                    "mt-2 w-full rounded-3xl border border-white/12 bg-white/5 px-4 py-3 text-sm text-white/90 placeholder:text-white/40 outline-none transition focus:border-[#0e6b36]/50 focus:ring-2 focus:ring-[#0e6b36]/25",
+                    "mt-2 w-full rounded-3xl border border-white/[0.08] bg-white/[0.04] px-4 py-3 text-sm text-white/90",
+                    "placeholder:text-white/40 backdrop-blur-md outline-none transition",
+                    "focus:border-emerald-400/30 focus:ring-2 focus:ring-emerald-500/20",
                     "min-h-[140px] resize-none",
                   )}
                   placeholder="Write your message..."
@@ -179,7 +184,10 @@ export default function SupportPage() {
                     Terms of Use
                   </a>{" "}
                   and{" "}
-                  <a className="font-semibold text-white hover:underline" href="/terms#data-protection">
+                  <a
+                    className="font-semibold text-white hover:underline"
+                    href="/terms#data-protection"
+                  >
                     Privacy Policy
                   </a>
                   .
@@ -198,6 +206,6 @@ export default function SupportPage() {
           </section>
         </div>
       </div>
-    </main>
+    </PageAmbientShell>
   );
 }

@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AUTH_CHANGED_EVENT, notifyAuthChanged } from "@/components/auth/authEvents";
 import { API_ENDPOINTS } from "@/lib/api-endpoints";
-import { permissionAllowed } from "@/lib/permissions";
+import { permissionAllowed, type AppRole, type AppPermission } from "@/lib/permissions";
 
 function cx(...parts: Array<string | undefined | false>) {
   return parts.filter(Boolean).join(" ");

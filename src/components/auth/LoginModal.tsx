@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react"
 import { createPortal } from "react-dom";
 import { API_ENDPOINTS } from "@/lib/api-endpoints";
 import { notifyAuthChanged } from "@/components/auth/authEvents";
+import { AuthModalBranding } from "@/components/auth/AuthModalBranding";
 
 function cx(...parts: Array<string | undefined | false>) {
   return parts.filter(Boolean).join(" ");

@@ -1,5 +1,6 @@
 "use client";
 
+import { API_ENDPOINTS } from "@/lib/api-endpoints";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { settingsPanelSurfaceClass } from "@/components/settings/settingsPanelSurface";
 import { roleLabel, hasPermission } from "@/lib/rbacShared";
@@ -185,7 +186,7 @@ export function SettingsTicketChatClient(props: {
 
   const loadMe = useCallback(async () => {
     try {
-      const res = await fetch("/api/auth/me", { credentials: "include" });
+      const res = await fetch(API_ENDPOINTS.AUTH.ME, { credentials: "include" });
       const data = (await res.json().catch(() => ({}))) as MeResponse;
       setMe(data.user?.role ? { role: data.user.role, permissions: data.user.permissions } : null);
     } catch {
@@ -197,7 +198,7 @@ export function SettingsTicketChatClient(props: {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/tickets/${encodeURIComponent(props.ticketId)}/messages`, { method: "GET" });
+      const res = await fetch(API_ENDPOINTS.TICKETS.MESSAGES(encodeURIComponent(props.ticketId)), { method: "GET" });
       const data = (await res.json().catch(() => ({}))) as {
         ticket?: Omit<TicketInfo, "user">;
         items?: TicketMessageRow[];
@@ -228,7 +229,7 @@ export function SettingsTicketChatClient(props: {
     try {
       const fd = new FormData();
       fd.append("file", file);
-      const res = await fetch("/api/uploads/ticket-attachment", {
+      const res = await fetch(API_ENDPOINTS.UPLOADS.TICKET_ATTACHMENT, {
         method: "POST",
         credentials: "include",
         body: fd,
@@ -293,7 +294,7 @@ export function SettingsTicketChatClient(props: {
           fileSize: a.fileSize!,
         }));
 
-      const res = await fetch(`/api/tickets/${encodeURIComponent(props.ticketId)}/messages`, {
+      const res = await fetch(API_ENDPOINTS.TICKETS.MESSAGES(encodeURIComponent(props.ticketId)), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -326,7 +327,7 @@ export function SettingsTicketChatClient(props: {
     setError(null);
     setNotice(null);
     try {
-      const res = await fetch(`/api/tickets/${encodeURIComponent(props.ticketId)}`, {
+      const res = await fetch(API_ENDPOINTS.TICKETS.DETAIL(encodeURIComponent(props.ticketId)), {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status }),

@@ -1,5 +1,6 @@
 "use client";
 
+import { API_ENDPOINTS } from "@/lib/api-endpoints";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { settingsPanelSurfaceClass } from "@/components/settings/settingsPanelSurface";
@@ -195,7 +196,7 @@ export function UsersPanelForm() {
     let cancelled = false;
     (async () => {
       try {
-        const r = await fetch("/api/auth/me", { credentials: "include" });
+        const r = await fetch(API_ENDPOINTS.AUTH.ME, { credentials: "include" });
         const d = (await r.json()) as {
           user: {
             role?: string;

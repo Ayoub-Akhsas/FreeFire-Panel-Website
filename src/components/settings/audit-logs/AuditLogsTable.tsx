@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { API_ENDPOINTS } from "@/lib/api-endpoints";
 import { settingsPanelSurfaceClass } from "@/components/settings/settingsPanelSurface";
 import { SkeletonTableRows, EmptyState, AlertBanner } from "@/components/ui/Skeletons";
 import { AUDIT_ACTIONS, AUDIT_ENTITY_TYPES } from "@/lib/auditActions";
@@ -139,7 +140,7 @@ export function AuditLogsTable() {
     setError(null);
     try {
       const qs = buildQuery();
-      const res = await fetch(`/api/admin/audit-logs?${qs}`, { credentials: "same-origin" });
+      const res = await fetch(`${API_ENDPOINTS.ADMIN.AUDIT_LOGS}?${qs}`, { credentials: "same-origin" });
       const data = (await res.json().catch(() => ({}))) as {
         items?: AuditRow[];
         total?: number;

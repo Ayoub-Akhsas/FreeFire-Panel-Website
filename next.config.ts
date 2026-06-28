@@ -17,8 +17,6 @@ const nextConfig: NextConfig = {
   },
   output: "standalone",
   experimental: {
-    /** Allow large multipart uploads (default is 10MB in Next.js 16). */
-    proxyClientMaxBodySize: "100mb",
     serverActions: {
       bodySizeLimit: "100mb",
     },

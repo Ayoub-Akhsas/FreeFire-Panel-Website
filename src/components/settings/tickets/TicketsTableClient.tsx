@@ -1,5 +1,6 @@
 "use client";
 
+import { API_ENDPOINTS } from "@/lib/api-endpoints";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { settingsPanelSurfaceClass } from "@/components/settings/settingsPanelSurface";
@@ -98,7 +99,7 @@ export function TicketsTableClient() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/tickets", { method: "GET" });
+        const res = await fetch(API_ENDPOINTS.TICKETS.BASE, { method: "GET" });
       const data = (await res.json().catch(() => ({}))) as { items?: TicketRow[]; error?: string };
       if (!res.ok) {
         setError(typeof data.error === "string" ? data.error : "Failed to load tickets");
@@ -119,7 +120,7 @@ export function TicketsTableClient() {
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch("/api/auth/me", { credentials: "include" });
+        const res = await fetch(API_ENDPOINTS.AUTH.ME, { credentials: "include" });
         const data = (await res.json().catch(() => ({}))) as {
           user?: { role?: AppRole; permissions?: AppPermission[] } | null;
         };
@@ -147,7 +148,7 @@ export function TicketsTableClient() {
     setError(null);
     setNotice(null);
     try {
-      const res = await fetch(`/api/tickets/${encodeURIComponent(id)}`, {
+      const res = await fetch(API_ENDPOINTS.TICKETS.DETAIL(encodeURIComponent(id)), {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status }),
@@ -177,7 +178,7 @@ export function TicketsTableClient() {
     setError(null);
     setNotice(null);
     try {
-      const res = await fetch(`/api/tickets/${encodeURIComponent(id)}`, { method: "DELETE" });
+      const res = await fetch(API_ENDPOINTS.TICKETS.DETAIL(encodeURIComponent(id)), { method: "DELETE" });
       const data = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) {
         setError(typeof data.error === "string" ? data.error : "Failed to delete ticket");

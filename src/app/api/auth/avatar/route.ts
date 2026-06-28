@@ -22,11 +22,10 @@ export async function POST(req: Request) {
     if (!process.env.BLOB_READ_WRITE_TOKEN) {
       return NextResponse.json(
         {
-          error: "Missing BLOB_READ_WRITE_TOKEN",
-          details:
-            "Set BLOB_READ_WRITE_TOKEN in your environment (Vercel Project Settings → Environment Variables).",
+          error: "Unauthorized",
+          details: "Missing configuration.",
         },
-        { status: 500 },
+        { status: 401 },
       );
     }
 

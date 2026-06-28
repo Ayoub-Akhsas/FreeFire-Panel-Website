@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { API_ENDPOINTS } from "@/lib/api-endpoints";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   downloadItemAllowsVersion,
   downloadItemIconSrc,
   isPrimeStormPackageKey,
 } from "@/lib/downloadItemKeys";
-import { DOWNLOAD_UPLOAD_MAX_BYTES, DOWNLOAD_UPLOAD_MAX_LABEL } from "@/lib/downloadUploadLimits";
+import { DOWNLOAD_UPLOAD_MAX_BYTES } from "@/lib/downloadUploadLimits";
 import { parseApiResponse } from "@/lib/parseApiResponse";
+import { FileUploader } from "@/components/ui/FileUploader";
 
 type DownloadItem = {
   id: string;
@@ -89,11 +91,10 @@ function ItemTitleIcon({ itemKey, title }: { itemKey: string; title: string }) {
 
 export function DownloadsManagement() {
   const router = useRouter();
-  const fileInputById = useRef<Record<string, HTMLInputElement | null>>({});
 
   const [loading, setLoading] = useState(true);
   const [savingId, setSavingId] = useState<string | null>(null);
-  const [uploadingId, setUploadingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [items, setItems] = useState<DownloadItem[]>([]);
@@ -118,7 +119,7 @@ export function DownloadsManagement() {
     setLoading(true);
     setError(null);
     try {
-      const r = await fetch("/api/admin/downloads", { credentials: "same-origin" });
+      const r = await fetch(API_ENDPOINTS.ADMIN.DOWNLOADS, { credentials: "same-origin" });
       const parsed = await parseApiResponse<{ items?: DownloadItem[] }>(r);
       if (!parsed.ok) throw new Error(parsed.message);
       setItems(parsed.data?.items ?? []);
@@ -153,7 +154,7 @@ export function DownloadsManagement() {
         sortOrder: it.sortOrder,
         url: it.type === "EXTERNAL_LINK" ? it.url : undefined,
       };
-      const r = await fetch(`/api/admin/downloads/${encodeURIComponent(id)}`, {
+      const r = await fetch(API_ENDPOINTS.ADMIN.DOWNLOAD_DETAIL(id), {
         method: "PATCH",
         credentials: "same-origin",
         headers: { "content-type": "application/json" },
@@ -171,22 +172,20 @@ export function DownloadsManagement() {
     }
   };
 
-  const uploadFile = async (id: string, file: File) => {
-    setUploadingId(id);
+  const handleUploadSuccess = async (id: string, result: { url: string; fileName: string; fileSize: number; contentType: string }) => {
     setError(null);
     setSuccess(null);
-    if (file.size > DOWNLOAD_UPLOAD_MAX_BYTES) {
-      setError(`File is too large. Please upload a smaller file (max ${DOWNLOAD_UPLOAD_MAX_LABEL}).`);
-      setUploadingId(null);
-      return;
-    }
     try {
-      const form = new FormData();
-      form.set("file", file);
-      const r = await fetch(`/api/admin/downloads/${encodeURIComponent(id)}/upload`, {
+      const r = await fetch(API_ENDPOINTS.ADMIN.DOWNLOAD_UPLOAD(id), {
         method: "POST",
         credentials: "same-origin",
-        body: form,
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          url: result.url,
+          fileName: result.fileName,
+          fileSize: result.fileSize,
+          fileType: result.contentType,
+        }),
       });
       const parsed = await parseApiResponse<{ item?: Partial<DownloadItem> }>(r);
       if (!parsed.ok) throw new Error(parsed.message);
@@ -195,8 +194,28 @@ export function DownloadsManagement() {
       router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Upload failed");
+    }
+  };
+
+  const handleDeleteFile = async (id: string) => {
+    if (!window.confirm("Are you sure you want to delete this file? This action cannot be undone.")) return;
+    setDeletingId(id);
+    setError(null);
+    setSuccess(null);
+    try {
+      const r = await fetch(API_ENDPOINTS.ADMIN.DOWNLOAD_DELETE(id), {
+        method: "DELETE",
+        credentials: "same-origin",
+      });
+      const parsed = await parseApiResponse<{ item?: Partial<DownloadItem> }>(r);
+      if (!parsed.ok) throw new Error(parsed.message);
+      if (parsed.data?.item) updateLocal(id, parsed.data.item);
+      setSuccess("File deleted.");
+      router.refresh();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Delete failed");
     } finally {
-      setUploadingId(null);
+      setDeletingId(null);
     }
   };
 
@@ -356,26 +375,28 @@ export function DownloadsManagement() {
                             </p>
                           </div>
                           <div className="flex items-center gap-2">
-                            <input
-                              ref={(el) => {
-                                fileInputById.current[it.id] = el;
+                            <FileUploader
+                              variant="button"
+                              buttonLabel={it.fileName ? "Replace file" : "Upload file"}
+                              accept=".zip,.rar,.7z,.exe,.msi,.dll,.pdf,.txt"
+                              maxSizeBytes={DOWNLOAD_UPLOAD_MAX_BYTES}
+                              uploadPathname={`downloads/${it.key}/`}
+                              handleUploadUrl="/api/upload"
+                              onUploadSuccess={(result) => {
+                                void handleUploadSuccess(it.id, result);
                               }}
-                              type="file"
-                              className="hidden"
-                              onChange={(e) => {
-                                const f = e.target.files?.[0];
-                                if (f) void uploadFile(it.id, f);
-                                e.currentTarget.value = "";
-                              }}
+                              onUploadError={(msg) => setError(msg)}
                             />
-                            <button
-                              type="button"
-                              onClick={() => fileInputById.current[it.id]?.click()}
-                              disabled={uploadingId === it.id}
-                              className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-white/80 transition hover:bg-white/10 hover:text-white disabled:opacity-60"
-                            >
-                              {uploadingId === it.id ? "Uploading..." : it.fileName ? "Replace file" : "Upload file"}
-                            </button>
+                            {it.fileName ? (
+                              <button
+                                type="button"
+                                onClick={() => void handleDeleteFile(it.id)}
+                                disabled={deletingId === it.id}
+                                className="rounded-xl border border-red-500/20 bg-red-500/10 px-3 py-2 text-xs font-semibold text-red-200 transition hover:bg-red-500/20 hover:text-red-100 disabled:opacity-60"
+                              >
+                                {deletingId === it.id ? "Removing…" : "Remove"}
+                              </button>
+                            ) : null}
                           </div>
                         </div>
                       </div>

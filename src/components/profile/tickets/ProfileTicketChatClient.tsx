@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { API_ENDPOINTS } from "@/lib/api-endpoints";
 import { settingsPanelSurfaceClass } from "@/components/settings/settingsPanelSurface";
 import { roleLabel } from "@/lib/rbacShared";
 import { SkeletonChat, AlertBanner } from "@/components/ui/Skeletons";
@@ -168,7 +169,7 @@ export function ProfileTicketChatClient(props: {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/tickets/${encodeURIComponent(props.ticketId)}/messages`, {
+      const res = await fetch(API_ENDPOINTS.TICKETS.MESSAGES(encodeURIComponent(props.ticketId)), {
         method: "GET",
         credentials: "same-origin",
       });
@@ -202,7 +203,7 @@ export function ProfileTicketChatClient(props: {
     try {
       const fd = new FormData();
       fd.append("file", file);
-      const res = await fetch("/api/uploads/ticket-attachment", {
+      const res = await fetch(API_ENDPOINTS.UPLOADS.TICKET_ATTACHMENT, {
         method: "POST",
         credentials: "same-origin",
         body: fd,
@@ -266,7 +267,7 @@ export function ProfileTicketChatClient(props: {
           fileSize: a.fileSize!,
         }));
 
-      const res = await fetch(`/api/tickets/${encodeURIComponent(props.ticketId)}/messages`, {
+      const res = await fetch(API_ENDPOINTS.TICKETS.MESSAGES(encodeURIComponent(props.ticketId)), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

@@ -5,7 +5,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AUTH_CHANGED_EVENT, notifyAuthChanged } from "@/components/auth/authEvents";
-import { permissionAllowed, type AppPermission, type AppRole } from "@/lib/permissions";
+import { API_ENDPOINTS } from "@/lib/api-endpoints";
+import { permissionAllowed } from "@/lib/permissions";
 
 function cx(...parts: Array<string | undefined | false>) {
   return parts.filter(Boolean).join(" ");
@@ -59,7 +60,7 @@ export function UserMenu({ onOpenLogin, onAuthenticated }: UserMenuProps) {
     let cancelled = false;
     (async () => {
       try {
-        const r = await fetch("/api/auth/me", { credentials: "same-origin" });
+        const r = await fetch(API_ENDPOINTS.AUTH.ME, { credentials: "same-origin" });
         const d = (await r.json()) as { user: SessionUser | null };
         if (!cancelled) setUser(d.user ?? null);
       } catch {
@@ -75,7 +76,7 @@ export function UserMenu({ onOpenLogin, onAuthenticated }: UserMenuProps) {
 
   useEffect(() => {
     const onAuth = () => {
-      void fetch("/api/auth/me", { credentials: "same-origin" })
+      void fetch(API_ENDPOINTS.AUTH.ME, { credentials: "same-origin" })
         .then((r) => r.json())
         .then((d: { user: SessionUser | null }) => {
           setUser(d.user ?? null);
@@ -103,7 +104,7 @@ export function UserMenu({ onOpenLogin, onAuthenticated }: UserMenuProps) {
   const handleLogout = async () => {
     setMenuOpen(false);
     try {
-      await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
+      await fetch(API_ENDPOINTS.AUTH.LOGOUT, { method: "POST", credentials: "same-origin" });
     } finally {
       notifyAuthChanged();
       router.push("/");
@@ -116,7 +117,7 @@ export function UserMenu({ onOpenLogin, onAuthenticated }: UserMenuProps) {
   /** Prefer server session over stale client state: avoids reopening login when already authenticated */
   const handleSignInClick = async () => {
     try {
-      const r = await fetch("/api/auth/me", { credentials: "same-origin" });
+      const r = await fetch(API_ENDPOINTS.AUTH.ME, { credentials: "same-origin" });
       const d = (await r.json()) as { user: SessionUser | null };
       if (d.user) {
         setUser(d.user);

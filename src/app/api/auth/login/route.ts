@@ -7,6 +7,7 @@ import { signAccessToken } from "@/lib/auth";
 import { normalizeRole } from "@/lib/permissions";
 import { attachAuthCookie } from "@/services/cookies";
 import crypto from "node:crypto";
+import { checkEnvironment } from "@/lib/env";
 
 const BodySchema = z.object({
   email: z.string().email(),
@@ -15,10 +16,8 @@ const BodySchema = z.object({
 
 function firstForwardedIp(h: string | null): string | null {
   if (!h) return null;
-  // RFC 7239 / common proxy format: "client, proxy1, proxy2"
   const first = h.split(",")[0]?.trim();
   if (!first) return null;
-  // strip IPv6 brackets if present: "[::1]"
   return first.replace(/^\[|\]$/g, "");
 }
 
@@ -40,6 +39,10 @@ function guessDeviceLabel(userAgent: string): string {
 }
 
 export async function POST(req: Request) {
+  if (!checkEnvironment()) {
+    return NextResponse.json({ error: "Internal Server Error", details: "Server configuration error" }, { status: 500 });
+  }
+
   const json = await req.json().catch(() => null);
   const parsed = BodySchema.safeParse(json);
   if (!parsed.success) {
@@ -53,7 +56,6 @@ export async function POST(req: Request) {
   const ok = await bcrypt.compare(password, user.passwordHash);
   if (!ok) return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
 
-  // Track login/device usage for admin insights (never exposed to non-admins).
   try {
     const userAgent = req.headers.get("user-agent")?.slice(0, 4096) ?? null;
     const ipAddress = getClientIp(req);
@@ -82,7 +84,6 @@ export async function POST(req: Request) {
       },
     });
   } catch (e) {
-    // If session tracking fails, login should still succeed.
     console.error("[POST /api/auth/login] session tracking failed", e);
   }
 
@@ -113,4 +114,3 @@ export async function POST(req: Request) {
 
   return res;
 }
-

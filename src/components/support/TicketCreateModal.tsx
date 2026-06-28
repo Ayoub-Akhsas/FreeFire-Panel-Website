@@ -1,5 +1,6 @@
 "use client";
 
+import { API_ENDPOINTS } from "@/lib/api-endpoints";
 import Image from "next/image";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -106,7 +107,7 @@ export function TicketCreateModal({ open, onClose }: TicketCreateModalProps) {
     setError(null);
     (async () => {
       try {
-        const res = await fetch("/api/products", { method: "GET" });
+        const res = await fetch(API_ENDPOINTS.PRODUCTS.BASE, { method: "GET" });
         const data = (await res.json().catch(() => ({}))) as { items?: ProductItem[]; error?: string };
         if (!res.ok) {
           if (!cancelled) setError(typeof data.error === "string" ? data.error : "Failed to load products");
@@ -149,7 +150,7 @@ export function TicketCreateModal({ open, onClose }: TicketCreateModalProps) {
 
     setSubmitting(true);
     try {
-      const res = await fetch("/api/tickets", {
+      const res = await fetch(API_ENDPOINTS.TICKETS.BASE, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ productId: selectedProductId, remark: cleanedRemark }),

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import { API_ENDPOINTS } from "@/lib/api-endpoints";
 import { settingsPanelSurfaceClass } from "@/components/settings/settingsPanelSurface";
 
 function cx(...parts: Array<string | undefined | false>) {
@@ -63,7 +64,7 @@ export function ProfileSidebar() {
     let cancelled = false;
     (async () => {
       try {
-        const r = await fetch("/api/auth/me", { credentials: "same-origin" });
+        const r = await fetch(API_ENDPOINTS.AUTH.ME, { credentials: "same-origin" });
         const d = (await r.json()) as { user: { role?: string } | null };
         if (!cancelled) setRole(d.user?.role ?? null);
       } catch {

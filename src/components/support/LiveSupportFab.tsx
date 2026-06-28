@@ -1,5 +1,6 @@
 "use client";
 
+import { API_ENDPOINTS } from "@/lib/api-endpoints";
 import { useEffect, useId, useRef, useState } from "react";
 import { TicketCreateModal } from "@/components/support/TicketCreateModal";
 import { AUTH_CHANGED_EVENT, requestLogin } from "@/components/auth/authEvents";
@@ -78,7 +79,7 @@ export function LiveSupportFab({}: LiveSupportFabProps) {
 
   async function openTicketFlow() {
     try {
-      const r = await fetch("/api/auth/me", { credentials: "same-origin" });
+      const r = await fetch(API_ENDPOINTS.AUTH.ME, { credentials: "same-origin" });
       const d = (await r.json().catch(() => ({}))) as {
         user?: { role?: AppRole; permissions?: AppPermission[] } | null;
       };
@@ -120,7 +121,7 @@ export function LiveSupportFab({}: LiveSupportFabProps) {
   useEffect(() => {
     const onAuthChanged = () => {
       if (!pendingTicketAfterLogin) return;
-      void fetch("/api/auth/me", { credentials: "same-origin" })
+      void fetch(API_ENDPOINTS.AUTH.ME, { credentials: "same-origin" })
         .then((r) => r.json())
         .then((d: { user: { role: AppRole; permissions?: AppPermission[] } | null }) => {
           if (d.user && !permissionAllowed(d.user.role, d.user.permissions, "tickets.view")) {

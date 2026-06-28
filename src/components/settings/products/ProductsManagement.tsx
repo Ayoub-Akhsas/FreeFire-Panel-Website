@@ -1,5 +1,6 @@
 "use client";
 
+import { API_ENDPOINTS } from "@/lib/api-endpoints";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -135,7 +136,7 @@ function ProductModal({
     try {
       const fd = new FormData();
       fd.append("file", file);
-      const r = await fetch("/api/uploads/product-image", {
+      const r = await fetch(API_ENDPOINTS.UPLOADS.PRODUCT_IMAGE, {
         method: "POST",
         credentials: "include",
         body: fd,
@@ -170,13 +171,13 @@ function ProductModal({
 
       const r =
         mode === "create"
-          ? await fetch("/api/products", {
+          ? await fetch(API_ENDPOINTS.PRODUCTS.BASE, {
               method: "POST",
               credentials: "include",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify(payload),
             })
-          : await fetch(`/api/products/${initial?.id}`, {
+          : await fetch(API_ENDPOINTS.PRODUCTS.DETAIL(initial!.id), {
               method: "PATCH",
               credentials: "include",
               headers: { "Content-Type": "application/json" },
@@ -401,7 +402,7 @@ export function ProductsManagement() {
   const canDelete = permissionAllowed(role, permissions, "products.delete");
 
   const load = useCallback(async () => {
-    const r = await fetch("/api/products", { credentials: "include" });
+    const r = await fetch(API_ENDPOINTS.PRODUCTS.BASE, { credentials: "include" });
     const d = (await r.json().catch(() => ({}))) as { items?: ProductRow[] };
     setRows(Array.isArray(d.items) ? d.items : []);
   }, []);
@@ -410,7 +411,7 @@ export function ProductsManagement() {
     let cancelled = false;
     (async () => {
       try {
-        const r = await fetch("/api/auth/me", { credentials: "include" });
+        const r = await fetch(API_ENDPOINTS.AUTH.ME, { credentials: "include" });
         const d = (await r.json()) as {
           user: { role?: AppRole; permissions?: AppPermission[] } | null;
         };
@@ -445,7 +446,7 @@ export function ProductsManagement() {
   const removeOne = useCallback(
     async (id: string) => {
       try {
-        const r = await fetch(`/api/products/${id}`, {
+        const r = await fetch(API_ENDPOINTS.PRODUCTS.DETAIL(id), {
           method: "DELETE",
           credentials: "include",
         });
@@ -464,7 +465,7 @@ export function ProductsManagement() {
   const toggleActive = useCallback(
     async (row: ProductRow) => {
       try {
-        const r = await fetch(`/api/products/${row.id}`, {
+        const r = await fetch(API_ENDPOINTS.PRODUCTS.DETAIL(row.id), {
           method: "PATCH",
           credentials: "include",
           headers: { "Content-Type": "application/json" },

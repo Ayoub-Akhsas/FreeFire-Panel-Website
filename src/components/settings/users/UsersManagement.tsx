@@ -1,5 +1,6 @@
 "use client";
 
+import { API_ENDPOINTS } from "@/lib/api-endpoints";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { settingsPanelSurfaceClass } from "@/components/settings/settingsPanelSurface";
@@ -184,7 +185,7 @@ export function UsersManagement() {
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch("/api/auth/me", { credentials: "include" });
+        const res = await fetch(API_ENDPOINTS.AUTH.ME, { credentials: "include" });
         const data = await res.json().catch(() => ({}));
         if (cancelled) return;
         setMyRole((data?.user?.role as AppRole) ?? "CLIENT");
@@ -223,7 +224,7 @@ export function UsersManagement() {
       const q = new URLSearchParams();
       if (debouncedSearch) q.set("q", debouncedSearch);
       q.set("sort", prefs.defaultSort);
-      const res = await fetch(`/api/admin/users?${q.toString()}`, { credentials: "include" });
+      const res = await fetch(`${API_ENDPOINTS.ADMIN.USERS}?${q.toString()}`, { credentials: "include" });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setListError(data?.error ?? "Could not load users");
@@ -249,7 +250,7 @@ export function UsersManagement() {
     setRoleUpdatingId(user.id);
     setRoleFlash(null);
     try {
-      const res = await fetch(`/api/admin/users/${user.id}`, {
+      const res = await fetch(API_ENDPOINTS.ADMIN.USER_DETAIL(user.id), {
         method: "PATCH",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -626,7 +627,7 @@ function EditModal({
     setSaving(true);
     setError(null);
     try {
-      const res = await fetch(`/api/admin/users/${user.id}`, {
+      const res = await fetch(API_ENDPOINTS.ADMIN.USER_DETAIL(user.id), {
         method: "PATCH",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -728,7 +729,7 @@ function PasswordModal({
     setSaving(true);
     setError(null);
     try {
-      const res = await fetch(`/api/admin/users/${user.id}/password`, {
+      const res = await fetch(API_ENDPOINTS.ADMIN.USER_PASSWORD(user.id), {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -827,7 +828,7 @@ function DeleteModal({
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch(`/api/admin/users/${user.id}`, {
+      const res = await fetch(API_ENDPOINTS.ADMIN.USER_DETAIL(user.id), {
         method: "DELETE",
         credentials: "include",
       });
@@ -899,7 +900,7 @@ function AddUserModal({
     setSaving(true);
     setError(null);
     try {
-      const res = await fetch("/api/admin/users", {
+      const res = await fetch(API_ENDPOINTS.ADMIN.USERS, {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },

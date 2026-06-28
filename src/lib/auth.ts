@@ -2,6 +2,8 @@ import jwt from "jsonwebtoken";
 import { z } from "zod";
 import { type AppRole, normalizeRole } from "@/lib/permissions";
 
+import { validateEnv } from "@/lib/env";
+
 const JwtPayloadSchema = z.object({
   sub: z.string(),
   email: z.string().email(),
@@ -18,10 +20,9 @@ export function effectiveRole(payload: AuthUser): AppRole {
   return normalizeRole(payload.role ?? "CLIENT");
 }
 
-function mustGetJwtSecret() {
-  const secret = process.env.JWT_SECRET;
-  if (!secret) throw new Error("Missing JWT_SECRET");
-  return secret;
+function getJwtSecret() {
+  validateEnv();
+  return process.env.JWT_SECRET!;
 }
 
 export function signAccessToken(user: {
@@ -30,7 +31,7 @@ export function signAccessToken(user: {
   name?: string | null;
   role: AppRole;
 }) {
-  const secret = mustGetJwtSecret();
+  const secret = getJwtSecret();
   return jwt.sign(
     {
       sub: user.id,
@@ -44,7 +45,7 @@ export function signAccessToken(user: {
 }
 
 export function verifyAccessToken(token: string): AuthUser {
-  const secret = mustGetJwtSecret();
+  const secret = getJwtSecret();
   const decoded = jwt.verify(token, secret);
   const parsed = JwtPayloadSchema.safeParse(decoded);
   if (!parsed.success) throw new Error("Invalid token payload");

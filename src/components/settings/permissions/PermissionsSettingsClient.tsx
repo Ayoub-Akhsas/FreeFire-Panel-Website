@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { API_ENDPOINTS } from "@/lib/api-endpoints";
 import { notifyAuthChanged } from "@/components/auth/authEvents";
 import { settingsPanelSurfaceClass } from "@/components/settings/settingsPanelSurface";
 import { AlertBanner, SkeletonPermissionGrid } from "@/components/ui/Skeletons";
@@ -93,7 +94,7 @@ export function PermissionsSettingsClient() {
     setLoading(true);
     setLoadError(null);
     try {
-      const res = await fetch("/api/settings/permissions", { credentials: "include" });
+      const res = await fetch(API_ENDPOINTS.SETTINGS.PERMISSIONS, { credentials: "include" });
       const data = (await res.json().catch(() => ({}))) as { matrix?: BooleanMatrix; error?: string };
       if (!res.ok) {
         setLoadError(typeof data.error === "string" ? data.error : "Could not load permissions");
@@ -135,7 +136,7 @@ export function PermissionsSettingsClient() {
     if (!matrix) return;
     setSaving(true);
     try {
-      const res = await fetch("/api/settings/permissions", {
+      const res = await fetch(API_ENDPOINTS.SETTINGS.PERMISSIONS, {
         method: "PATCH",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -173,7 +174,7 @@ export function PermissionsSettingsClient() {
     if (!window.confirm("Reset all role permission overrides to built-in defaults?")) return;
     setSaving(true);
     try {
-      const res = await fetch("/api/settings/permissions/reset", {
+      const res = await fetch(API_ENDPOINTS.SETTINGS.PERMISSIONS_RESET, {
         method: "POST",
         credentials: "include",
       });

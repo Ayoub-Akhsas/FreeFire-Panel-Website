@@ -1,5 +1,6 @@
 "use client";
 
+import { API_ENDPOINTS } from "@/lib/api-endpoints";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -138,7 +139,7 @@ export function DownloadCenterModal({
     setLoading(true);
     setError(null);
     try {
-      const r = await fetch("/api/downloads", { credentials: "same-origin" });
+      const r = await fetch(API_ENDPOINTS.ADMIN.DOWNLOADS, { credentials: "same-origin" });
       const parsed = await parseApiResponse<{ items?: DownloadItem[] }>(r);
       if (!parsed.ok) throw new Error(parsed.message);
       setItems(parsed.data?.items ?? []);
@@ -197,7 +198,7 @@ export function DownloadCenterModal({
     const onClickDownload = async () => {
       if (!available) return;
       try {
-        await fetch(`/api/downloads/${encodeURIComponent(it.id)}/track`, { method: "POST" });
+        await fetch(API_ENDPOINTS.DOWNLOADS.TRACK(encodeURIComponent(it.id)), { method: "POST" });
       } catch {
         // ignore tracking failure
       }

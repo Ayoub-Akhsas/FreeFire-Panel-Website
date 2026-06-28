@@ -3,8 +3,8 @@ import type { NextRequest } from "next/server";
 import { effectiveRole, verifyAccessToken } from "@/lib/auth";
 
 function redirectToLogin(req: NextRequest, pathname: string) {
-  const url = req.nextUrl.clone();
-  url.pathname = "/login";
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "";
+  const url = new URL(`${baseUrl}/login`);
   url.searchParams.set("next", pathname);
   return NextResponse.redirect(url);
 }

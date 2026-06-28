@@ -1,5 +1,6 @@
 "use client";
 
+import { API_ENDPOINTS } from "@/lib/api-endpoints";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -289,7 +290,7 @@ export function SettingsSidebar() {
     let cancelled = false;
     (async () => {
       try {
-        const r = await fetch("/api/auth/me", { credentials: "same-origin" });
+        const r = await fetch(API_ENDPOINTS.AUTH.ME, { credentials: "same-origin" });
         const d = (await r.json()) as { user: SessionUser | null };
         if (!cancelled) setUser(d.user ?? null);
       } catch {
@@ -314,7 +315,7 @@ export function SettingsSidebar() {
 
   const handleLogout = useCallback(async () => {
     try {
-      await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
+      await fetch(API_ENDPOINTS.AUTH.LOGOUT, { method: "POST", credentials: "same-origin" });
     } finally {
       notifyAuthChanged();
       router.refresh();

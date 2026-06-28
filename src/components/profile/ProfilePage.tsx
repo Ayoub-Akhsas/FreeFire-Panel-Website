@@ -8,6 +8,7 @@ import type { SessionUser } from "@/components/auth/UserMenu";
 import { notifyAuthChanged } from "@/components/auth/authEvents";
 import { UnifiedPageBackground } from "@/components/home/UnifiedPageBackground";
 import { settingsPanelSurfaceClass } from "@/components/settings/settingsPanelSurface";
+import { API_ENDPOINTS } from "@/lib/api-endpoints";
 import { roleLabel } from "@/lib/rbacShared";
 
 function cx(...parts: Array<string | undefined | false>) {
@@ -119,7 +120,7 @@ export function ProfilePage({ embedded = false }: ProfilePageProps) {
   const [passwordError, setPasswordError] = useState<string | null>(null);
 
   const loadUser = useCallback(async () => {
-    const r = await fetch("/api/auth/me", { credentials: "same-origin" });
+    const r = await fetch(API_ENDPOINTS.AUTH.ME, { credentials: "same-origin" });
     const d = (await r.json()) as { user: SessionUser | null };
     setUser(d.user ?? null);
     if (d.user) {
@@ -150,7 +151,7 @@ export function ProfilePage({ embedded = false }: ProfilePageProps) {
     setProfileMessage(null);
     setProfileSaving(true);
     try {
-      const res = await fetch("/api/auth/profile", {
+      const res = await fetch(API_ENDPOINTS.AUTH.PROFILE, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         credentials: "same-origin",
@@ -183,7 +184,7 @@ export function ProfilePage({ embedded = false }: ProfilePageProps) {
     try {
       const fd = new FormData();
       fd.set("file", file);
-      const res = await fetch("/api/auth/avatar", {
+      const res = await fetch(API_ENDPOINTS.AUTH.AVATAR, {
         method: "POST",
         body: fd,
         credentials: "same-origin",
@@ -214,7 +215,7 @@ export function ProfilePage({ embedded = false }: ProfilePageProps) {
     }
     setPasswordSaving(true);
     try {
-      const res = await fetch("/api/auth/password", {
+      const res = await fetch(API_ENDPOINTS.AUTH.PASSWORD, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "same-origin",

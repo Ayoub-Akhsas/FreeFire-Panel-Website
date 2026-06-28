@@ -51,10 +51,10 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     if (!process.env.BLOB_READ_WRITE_TOKEN) {
       return NextResponse.json(
         {
-          error: "Missing BLOB_READ_WRITE_TOKEN",
-          details: "Set BLOB_READ_WRITE_TOKEN in your environment.",
+          error: "Unauthorized",
+          details: "Missing configuration.",
         },
-        { status: 500 },
+        { status: 401 },
       );
     }
 
@@ -68,6 +68,67 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     if (!item) return NextResponse.json({ error: "Not found" }, { status: 404 });
     if (item.type !== "INTERNAL_FILE") {
       return NextResponse.json({ error: "Only internal file items can be uploaded" }, { status: 400 });
+    }
+
+    const ct = req.headers.get("content-type") ?? "";
+    const isJson = ct.includes("application/json");
+
+    if (isJson) {
+      const body = (await req.json()) as {
+        url: string;
+        fileName: string;
+        fileSize: number;
+        fileType: string;
+      };
+
+      if (!body.url || !body.fileName) {
+        return NextResponse.json({ error: "Missing url or fileName" }, { status: 400 });
+      }
+
+      const ext = safeExt(body.fileName);
+      if (!ext) {
+        return NextResponse.json({ error: "Unsupported file type. Allowed: .zip .rar .7z .exe .msi .dll .pdf .txt" }, { status: 400 });
+      }
+
+      const updated = await prisma.downloadItem.update({
+        where: { id: item.id },
+        data: {
+          url: body.url,
+          fileName: body.fileName,
+          fileSize: body.fileSize,
+          fileType: body.fileType,
+          lastUpdated: new Date(),
+        },
+        select: {
+          id: true,
+          url: true,
+          fileName: true,
+          fileSize: true,
+          fileType: true,
+          lastUpdated: true,
+          updatedAt: true,
+        },
+      });
+
+      void logAuditAction({
+        action: "DOWNLOAD_UPLOAD",
+        entityType: "DOWNLOAD",
+        entityId: item.id,
+        actor: { id: user.id, email: user.email, role: user.role },
+        request: req,
+        metadata: { key: item.key, fileName: body.fileName, fileSize: body.fileSize },
+      });
+
+      return NextResponse.json(
+        {
+          item: {
+            ...updated,
+            lastUpdated: updated.lastUpdated ? updated.lastUpdated.toISOString() : null,
+            updatedAt: updated.updatedAt.toISOString(),
+          },
+        },
+        { status: 201 },
+      );
     }
 
     const form = await req.formData().catch(() => null);
@@ -94,8 +155,6 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     }
 
     const downloadName = safeDownloadFilename(file.name);
-    // Use original filename as the blob pathname so browsers download with that name.
-    // Overwrite is explicitly allowed because this is "upload/replace".
     const name = `downloads/${item.key}/${downloadName}`;
     const contentType = file.type && file.type !== "" ? file.type : "application/octet-stream";
 
@@ -108,7 +167,6 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     const updated = await prisma.downloadItem.update({
       where: { id: item.id },
       data: {
-        // Prefer downloadUrl so clicking always downloads (keeps original filename).
         url: blob.downloadUrl ?? blob.url,
         fileName: file.name,
         fileSize: bytes.length,

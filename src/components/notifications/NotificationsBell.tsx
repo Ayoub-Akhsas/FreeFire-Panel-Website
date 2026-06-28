@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { API_ENDPOINTS } from "@/lib/api-endpoints";
 import { AUTH_CHANGED_EVENT } from "@/components/auth/authEvents";
 
 type ApiNotification = {
@@ -100,7 +101,7 @@ export function NotificationsBell() {
   const loadNotifications = useCallback(async () => {
     setLoading(true);
     try {
-      const r = await fetch("/api/notifications?limit=20", { credentials: "same-origin" });
+      const r = await fetch(`${API_ENDPOINTS.NOTIFICATIONS.BASE}?limit=20`, { credentials: "same-origin" });
       if (r.status === 401) {
         setAuthorized(false); // should never happen if auth check is correct, but safe
         return;
@@ -115,7 +116,7 @@ export function NotificationsBell() {
 
   const checkAuthAndSync = useCallback(async () => {
     try {
-      const r = await fetch("/api/auth/me", { credentials: "same-origin" });
+      const r = await fetch(API_ENDPOINTS.AUTH.ME, { credentials: "same-origin" });
       const d = (await r.json()) as { user: unknown | null };
       const isAuthed = Boolean(d.user);
       setAuthorized(isAuthed);
@@ -179,7 +180,7 @@ export function NotificationsBell() {
 
   const markOneRead = async (id: string) => {
     try {
-      await fetch(`/api/notifications/${encodeURIComponent(id)}/read`, {
+      await fetch(API_ENDPOINTS.NOTIFICATIONS.READ(id), {
         method: "PATCH",
         credentials: "same-origin",
       });
@@ -191,7 +192,7 @@ export function NotificationsBell() {
 
   const markAllRead = async () => {
     try {
-      await fetch("/api/notifications/read-all", { method: "PATCH", credentials: "same-origin" });
+      await fetch(API_ENDPOINTS.NOTIFICATIONS.READ_ALL, { method: "PATCH", credentials: "same-origin" });
     } finally {
       const now = new Date().toISOString();
       setItems((prev) => prev.map((n) => ({ ...n, readAt: n.readAt ?? now })));

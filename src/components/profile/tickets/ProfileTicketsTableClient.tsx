@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { API_ENDPOINTS } from "@/lib/api-endpoints";
 import { settingsPanelSurfaceClass } from "@/components/settings/settingsPanelSurface";
 import { SkeletonTableRows, EmptyState, AlertBanner } from "@/components/ui/Skeletons";
 
@@ -82,7 +83,7 @@ export function ProfileTicketsTableClient() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/tickets/mine", { method: "GET", credentials: "same-origin" });
+      const res = await fetch(API_ENDPOINTS.TICKETS.MINE, { method: "GET", credentials: "same-origin" });
       const data = (await res.json().catch(() => ({}))) as { items?: TicketRow[]; error?: string };
       if (!res.ok) {
         setError(typeof data.error === "string" ? data.error : "Failed to load tickets");

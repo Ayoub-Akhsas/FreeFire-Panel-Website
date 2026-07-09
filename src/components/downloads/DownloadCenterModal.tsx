@@ -2,13 +2,14 @@
 
 import { API_ENDPOINTS } from "@/lib/api-endpoints";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   downloadItemAllowsVersion,
   downloadItemIconSrc,
   isPrimeStormPackageKey,
 } from "@/lib/downloadItemKeys";
 import { parseApiResponse } from "@/lib/parseApiResponse";
+import { AUTH_CHANGED_EVENT, requestLogin } from "@/components/auth/authEvents";
 
 type DownloadItem = {
   id: string;
@@ -134,6 +135,8 @@ export function DownloadCenterModal({
   const [loading, setLoading] = useState(false);
   const [items, setItems] = useState<DownloadItem[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [authorized, setAuthorized] = useState<boolean | null>(null);
+  const [authChecking, setAuthChecking] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -151,10 +154,40 @@ export function DownloadCenterModal({
     }
   };
 
+  const checkAuth = useCallback(async () => {
+    if (!open) return;
+    setAuthChecking(true);
+    try {
+      const r = await fetch(API_ENDPOINTS.AUTH.ME, { credentials: "same-origin" });
+      const d = (await r.json()) as { user: unknown | null };
+      const isAuthed = Boolean(d.user);
+      setAuthorized(isAuthed);
+      if (isAuthed) {
+        await load();
+      } else {
+        setItems([]);
+        setError(null);
+      }
+    } catch {
+      setAuthorized(false);
+      setItems([]);
+      setError(null);
+    } finally {
+      setAuthChecking(false);
+    }
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
-    void load();
-  }, [open]);
+    void checkAuth();
+  }, [open, checkAuth]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onAuthChanged = () => void checkAuth();
+    window.addEventListener(AUTH_CHANGED_EVENT, onAuthChanged);
+    return () => window.removeEventListener(AUTH_CHANGED_EVENT, onAuthChanged);
+  }, [open, checkAuth]);
 
   useEffect(() => {
     if (!open) return;
@@ -319,7 +352,19 @@ export function DownloadCenterModal({
         </div>
 
         <div className="modal-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-2">
-          {loading ? (
+          {authorized === false ? (
+            <div className="mt-2 rounded-2xl border border-white/10 bg-white/5 px-5 py-10 text-center">
+              <p className="text-sm font-medium text-white/80">Sign in required</p>
+              <p className="mt-1 text-xs text-white/50">Please sign in to view and download files.</p>
+              <button
+                type="button"
+                onClick={() => requestLogin()}
+                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#0e6b36] px-5 py-2 text-sm font-semibold text-white shadow-[0_10px_30px_-12px_rgba(14,107,54,0.65)] transition hover:bg-[#14b34d]"
+              >
+                Sign in
+              </button>
+            </div>
+          ) : authChecking || loading ? (
             <div className="mt-2 grid gap-4 pb-4">
               {Array.from({ length: 5 }).map((_, i) => (
                 <div key={i} className="h-28 animate-pulse rounded-2xl border border-white/10 bg-white/5" />

@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requirePermission } from "@/lib/rbac";
+import { getSessionUser } from "@/lib/sessionUser";
 
 export async function GET() {
-  const user = await requirePermission("downloads.view");
-  if (!user) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  const user = await getSessionUser();
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const items = await prisma.downloadItem.findMany({
     orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
